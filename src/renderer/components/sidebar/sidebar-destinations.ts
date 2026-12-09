@@ -41,7 +41,10 @@ export interface SidebarDestinationContext {
 
 export interface SidebarDestination {
   id: SidebarDestinationId;
+  /** English label; the source of truth and the i18n fallback. */
   label: string;
+  /** i18n key for the localized label, e.g. "sidebar.home". */
+  i18nKey: string;
   icon: ComponentType<{ size?: number; strokeWidth?: number }>;
   /** `rail` items are always on the rail; `more` items live in the More menu and can be pinned. */
   placement: "rail" | "more";
@@ -58,10 +61,11 @@ const calmOnly = ({ isCalm }: SidebarDestinationContext) => isCalm;
 const notCalm = ({ isCalm }: SidebarDestinationContext) => !isCalm;
 
 export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
-  { id: "home", label: "Home", icon: House, placement: "rail", views: ["main", "home"] },
+  { id: "home", label: "Home", i18nKey: "sidebar.home", icon: House, placement: "rail", views: ["main", "home"] },
   {
     // Every session grouped by project; styled for the Calm theme, like Library and Build.
     id: "work",
+    i18nKey: "sidebar.work",
     label: "Work",
     icon: Layers,
     placement: "rail",
@@ -70,8 +74,9 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     // Agents, schedules, automations and devices as teammates; Calm only, like Work.
-    // In Calm the Devices view opens from Team's device cards, so Team owns it.
     id: "team",
+    i18nKey: "sidebar.team",
+    // In Calm the Devices view opens from Team's device cards, so Team owns it.
     label: "Team",
     icon: ContactRound,
     placement: "rail",
@@ -80,6 +85,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "inbox",
+    i18nKey: "sidebar.inbox",
     label: "Inbox",
     icon: Inbox,
     placement: "rail",
@@ -88,6 +94,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "agents",
+    i18nKey: "sidebar.agents",
     label: "Bots",
     icon: UsersRound,
     placement: "rail",
@@ -97,6 +104,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "automations",
+    i18nKey: "sidebar.automations",
     label: "Automations",
     icon: Workflow,
     placement: "rail",
@@ -106,6 +114,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   {
     // The Library and Build views are only styled for the Calm theme.
     id: "library",
+    i18nKey: "sidebar.library",
     label: "Library",
     icon: Library,
     placement: "rail",
@@ -115,6 +124,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "gitChanges",
+    i18nKey: "sidebar.gitChanges",
     label: "Git Changes",
     icon: GitBranch,
     placement: "rail",
@@ -123,6 +133,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "devices",
+    i18nKey: "sidebar.devices",
     label: "Devices",
     icon: Monitor,
     placement: "more",
@@ -134,6 +145,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "missionControl",
+    i18nKey: "sidebar.missionControl",
     label: "Mission Control",
     icon: Users,
     placement: "more",
@@ -142,6 +154,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "build",
+    i18nKey: "sidebar.build",
     label: "Build",
     icon: Hammer,
     placement: "more",
@@ -150,6 +163,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "personalApps",
+    i18nKey: "sidebar.personalApps",
     label: "My apps",
     icon: AppWindow,
     placement: "more",
@@ -158,6 +172,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   },
   {
     id: "addTools",
+    i18nKey: "sidebar.addTools",
     label: "Add tools",
     icon: Puzzle,
     placement: "more",

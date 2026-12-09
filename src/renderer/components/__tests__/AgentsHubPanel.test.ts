@@ -310,7 +310,7 @@ describe("AgentsHubPanel draft helpers", () => {
         id: "plan-1",
         sourcePrompt: "Summarize Slack and draft follow-ups",
         name: "Follow Up Agent",
-        subtitle: "Private in CoWork OS",
+        subtitle: "Private in ThWork OS",
         description: "Summarize Slack and draft follow-ups.",
         icon: "Bot",
         color: "#1570ef",
@@ -388,7 +388,7 @@ describe("AgentsHubPanel draft helpers", () => {
       id: "plan-choice",
       sourcePrompt: "Summarize my emails",
       name: "Email Agent",
-      subtitle: "Private in CoWork OS",
+      subtitle: "Private in ThWork OS",
       description: "Summarize email.",
       icon: "Bot",
       color: "#1570ef",
@@ -516,7 +516,7 @@ describe("AgentsHubPanel draft helpers", () => {
     expect(draft.systemPrompt).toContain("Primary workflow");
   });
 
-  it("describes the effective approval posture for CoWork OS and Slack", () => {
+  it("describes the effective approval posture for ThWork OS and Slack", () => {
     const preview = getEffectiveApprovalPreview(
       {
         autoApproveReadOnly: true,

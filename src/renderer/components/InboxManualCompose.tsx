@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Send, X } from "lucide-react";
+import { useI18n } from "../i18n";
 
 export type ManualComposeMode = "reply" | "reply_all" | "forward";
 export interface ManualComposeDraft {
@@ -33,6 +34,7 @@ export function InboxManualCompose({
   onSend: (draft: ManualComposeDraft) => void;
 }) {
   const [draft, setDraft] = useState(initialDraft);
+  const { t } = useI18n();
   const update = (field: keyof Omit<ManualComposeDraft, "mode">, value: string) =>
     setDraft((current) => ({ ...current, [field]: value }));
   const canSend =
@@ -45,7 +47,7 @@ export function InboxManualCompose({
   return (
     <div className="ibx-compose" aria-busy={busy}>
       <div className="ibx-compose-head">
-        <div className="ibx-segmented" role="group" aria-label="Compose mode">
+        <div className="ibx-segmented" role="group" aria-label={t("inbox.compose.modeGroup", "Compose mode")}>
           {(["reply", "reply_all", "forward"] as const).map((mode) => (
             <button
               key={mode}
@@ -54,15 +56,19 @@ export function InboxManualCompose({
               disabled={busy}
               onClick={() => onModeChange(mode)}
             >
-              {mode === "reply_all" ? "Reply all" : mode === "forward" ? "Forward" : "Reply"}
+              {mode === "reply_all"
+                ? t("inbox.compose.replyAll", "Reply all")
+                : mode === "forward"
+                  ? t("inbox.compose.forward", "Forward")
+                  : t("inbox.compose.reply", "Reply")}
             </button>
           ))}
         </div>
         <button
           type="button"
           className="ibx-icon-btn"
-          aria-label="Close"
-          title="Close"
+          aria-label={t("inbox.compose.close", "Close")}
+          title={t("inbox.compose.close", "Close")}
           disabled={busy}
           onClick={onClose}
         >
@@ -70,9 +76,9 @@ export function InboxManualCompose({
         </button>
       </div>
       <label className="ibx-compose-field">
-        <span>To</span>
+        <span>{t("inbox.compose.to", "To")}</span>
         <input
-          aria-label="To"
+          aria-label={t("inbox.compose.to", "To")}
           value={draft.to}
           readOnly={busy}
           onChange={(event) => update("to", event.target.value)}
@@ -80,18 +86,18 @@ export function InboxManualCompose({
       </label>
       <div className="ibx-compose-split">
         <label className="ibx-compose-field">
-          <span>Cc</span>
+          <span>{t("inbox.compose.cc", "Cc")}</span>
           <input
-            aria-label="Cc"
+            aria-label={t("inbox.compose.cc", "Cc")}
             value={draft.cc}
             readOnly={busy}
             onChange={(event) => update("cc", event.target.value)}
           />
         </label>
         <label className="ibx-compose-field">
-          <span>Bcc</span>
+          <span>{t("inbox.compose.bcc", "Bcc")}</span>
           <input
-            aria-label="Bcc"
+            aria-label={t("inbox.compose.bcc", "Bcc")}
             value={draft.bcc}
             readOnly={busy}
             onChange={(event) => update("bcc", event.target.value)}
@@ -99,17 +105,17 @@ export function InboxManualCompose({
         </label>
       </div>
       <label className="ibx-compose-field">
-        <span>Subject</span>
+        <span>{t("inbox.compose.subject", "Subject")}</span>
         <input
-          aria-label="Subject"
+          aria-label={t("inbox.compose.subject", "Subject")}
           value={draft.subject}
           readOnly={busy}
           onChange={(event) => update("subject", event.target.value)}
         />
       </label>
       <textarea
-        aria-label="Message"
-        placeholder="Write your message…"
+        aria-label={t("inbox.compose.message", "Message")}
+        placeholder={t("inbox.compose.messagePlaceholder", "Write your message…")}
         className={draft.mode === "forward" ? "is-tall" : undefined}
         value={draft.body}
         readOnly={busy}
@@ -123,7 +129,7 @@ export function InboxManualCompose({
             disabled={busy}
             onClick={onClose}
           >
-            Cancel
+            {t("inbox.compose.cancel", "Cancel")}
           </button>
           <button
             type="button"
@@ -132,7 +138,7 @@ export function InboxManualCompose({
             onClick={() => onSend(draft)}
           >
             <Send size={13} />
-            {draft.mode === "forward" ? "Forward" : "Send"}
+            {draft.mode === "forward" ? t("inbox.compose.forward", "Forward") : t("inbox.compose.send", "Send")}
           </button>
         </div>
       </div>

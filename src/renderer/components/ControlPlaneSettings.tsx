@@ -12,6 +12,7 @@ import type {
   SSHHostKeyIssue,
   SSHHostKeyScanResult,
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 /** OpenSSH-style fingerprint of a "<keytype> <base64>" key, or null if it cannot be computed. */
 async function hostKeyFingerprint(publicKey: string): Promise<string | null> {
@@ -30,6 +31,7 @@ async function hostKeyFingerprint(publicKey: string): Promise<string | null> {
 }
 
 export function ControlPlaneSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<ControlPlaneSettingsData | null>(null);
   const [status, setStatus] = useState<ControlPlaneStatus | null>(null);
   const [remoteStatus, setRemoteStatus] = useState<RemoteGatewayStatus | null>(null);
@@ -573,20 +575,19 @@ export function ControlPlaneSettings() {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading control plane settings...</div>;
+    return <div className="settings-loading">{t("settingsx.controlplane.loading", "Loading control plane settings...")}</div>;
   }
 
   return (
     <div className="settings-section">
-      <h2>Control Plane</h2>
+      <h2>{t("settingsx.controlplane.title", "Control Plane")}</h2>
       <p className="settings-description">
-        WebSocket gateway for remote management. Connect via SSH tunnel, Tailscale, or direct
-        network.
+        {t("settingsx.controlplane.desc", "WebSocket gateway for remote management. Connect via SSH tunnel, Tailscale, or direct network.")}
       </p>
 
       {/* Connection Mode Selector */}
       <div className="settings-subsection">
-        <h3>Connection Mode</h3>
+        <h3>{t("settingsx.controlplane.connectionMode", "Connection Mode")}</h3>
         <div className="connection-mode-selector">
           <label className={`mode-option ${connectionMode === "local" ? "selected" : ""}`}>
             <input
@@ -623,7 +624,7 @@ export function ControlPlaneSettings() {
         <>
           {/* Local Server Settings */}
           <div className="settings-subsection">
-            <h3>Server Status</h3>
+            <h3>{t("settingsx.controlplane.serverStatus", "Server Status")}</h3>
             <div className="settings-row">
               <label>
                 <input
@@ -703,12 +704,12 @@ export function ControlPlaneSettings() {
                     }
                   >
                     {saving ? (
-                      "Please wait..."
+                      t("settingsx.controlplane.wait", "Please wait...")
                     ) : status?.running ? (
-                      "Stop Server"
+                      t("settingsx.controlplane.stop", "Stop Server")
                     ) : (
                       <>
-                        <Play size={14} strokeWidth={2} /> Start Server
+                        <Play size={14} strokeWidth={2} /> {t("settingsx.controlplane.start", "Start Server")}
                       </>
                     )}
                   </button>
@@ -720,7 +721,7 @@ export function ControlPlaneSettings() {
           {/* Token Management */}
           {settings?.enabled && (
             <div className="settings-subsection">
-              <h3>Operator Token</h3>
+              <h3>{t("settingsx.controlplane.operatorToken", "Operator Token")}</h3>
               <div className="token-display">
                 <input
                   type={showToken ? "text" : "password"}
@@ -751,7 +752,7 @@ export function ControlPlaneSettings() {
           {/* Tailscale Integration */}
           {settings?.enabled && (
             <div className="settings-subsection">
-              <h3>Remote Access (Tailscale)</h3>
+              <h3>{t("settingsx.controlplane.tailscale", "Remote Access (Tailscale)")}</h3>
               {!tailscaleAvailability?.installed ? (
                 <p className="hint">
                   Tailscale is not installed. Install from{" "}
@@ -801,7 +802,7 @@ export function ControlPlaneSettings() {
           {/* SSH Tunnel Instructions */}
           {settings?.enabled && (
             <div className="settings-subsection">
-              <h3>SSH Tunnel (Alternative)</h3>
+              <h3>{t("settingsx.controlplane.sshAlt", "SSH Tunnel (Alternative)")}</h3>
               <p className="hint">Use SSH port forwarding to access the Control Plane remotely:</p>
               <div className="code-block">
                 <code>ssh -N -L 18789:127.0.0.1:{settings.port || 18789} user@remote-host</code>
@@ -823,7 +824,7 @@ export function ControlPlaneSettings() {
         <>
           {/* Remote Gateway Settings */}
           <div className="settings-subsection">
-            <h3>Remote Gateway Configuration</h3>
+            <h3>{t("settingsx.controlplane.remoteConfig", "Remote Gateway Configuration")}</h3>
             <p className="hint">
               Connect to a Control Plane server running on another machine via SSH tunnel or
               Tailscale.
@@ -898,17 +899,17 @@ export function ControlPlaneSettings() {
                 disabled={testing || !remoteUrl || !remoteToken}
                 className="btn-secondary"
               >
-                {testing ? "Testing..." : "Test Connection"}
+                {testing ? t("settingsx.controlplane.testing", "Testing...") : t("settingsx.controlplane.test", "Test Connection")}
               </button>
               <button onClick={handleSaveRemoteConfig} disabled={saving} className="btn-secondary">
-                Save Config
+                {t("settingsx.controlplane.save", "Save Config")}
               </button>
             </div>
           </div>
 
           {/* Remote Connection Status */}
           <div className="settings-subsection">
-            <h3>Connection Status</h3>
+            <h3>{t("settingsx.controlplane.connectionStatus", "Connection Status")}</h3>
             <div className="status-card">
               <div className="status-indicator">
                 <span
@@ -949,7 +950,7 @@ export function ControlPlaneSettings() {
                   disabled={saving}
                   className="btn-secondary"
                 >
-                  Disconnect
+                  {t("settingsx.controlplane.disconnect", "Disconnect")}
                 </button>
               ) : (
                 <button
@@ -957,7 +958,7 @@ export function ControlPlaneSettings() {
                   disabled={saving || !remoteUrl || !remoteToken}
                   className="btn-primary"
                 >
-                  {saving ? "Connecting..." : "Connect"}
+                  {saving ? t("settingsx.controlplane.connecting", "Connecting...") : t("settingsx.controlplane.connect", "Connect")}
                 </button>
               )}
             </div>
@@ -965,7 +966,7 @@ export function ControlPlaneSettings() {
 
           {/* SSH Tunnel Configuration */}
           <div className="settings-subsection">
-            <h3>SSH Tunnel</h3>
+            <h3>{t("settingsx.controlplane.ssh", "SSH Tunnel")}</h3>
             <p className="hint">
               Automatically create an SSH tunnel to connect to the remote gateway securely.
             </p>
@@ -1175,7 +1176,7 @@ export function ControlPlaneSettings() {
                   disabled={saving}
                   className="btn-secondary"
                 >
-                  Disconnect Tunnel
+                  {t("settingsx.controlplane.disconnectTunnel", "Disconnect Tunnel")}
                 </button>
               ) : (
                 <>
@@ -1184,14 +1185,14 @@ export function ControlPlaneSettings() {
                     disabled={testingSshTunnel || !sshHost || !sshUsername}
                     className="btn-secondary"
                   >
-                    {testingSshTunnel ? "Testing..." : "Test SSH"}
+                    {testingSshTunnel ? t("settingsx.controlplane.testingSsh", "Testing...") : t("settingsx.controlplane.testSsh", "Test SSH")}
                   </button>
                   <button
                     onClick={() => void handleConnectSshTunnel()}
                     disabled={saving || !sshHost || !sshUsername}
                     className="btn-primary"
                   >
-                    {saving ? "Creating Tunnel..." : "Create Tunnel"}
+                    {saving ? t("settingsx.controlplane.creatingTunnel", "Creating Tunnel...") : t("settingsx.controlplane.createTunnel", "Create Tunnel")}
                   </button>
                 </>
               )}

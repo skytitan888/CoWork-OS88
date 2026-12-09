@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import type {
   BoxBrainSettings,
   BoxBrainStatus,
@@ -6,6 +6,7 @@ import type {
   Workspace,
 } from "../../shared/types";
 import { isTempWorkspaceId } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 const DEFAULT_BRAIN_SETTINGS: BoxBrainSettings = {
   enabled: false,
@@ -19,6 +20,7 @@ const DEFAULT_BRAIN_SETTINGS: BoxBrainSettings = {
 };
 
 export function BoxSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<BoxSettingsData | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -213,14 +215,14 @@ export function BoxSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">Loading Box settings...</div>;
+    return <div className="settings-loading">{t("intg.box.loading", "Loading Box settings...")}</div>;
   }
 
   const statusLabel = !status?.configured
-    ? "Missing Token"
+    ? t("intg.box.st.missing", "Missing Token")
     : status.connected
-      ? "Connected"
-      : "Configured";
+      ? t("intg.box.st.connected", "Connected")
+      : t("intg.box.st.configured", "Configured");
 
   const statusClass = !status?.configured
     ? "missing"
@@ -233,16 +235,16 @@ export function BoxSettings() {
       <div className="settings-section">
         <div className="settings-section-header">
           <div className="settings-title-with-badge">
-            <h3>Connect Box</h3>
+            <h3>{t("intg.box.connectTitle", "Connect Box")}</h3>
             {status && (
               <span
                 className={`box-status-badge ${statusClass}`}
                 title={
                   !status.configured
-                    ? "Access token not configured"
+                    ? t("intg.box.tip.missing", "Access token not configured")
                     : status.connected
-                      ? "Connected to Box"
-                      : "Configured"
+                      ? t("intg.box.tip.connected", "Connected to Box")
+                      : t("intg.box.tip.configured", "Configured")
                 }
               >
                 {statusLabel}
@@ -253,7 +255,7 @@ export function BoxSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? "Checking..." : "Refresh Status"}
+            {statusLoading ? t("intg.box.checking", "Checking...") : t("intg.box.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
@@ -286,7 +288,7 @@ export function BoxSettings() {
 
       <div className="settings-section">
         <div className="settings-field">
-          <label>Enable Integration</label>
+          <label>{t("intg.box.enableLabel", "Enable Integration")}</label>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -298,7 +300,7 @@ export function BoxSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Access Token</label>
+          <label>{t("intg.box.lblAccessToken", "Access Token")}</label>
           <input
             type="password"
             className="settings-input"
@@ -318,7 +320,7 @@ export function BoxSettings() {
         </div>
 
         <div className="settings-field">
-          <label>OAuth Client ID</label>
+          <label>{t("intg.box.lblOauthId", "OAuth Client ID")}</label>
           <input
             type="text"
             className="settings-input"
@@ -329,7 +331,7 @@ export function BoxSettings() {
         </div>
 
         <div className="settings-field">
-          <label>OAuth Client Secret</label>
+          <label>{t("intg.box.lblOauthSecret", "OAuth Client Secret")}</label>
           <input
             type="password"
             className="settings-input"
@@ -344,7 +346,7 @@ export function BoxSettings() {
         </div>
 
         <div className="settings-field">
-          <label>OAuth Scopes</label>
+          <label>{t("intg.box.lblOauthScopes", "OAuth Scopes")}</label>
           <input
             type="text"
             className="settings-input"
@@ -363,13 +365,13 @@ export function BoxSettings() {
             onClick={handleBoxOAuth}
             disabled={oauthBusy || !settings.clientId || !settings.clientSecret}
           >
-            {oauthBusy ? "Opening Box..." : "Connect with Box OAuth"}
+            {oauthBusy ? t("intg.box.openingBox", "Opening Box...") : t("intg.box.connectOAuth", "Connect with Box OAuth")}
           </button>
         </div>
         {oauthError && <p className="settings-hint">{oauthError}</p>}
 
         <div className="settings-field">
-          <label>Enable Hosted Box MCP</label>
+          <label>{t("intg.box.enableMcp", "Enable Hosted Box MCP")}</label>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -385,7 +387,7 @@ export function BoxSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Timeout (ms)</label>
+          <label>{t("intg.box.lblTimeout", "Timeout (ms)")}</label>
           <input
             type="number"
             className="settings-input"
@@ -402,10 +404,10 @@ export function BoxSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? "Testing..." : "Test Connection"}
+            {testing ? t("intg.box.testing", "Testing...") : t("intg.box.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : "Save Settings"}
+            {saving ? t("intg.box.saving", "Saving...") : t("intg.box.saveSettings", "Save Settings")}
           </button>
         </div>
 
@@ -423,7 +425,7 @@ export function BoxSettings() {
       <div className="settings-section">
         <div className="settings-section-header">
           <div>
-            <h3>Box Brain</h3>
+            <h3>{t("intg.box.boxBrain", "Box Brain")}</h3>
             <p className="settings-description">
               Keep a bounded, local company index from one Box folder. Changed files are synced
               incrementally and cited with their Box URLs. Nothing is promoted to curated memory
@@ -436,7 +438,7 @@ export function BoxSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Enable background company-brain sync</label>
+          <label>{t("intg.box.enableBrainSync", "Enable background company-brain sync")}</label>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -503,7 +505,7 @@ export function BoxSettings() {
             onChange={(e) => updateBrainSettings({ syncIntervalMinutes: Number(e.target.value) })}
           />
           <p className="settings-hint">
-            Minimum 5 minutes; the first run starts after CoWork connects to Box MCP.
+            Minimum 5 minutes; the first run starts after ThWork connects to Box MCP.
           </p>
         </div>
 
@@ -621,7 +623,7 @@ export function BoxSettings() {
       </div>
 
       <div className="settings-section">
-        <h4>Quick Usage</h4>
+        <h4>{t("intg.box.quickUsage", "Quick Usage")}</h4>
         <pre className="settings-info-box">{`// List root folder items
 box_action({
   action: "list_folder_items",

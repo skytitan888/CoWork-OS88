@@ -183,7 +183,7 @@ describe("OpenRouterProvider attribution headers", () => {
         expect.objectContaining({
           headers: expect.objectContaining({
             Authorization: "Bearer test-key",
-            "X-OpenRouter-Title": "CoWork OS",
+            "X-OpenRouter-Title": "ThWork OS",
           }),
         }),
       );
@@ -230,9 +230,9 @@ describe("OpenRouterProvider attribution headers", () => {
           Authorization: "Bearer test-key",
           "Content-Type": "application/json",
           "HTTP-Referer": "https://github.com/CoWork-OS/CoWork-OS",
-          "X-OpenRouter-Title": "CoWork OS",
+          "X-OpenRouter-Title": "ThWork OS",
           "X-OpenRouter-Categories": "personal-agent,programming-app",
-          "X-Title": "CoWork OS",
+          "X-Title": "ThWork OS",
         }),
       }),
     );
@@ -468,9 +468,9 @@ describe("OpenRouterProvider attribution headers", () => {
       headers: {
         Authorization: "Bearer test-key",
         "HTTP-Referer": "https://github.com/CoWork-OS/CoWork-OS",
-        "X-OpenRouter-Title": "CoWork OS",
+        "X-OpenRouter-Title": "ThWork OS",
         "X-OpenRouter-Categories": "personal-agent,programming-app",
-        "X-Title": "CoWork OS",
+        "X-Title": "ThWork OS",
       },
     });
   });

@@ -7,6 +7,7 @@ import {
   type StorageDatabaseCopy,
 } from "../../../shared/storage-usage";
 import "./storage-settings.css";
+import { useI18n } from "../../i18n";
 
 const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
@@ -48,6 +49,7 @@ function CopyRow({
 
 /** Settings > Storage: what CoWork keeps in its profile folder, by kind. */
 export function StorageSettingsPanel() {
+  const { t } = useI18n();
   const [breakdown, setBreakdown] = useState<StorageBreakdown | null>(null);
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -147,10 +149,9 @@ export function StorageSettingsPanel() {
 
   return (
     <div className="storage-settings settings-section">
-      <h3>Storage</h3>
+      <h3>{t("settingsx.storage.title", "Storage")}</h3>
       <p className="settings-description">
-        What CoWork keeps on this computer, in its profile folder. Your workspaces' own files aren't
-        counted here.
+        {t("settingsx.storage.desc", "What CoWork keeps on this computer, in its profile folder. Your workspaces' own files aren't counted here.")}
       </p>
 
       <div className="storage-summary">
@@ -177,14 +178,14 @@ export function StorageSettingsPanel() {
             disabled={scanning || busy}
             onClick={() => void scan()}
           >
-            {scanning ? "Counting…" : "Count again"}
+            {scanning ? t("settingsx.storage.counting", "Counting…") : t("settingsx.storage.countAgain", "Count again")}
           </button>
           <button
             type="button"
             className="button-secondary button-small"
             onClick={() => void openFolder("profile")}
           >
-            Show folder
+            {t("settingsx.storage.showFolder", "Show folder")}
           </button>
         </div>
       </div>
@@ -224,7 +225,7 @@ export function StorageSettingsPanel() {
                       disabled={busy || scanning}
                       onClick={() => void clearCache()}
                     >
-                      Clear cache
+                      {t("settingsx.storage.clearCache", "Clear cache")}
                     </button>
                   )}
                 </div>
@@ -250,7 +251,7 @@ export function StorageSettingsPanel() {
                         disabled={busy}
                         onClick={() => void trash(copies)}
                       >
-                        Move all to Trash
+                        {t("settingsx.storage.trashAll", "Move all to Trash")}
                       </button>
                       {copies.some((copy) => copy.folder === "backups") && (
                         <button
@@ -258,7 +259,7 @@ export function StorageSettingsPanel() {
                           className="button-secondary button-small"
                           onClick={() => void openFolder("backups")}
                         >
-                          Show backups folder
+                          {t("settingsx.storage.showBackups", "Show backups folder")}
                         </button>
                       )}
                     </div>

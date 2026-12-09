@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import type { ReplayControls, ReplaySpeed } from "../hooks/useReplayMode";
+import { useI18n } from "../i18n";
 
 const SPEEDS: ReplaySpeed[] = [1, 2, 5, 10];
 
@@ -21,6 +22,8 @@ export function ReplayControlsBar({ controls }: ReplayControlsBarProps) {
     hideControls,
   } = controls;
 
+  const { t } = useI18n();
+
   const isComplete = replayIndex >= totalEvents;
   const progress = totalEvents > 0 ? (replayIndex / totalEvents) * 100 : 0;
 
@@ -34,7 +37,7 @@ export function ReplayControlsBar({ controls }: ReplayControlsBarProps) {
           <button
             className="replay-btn replay-btn-reset"
             onClick={reset}
-            title="Reset to beginning"
+            title={t("views.replay.reset", "Reset to beginning")}
           >
             <svg
               width="14"
@@ -55,7 +58,7 @@ export function ReplayControlsBar({ controls }: ReplayControlsBarProps) {
             <button
               className="replay-btn replay-btn-play"
               onClick={startReplay}
-              title="Replay again"
+              title={t("views.replay.again", "Replay again")}
             >
               <svg
                 width="14"
@@ -69,10 +72,14 @@ export function ReplayControlsBar({ controls }: ReplayControlsBarProps) {
               >
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
-              <span>Replay</span>
+              <span>{t("views.replay.play", "Replay")}</span>
             </button>
           ) : isPlaying ? (
-            <button className="replay-btn replay-btn-play" onClick={pause} title="Pause">
+            <button
+              className="replay-btn replay-btn-play"
+              onClick={pause}
+              title={t("views.replay.pause", "Pause")}
+            >
               <svg
                 width="14"
                 height="14"
@@ -86,10 +93,14 @@ export function ReplayControlsBar({ controls }: ReplayControlsBarProps) {
                 <rect x="6" y="4" width="4" height="16" />
                 <rect x="14" y="4" width="4" height="16" />
               </svg>
-              <span>Pause</span>
+              <span>{t("views.replay.pause", "Pause")}</span>
             </button>
           ) : (
-            <button className="replay-btn replay-btn-play" onClick={resume} title="Play">
+            <button
+              className="replay-btn replay-btn-play"
+              onClick={resume}
+              title={t("views.replay.play", "Play")}
+            >
               <svg
                 width="14"
                 height="14"
@@ -102,25 +113,25 @@ export function ReplayControlsBar({ controls }: ReplayControlsBarProps) {
               >
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
-              <span>Play</span>
+              <span>{t("views.replay.play", "Play")}</span>
             </button>
           )}
         </div>
 
         <div className="replay-controls-center">
           <span className="replay-step-counter">
-            Step {replayIndex} / {totalEvents}
+            {t("views.replay.step", "Step {step} / {total}", { step: replayIndex, total: totalEvents })}
           </span>
         </div>
 
         <div className="replay-controls-right">
-          <span className="replay-speed-label">Speed</span>
+          <span className="replay-speed-label">{t("views.replay.speed", "Speed")}</span>
           {SPEEDS.map((s) => (
             <button
               key={s}
               className={`replay-speed-btn ${speed === s ? "active" : ""}`}
               onClick={() => setSpeed(s)}
-              title={`${s}× speed`}
+              title={t("views.replay.speedTooltip", "{speed}× speed", { speed: s })}
             >
               {s}×
             </button>
@@ -129,8 +140,8 @@ export function ReplayControlsBar({ controls }: ReplayControlsBarProps) {
             type="button"
             className="replay-btn replay-btn-hide"
             onClick={hideControls}
-            title="Hide replay controls"
-            aria-label="Hide replay controls"
+            title={t("views.replay.hide", "Hide replay controls")}
+            aria-label={t("views.replay.hide", "Hide replay controls")}
           >
             <X size={13} strokeWidth={2} />
           </button>

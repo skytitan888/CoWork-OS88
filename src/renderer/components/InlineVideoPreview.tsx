@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FileViewerResult } from "../../electron/preload";
 import { createVideoObjectUrl } from "../utils/videoPlayback";
+import { useI18n } from "../i18n";
 
 type InlineVideoPreviewProps = {
   filePath: string;
@@ -32,6 +33,7 @@ export function InlineVideoPreview({
   className = "",
   onOpenViewer,
 }: InlineVideoPreviewProps) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<FileViewerResult["data"] | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
@@ -56,7 +58,7 @@ export function InlineVideoPreview({
         const response = await window.electronAPI.readFileForViewer(filePath, workspacePath);
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setError(response.error || "Failed to load video preview");
+          setError(response.error || t("art.vid.loadError","Failed to load video preview"));
           return;
         }
         if (response.data.fileType !== "video" || !response.data.playbackUrl) {
@@ -66,7 +68,7 @@ export function InlineVideoPreview({
         setResult(response.data);
       } catch (e: unknown) {
         if (cancelled) return;
-        setError(e instanceof Error ? e.message : "Failed to load video preview");
+        setError(e instanceof Error ? e.message : t("art.vid.loadError","Failed to load video preview"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -185,7 +187,7 @@ export function InlineVideoPreview({
               </div>
             </div>
             <div className="inline-video-header-actions">
-              <button className="inline-video-action-btn" onClick={handleOpen} title="Open preview">
+              <button className="inline-video-action-btn" onClick={handleOpen} title={t("art.vid.openPreview","Open preview")}>
                 <svg
                   width="16"
                   height="16"

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useI18n } from "../i18n";
 import type { WorktreeSetupRecipe } from "../../shared/worktree-recipe";
 import { WorktreeSetupRecipeEditor } from "./WorktreeSetupRecipe/WorktreeSetupRecipeEditor";
 
@@ -23,6 +24,7 @@ const DEFAULT_SETTINGS: WorktreeSettingsData = {
 };
 
 export function WorktreeSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<WorktreeSettingsData>(DEFAULT_SETTINGS);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -65,10 +67,9 @@ export function WorktreeSettings() {
   return (
     <div className="settings-panel">
       <div className="settings-section">
-        <h2>Git Worktree Isolation</h2>
+        <h2>{t("settingsx.worktree.title", "Git Worktree Isolation")}</h2>
         <p className="settings-description">
-          When enabled, each task gets its own isolated git branch and working directory (worktree).
-          Multiple agents can work on the same repository simultaneously without conflicts.
+          {t("settingsx.worktree.desc", "When enabled, each task gets its own isolated git branch and working directory (worktree). Multiple agents can work on the same repository simultaneously without conflicts.")}
         </p>
 
         <div className="settings-field">

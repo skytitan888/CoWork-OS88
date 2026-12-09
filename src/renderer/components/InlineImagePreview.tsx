@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import type { FileViewerResult } from "../../electron/preload";
+import { useI18n } from "../i18n";
 
 type InlineImagePreviewProps = {
   filePath: string;
@@ -22,6 +23,7 @@ export function InlineImagePreview({
   workspacePath,
   onOpenViewer,
 }: InlineImagePreviewProps) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<FileViewerResult["data"] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,11 +49,11 @@ export function InlineImagePreview({
         const response = await window.electronAPI.readFileForViewer(filePath, workspacePath);
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setError(response.error || "Failed to load image preview");
+          setError(response.error || t("art.img.loadError","Failed to load image preview"));
           return;
         }
         if (response.data.fileType !== "image" || !response.data.content) {
-          setError("File is not an image or cannot be previewed.");
+          setError(t("art.img.notImage","File is not an image or cannot be previewed."));
           return;
         }
         setResult(response.data);
@@ -99,8 +101,8 @@ export function InlineImagePreview({
               className="inline-image-preview-button"
               type="button"
               onClick={handleOpen}
-              title="Click to preview"
-              aria-label="Open image preview"
+              title={t("art.img.clickPreview","Click to preview")}
+              aria-label={t("art.img.openPreview","Open image preview")}
             >
               <img
                 src={result.content}
@@ -118,7 +120,7 @@ export function InlineImagePreview({
               className="inline-image-preview-download-button"
               href={result.content}
               download={result.fileName || "image.png"}
-              title="Download image"
+              title={t("art.img.download","Download image")}
               aria-label={`Download ${result.fileName || "image"}`}
               onClick={(event) => event.stopPropagation()}
             >

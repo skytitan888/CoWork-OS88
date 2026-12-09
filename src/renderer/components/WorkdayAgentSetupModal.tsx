@@ -654,7 +654,7 @@ export function WorkdayAgentSetupModal({
 
               {approvalTools.length > 0 && (
                 <p className="settings-hint">
-                  CoWork asks for approval before running tools that change Workday data:{" "}
+                  ThWork asks for approval before running tools that change Workday data:{" "}
                   {approvalTools.map((tool) => tool.toolName).join(", ")}.
                 </p>
               )}

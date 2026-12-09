@@ -19,6 +19,7 @@ import { AgentRoleEditorDialog } from "../AgentRoleEditorDialog";
 import { BOT_PROFILE_UPDATED_EVENT } from "../BotProfileDialog";
 import { TeamDeviceCard } from "./TeamDeviceCard";
 import "./team-view.css";
+import { useI18n } from "../../i18n";
 
 const LOCAL_LABEL = navigator.userAgent.includes("Mac") ? "This Mac" : "This computer";
 
@@ -176,6 +177,7 @@ export function TeamView({
   onOpenDevices,
   onAddDevice,
 }: TeamViewProps) {
+  const { t } = useI18n();
   const { sources, applySchedule, applyRole } = useTeamSources();
   const accessChoices = useAccessProfileChoices();
   /** The agent whose full settings are open, if any. */
@@ -240,7 +242,7 @@ export function TeamView({
         // An open bot panel follows the new limit without a reload.
         window.dispatchEvent(new CustomEvent(BOT_PROFILE_UPDATED_EVENT, { detail: updated }));
       },
-      "The limit could not be changed. Try again.",
+      t("views.team.limitError", "The limit could not be changed. Try again."),
     );
 
   const open = (target: TeamOpenTarget) => {
@@ -261,7 +263,7 @@ export function TeamView({
         if (!result.ok) throw new Error(result.error);
         applySchedule(result.job);
       },
-      "The schedule could not be changed. Try again from Scheduled tasks.",
+      t("views.team.scheduleError", "The schedule could not be changed. Try again from Scheduled tasks."),
     );
   };
 
@@ -269,16 +271,18 @@ export function TeamView({
     <main className="main-content calm-view team-view">
       <div className="calm-view-inner team-view-inner">
         <header className="calm-view-header">
-          <h1 className="calm-view-title">Team</h1>
+          <h1 className="calm-view-title">{t("views.team.title", "Team")}</h1>
           <p className="calm-view-subtitle">
-            Your agents, schedules, automations and devices: what each is doing, what it needs from
-            you, and how it's set up. Pick a remote device to manage it and see its work.
+            {t(
+              "views.team.subtitle",
+              "Your agents, schedules, automations and devices: what each is doing, what it needs from you, and how it's set up. Pick a remote device to manage it and see its work.",
+            )}
           </p>
         </header>
 
         <section className="team-view-section" aria-labelledby="team-devices">
           <h2 id="team-devices" className="team-view-section-title">
-            Devices
+            {t("views.team.devices", "Devices")}
           </h2>
           <div className="team-view-devices">
             {model.devices.map((device) => (
@@ -291,10 +295,10 @@ export function TeamView({
             >
               <span className="team-view-device-head">
                 <Plus size={18} aria-hidden="true" />
-                <span className="team-view-device-name">Add a device</span>
+                <span className="team-view-device-name">{t("views.team.addDevice", "Add a device")}</span>
               </span>
               <span className="team-view-device-line">
-                Connect another computer to run work there.
+                {t("views.team.addDeviceDesc", "Connect another computer to run work there.")}
               </span>
             </button>
           </div>
@@ -302,11 +306,11 @@ export function TeamView({
 
         <section className="team-view-section" aria-labelledby="team-members">
           <h2 id="team-members" className="team-view-section-title">
-            Agents, schedules and automations
+            {t("views.team.members", "Agents, schedules and automations")}
           </h2>
           {model.members.length === 0 ? (
             <p className="team-view-empty">
-              No teammates yet. Bots you create, scheduled tasks and automations show up here.
+              {t("views.team.empty", "No teammates yet. Bots you create, scheduled tasks and automations show up here.")}
             </p>
           ) : (
             <div className="team-view-body">
@@ -334,7 +338,7 @@ export function TeamView({
                         {member.waiting.length > 0 && (
                           <span
                             className="team-view-badge"
-                            aria-label={`${member.waiting.length} waiting on you`}
+                            aria-label={t("views.team.waitingAria", "{count} waiting on you", { count: member.waiting.length })}
                           >
                             {member.waiting.length}
                           </span>
@@ -362,7 +366,7 @@ export function TeamView({
 
                   <div className="team-view-actions">
                     <button type="button" className="primary" onClick={() => open(selected.open)}>
-                      {OPEN_LABEL[selected.open.type]}
+                      {t(`views.team.open.${selected.open.type}`, OPEN_LABEL[selected.open.type])}
                     </button>
                     {selected.access && (
                       <button
@@ -370,7 +374,7 @@ export function TeamView({
                         disabled={savingChange}
                         onClick={() => setEditingRoleId(selected.access!.roleId)}
                       >
-                        Edit agent
+                        {t("views.team.editAgent", "Edit agent")}
                       </button>
                     )}
                     {selected.schedule && (
@@ -379,7 +383,7 @@ export function TeamView({
                         disabled={savingChange}
                         onClick={() => void toggleSchedule(selected)}
                       >
-                        {selected.schedule.enabled ? "Pause schedule" : "Resume schedule"}
+                        {selected.schedule.enabled ? t("views.team.pauseSchedule", "Pause schedule") : t("views.team.resumeSchedule", "Resume schedule")}
                       </button>
                     )}
                   </div>
@@ -392,7 +396,7 @@ export function TeamView({
                   {selected.access && (
                     <div className="team-view-block">
                       <h4>
-                        <label htmlFor="team-view-access">May do alone</label>
+                        <label htmlFor="team-view-access">{t("views.team.mayDoAlone", "May do alone")}</label>
                       </h4>
                       <select
                         id="team-view-access"
@@ -407,7 +411,7 @@ export function TeamView({
                           )
                         }
                       >
-                        <option value="">No limit: each session's own access</option>
+                        <option value="">{t("views.team.noLimit", "No limit: each session's own access")}</option>
                         {accessChoices.map((choice) => (
                           <option key={choice.id} value={choice.id}>
                             {choice.label}
@@ -417,13 +421,14 @@ export function TeamView({
                           !accessChoices.some(
                             (choice) => choice.id === selected.access!.profileId,
                           ) && (
-                            <option value={selected.access.profileId}>Unavailable profile</option>
+                            <option value={selected.access.profileId}>{t("views.team.unavailableProfile", "Unavailable profile")}</option>
                           )}
                       </select>
                       <p className="team-view-note">
-                        Its sessions, schedules and check-ins never get more access than this; a
-                        session can still be stricter. Work it does while you're away can't ask you,
-                        so anything that needs your OK is refused.
+                        {t(
+                          "views.team.accessNote",
+                          "Its sessions, schedules and check-ins never get more access than this; a session can still be stricter. Work it does while you're away can't ask you, so anything that needs your OK is refused.",
+                        )}
                       </p>
                       {changeError && (
                         <p className="team-view-error" role="alert">
@@ -435,14 +440,14 @@ export function TeamView({
 
                   {selected.description && (
                     <div className="team-view-block">
-                      <h4>Responsible for</h4>
+                      <h4>{t("views.team.responsible", "Responsible for")}</h4>
                       <p className="team-view-description">{selected.description}</p>
                     </div>
                   )}
 
                   {selected.waiting.length > 0 && (
                     <div className="team-view-block">
-                      <h4>Waiting on you</h4>
+                      <h4>{t("views.team.waitingOn", "Waiting on you")}</h4>
                       <ul className="team-view-list">
                         {selected.waiting.map((item) => (
                           <li key={item.id}>
@@ -462,7 +467,7 @@ export function TeamView({
 
                   {selected.facts.length > 0 && (
                     <div className="team-view-block">
-                      <h4>How it's set up</h4>
+                      <h4>{t("views.team.setup", "How it's set up")}</h4>
                       <dl className="team-view-facts">
                         {selected.facts.map((fact) => (
                           <div key={fact.label}>
@@ -473,16 +478,16 @@ export function TeamView({
                       </dl>
                       <p className="team-view-note">
                         {selected.access
-                          ? "Change these with Edit agent."
-                          : `Change these where they're set: ${OPEN_LABEL[selected.open.type].replace("Open in ", "")}.`}
+                          ? t("views.team.changeEditAgent", "Change these with Edit agent.")
+                          : t("views.team.changeWhere", "Change these where they're set: {place}.", { place: t(`views.team.openShort.${selected.open.type}`, OPEN_LABEL[selected.open.type].replace("Open in ", "")) })}
                       </p>
                     </div>
                   )}
 
                   <div className="team-view-block">
-                    <h4>Recent work</h4>
+                    <h4>{t("views.team.recentWork", "Recent work")}</h4>
                     {selected.recent.length === 0 ? (
-                      <p className="team-view-note">Nothing yet.</p>
+                      <p className="team-view-note">{t("views.team.nothingYet", "Nothing yet.")}</p>
                     ) : (
                       <ul className="team-view-list">
                         {selected.recent.map((item) => (

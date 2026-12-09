@@ -21,6 +21,7 @@ import {
 } from "./mcp-remote-oauth-form";
 import { WorkdayAgentSetupModal } from "./WorkdayAgentSetupModal";
 import type { WorkdayAdminDisplay } from "./workday-agent-setup-model";
+import { useI18n } from "../i18n";
 import { McpServerToolsList, nextDisabledTools } from "./McpServerTools/McpServerToolsList";
 import { ConnectorRulesField } from "./McpServerTools/ConnectorRulesField";
 
@@ -187,6 +188,7 @@ export function MCPSettings({
 }: {
   initialSelection?: AddToolsSelection;
 } = {}) {
+  const { t } = useI18n();
   const isBrowserHost = window.coworkBrowserHost === true;
   const [settings, setSettings] = useState<MCPSettingsData | null>(null);
   const [serverStatuses, setServerStatuses] = useState<MCPServerStatus[]>([]);
@@ -985,7 +987,7 @@ export function MCPSettings({
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading MCP settings...</div>;
+    return <div className="settings-loading">{t("settingsx.mcp.loading", "Loading MCP settings...")}</div>;
   }
 
   return (
@@ -1031,14 +1033,14 @@ export function MCPSettings({
         <>
           <div className="settings-section">
             <div className="settings-section-header">
-              <h3>MCP Servers</h3>
+              <h3>{t("settingsx.mcp.servers", "MCP Servers")}</h3>
               <div className="mcp-header-actions">
                 <button
                   className="button-small button-secondary"
                   onClick={handleCheckUpdates}
                   disabled={checkingUpdates}
                 >
-                  {checkingUpdates ? "Checking..." : "Check for Updates"}
+                  {checkingUpdates ? t("settingsx.mcp.checking", "Checking...") : t("settingsx.mcp.checkUpdates", "Check for Updates")}
                 </button>
                 {!isBrowserHost && (
                   <button
@@ -1046,14 +1048,13 @@ export function MCPSettings({
                     onClick={handleToggleAddForm}
                     disabled={mcpSettingsUnreadable}
                   >
-                    {showAddForm ? "Cancel" : "+ Add Server"}
+                    {showAddForm ? t("settingsx.mcp.cancel", "Cancel") : t("settingsx.mcp.addServer", "+ Add Server")}
                   </button>
                 )}
               </div>
             </div>
             <p className="settings-description">
-              Connect to MCP servers to extend CoWork with additional tools. Tools from connected
-              servers will be available to the AI agent.
+              {t("settingsx.mcp.serversDesc", "Connect to MCP servers to extend CoWork with additional tools. Tools from connected servers will be available to the AI agent.")}
             </p>
 
             {isBrowserHost && (
@@ -1389,7 +1390,7 @@ export function MCPSettings({
                           !newServerName || !newServerCommand || saving || mcpSettingsUnreadable
                         }
                       >
-                        {saving ? "Adding..." : "Add Server"}
+                        {saving ? t("settingsx.mcp.adding", "Adding...") : t("settingsx.mcp.add", "Add Server")}
                       </button>
                     </div>
                   </>
@@ -1674,10 +1675,9 @@ export function MCPSettings({
 
       {activeView === "registry" && (
         <div className="settings-section">
-          <h3>MCP Server Registry</h3>
+          <h3>{t("settingsx.mcp.registry", "MCP Server Registry")}</h3>
           <p className="settings-description">
-            Browse and install MCP servers from the official registry. Click on a server to see
-            details and install with one click.
+            {t("settingsx.mcp.registryDesc", "Browse and install MCP servers from the official registry. Click on a server to see details and install with one click.")}
           </p>
           <MCPRegistryBrowser
             initialServerId={
@@ -1703,7 +1703,7 @@ export function MCPSettings({
       {activeView === "tunnels" && (
         <div className="settings-section">
           <div className="settings-section-header">
-            <h3>Secure MCP Tunnels</h3>
+            <h3>{t("settingsx.mcp.tunnels", "Secure MCP Tunnels")}</h3>
             <button
               className="button-small button-primary"
               onClick={() => setShowAddTunnelForm(!showAddTunnelForm)}
@@ -1712,8 +1712,7 @@ export function MCPSettings({
             </button>
           </div>
           <p className="settings-description">
-            Expose selected local MCP tools through an outbound-only CoWork relay. No public port is
-            opened on this machine.
+            {t("settingsx.mcp.tunnelsDesc", "Expose selected local MCP tools through an outbound-only CoWork relay. No public port is opened on this machine.")}
           </p>
 
           {showAddTunnelForm && (
@@ -1919,7 +1918,7 @@ export function MCPSettings({
 
       {activeView === "settings" && settings && (
         <div className="settings-section">
-          <h3>MCP Configuration</h3>
+          <h3>{t("settingsx.mcp.config", "MCP Configuration")}</h3>
 
           <div className="settings-field">
             <label className="settings-checkbox">
@@ -1991,7 +1990,7 @@ export function MCPSettings({
               onClick={handleSaveSettings}
               disabled={saving || mcpSettingsUnreadable}
             >
-              {saving ? "Saving..." : "Save Settings"}
+              {saving ? t("settingsx.mcp.saving", "Saving...") : t("settingsx.mcp.save", "Save Settings")}
             </button>
           </div>
         </div>
@@ -2100,7 +2099,7 @@ export function MCPSettings({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mcp-modal-header">
-              <h3>Configure Server</h3>
+              <h3>{t("settingsx.mcp.configure", "Configure Server")}</h3>
               <button className="mcp-modal-close" onClick={() => setEditingServer(null)}>
                 <svg
                   width="20"

@@ -1,4 +1,5 @@
 import { hasHostMethods } from "../host/browser-capabilities";
+import { useI18n } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -73,6 +74,7 @@ export function SessionDashboardCard({
   onOpenFile,
   workspacePath,
 }: SessionDashboardCardProps) {
+  const { t } = useI18n();
   const [progress, setProgress] = useState<SessionProgressState>();
   const [artifactCount, setArtifactCount] = useState(0);
   const [memberCount, setMemberCount] = useState(0);
@@ -197,7 +199,7 @@ export function SessionDashboardCard({
       });
       setPreview(next);
     } catch (cause) {
-      setPreviewError(cause instanceof Error ? cause.message : "Unable to start local preview.");
+      setPreviewError(cause instanceof Error ? cause.message : t("views.session.startFailed", "Unable to start local preview."));
     } finally {
       setPreviewBusy(false);
     }
@@ -210,7 +212,7 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.stopLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(cause instanceof Error ? cause.message : "Unable to stop local preview.");
+      setPreviewError(cause instanceof Error ? cause.message : t("views.session.stopFailed", "Unable to stop local preview."));
     } finally {
       setPreviewBusy(false);
     }
@@ -223,7 +225,7 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.restartLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(cause instanceof Error ? cause.message : "Unable to restart local preview.");
+      setPreviewError(cause instanceof Error ? cause.message : t("views.session.restartFailed", "Unable to restart local preview."));
     } finally {
       setPreviewBusy(false);
     }
@@ -237,14 +239,14 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.openLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(cause instanceof Error ? cause.message : "Unable to open local preview.");
+      setPreviewError(cause instanceof Error ? cause.message : t("views.session.openFailed", "Unable to open local preview."));
     } finally {
       setPreviewBusy(false);
     }
   };
 
   if (!task) return null;
-  const branchLabel = task.branchLabel || (task.branchFromTaskId ? "Branch" : undefined);
+  const branchLabel = task.branchLabel || (task.branchFromTaskId ? t("views.session.branch", "Branch") : undefined);
   const hasPreviewCapability = Boolean(
     workspacePath && previewTemplates.length > 0 && hasDevScript,
   );
@@ -265,7 +267,7 @@ export function SessionDashboardCard({
         aria-expanded={false}
       >
         <Play size={12} aria-hidden="true" />
-        <span>Local preview</span>
+        <span>{t("views.session.localPreview", "Local preview")}</span>
         <ChevronDown size={12} aria-hidden="true" />
       </button>
     );
@@ -274,14 +276,14 @@ export function SessionDashboardCard({
   return (
     <section
       className={`session-dashboard-card${showSummary ? "" : " tools-only"}`}
-      aria-label={showSummary ? "Session dashboard" : "Session tools"}
+      aria-label={showSummary ? t("views.session.ariaSummary", "Session dashboard") : t("views.session.ariaTools", "Session tools")}
     >
       {showSummary && progress && metrics ? (
         <>
           <div className="session-dashboard-header">
             <div>
               <span className="session-dashboard-eyebrow">
-                <ListChecks size={13} /> Session dashboard
+                <ListChecks size={13} /> {t("views.session.eyebrow", "Session dashboard")}
               </span>
               <strong>{progress.headline}</strong>
             </div>
@@ -291,47 +293,47 @@ export function SessionDashboardCard({
             {metrics.progressPercent !== null ? (
               <Metric
                 icon={<CheckCircle2 size={14} />}
-                label="Progress"
+                label={t("views.session.progress", "Progress")}
                 value={`${metrics.progressPercent}%`}
-                detail={`${metrics.completedSteps}/${metrics.totalSteps} steps`}
+                detail={t("views.session.steps", "{done}/{total} steps", { done: metrics.completedSteps, total: metrics.totalSteps })}
               />
             ) : null}
             <Metric
               icon={<FileOutput size={14} />}
-              label="Artifacts"
+              label={t("views.session.artifacts", "Artifacts")}
               value={String(metrics.artifactCount)}
-              detail="outputs"
+              detail={t("views.session.outputs", "outputs")}
             />
             <Metric
               icon={<KeyRound size={14} />}
-              label="Approvals"
+              label={t("views.session.approvals", "Approvals")}
               value={String(metrics.approvalCount)}
-              detail={metrics.approvalCount ? "needs attention" : "clear"}
+              detail={metrics.approvalCount ? t("views.session.needsAttention", "needs attention") : t("views.session.clear", "clear")}
             />
             <Metric
               icon={<Users size={14} />}
-              label="Members"
+              label={t("views.session.members", "Members")}
               value={String(metrics.memberCount)}
-              detail="active"
+              detail={t("views.session.active", "active")}
             />
             <Metric
               icon={<Workflow size={14} />}
-              label="Automation"
+              label={t("views.session.automation", "Automation")}
               value={String(metrics.automationRunCount)}
-              detail="runs"
+              detail={t("views.session.runs", "runs")}
             />
             <Metric
               icon={<GitBranch size={14} />}
-              label="Workspace"
+              label={t("views.session.workspaceLabel", "Workspace")}
               value={String(metrics.workspaceChangeCount)}
-              detail={branchLabel || "changes"}
+              detail={branchLabel || t("views.session.changes", "changes")}
             />
           </div>
         </>
       ) : null}
       {showSummary && metrics && metrics.recentChanges.length > 0 ? (
         <div className="session-dashboard-changes">
-          <span className="session-dashboard-section-label">Recent workspace changes</span>
+          <span className="session-dashboard-section-label">{t("views.session.recentChanges", "Recent workspace changes")}</span>
           {metrics.recentChanges.map(({ id, label, path, deleted }) => (
             <button
               type="button"
@@ -352,7 +354,7 @@ export function SessionDashboardCard({
           className="session-dashboard-branch"
           onClick={() => onSelectTask(task.branchFromTaskId!)}
         >
-          <GitBranch size={13} /> Open parent session
+          <GitBranch size={13} /> {t("views.session.openParent", "Open parent session")}
         </button>
       ) : null}
       {showPreviewTrigger ? (
@@ -363,16 +365,16 @@ export function SessionDashboardCard({
           aria-expanded={false}
         >
           <Play size={12} aria-hidden="true" />
-          <span>Local preview</span>
+          <span>{t("views.session.localPreview", "Local preview")}</span>
           <ChevronDown size={12} aria-hidden="true" />
         </button>
       ) : null}
       {hasPreviewTools ? (
         <div className="session-dashboard-preview">
-          <div className="session-dashboard-section-label">Local preview</div>
+          <div className="session-dashboard-section-label">{t("views.session.localPreview", "Local preview")}</div>
           <div className="session-dashboard-preview-controls">
             <select
-              aria-label="Local preview command"
+              aria-label={t("views.session.previewCommandAria", "Local preview command")}
               value={previewTemplateId}
               onChange={(event) =>
                 setPreviewTemplateId(event.target.value as LocalPreviewTemplateId)
@@ -391,22 +393,22 @@ export function SessionDashboardCard({
             {!preview || preview.status === "stopped" || preview.status === "failed" ? (
               <button type="button" onClick={() => void startPreview()} disabled={previewBusy}>
                 <Play size={12} aria-hidden="true" />
-                {previewBusy ? "Starting…" : "Start"}
+                {previewBusy ? t("views.session.starting", "Starting…") : t("views.session.start", "Start")}
               </button>
             ) : null}
             {preview && preview.status !== "stopped" && preview.status !== "failed" ? (
               <>
                 <button type="button" onClick={() => void openPreview()} disabled={previewBusy}>
                   <ExternalLink size={12} aria-hidden="true" />
-                  Open
+                  {t("views.session.open", "Open")}
                 </button>
                 <button type="button" onClick={() => void restartPreview()} disabled={previewBusy}>
                   <RotateCw size={12} aria-hidden="true" />
-                  Restart
+                  {t("views.session.restart", "Restart")}
                 </button>
                 <button type="button" onClick={() => void stopPreview()} disabled={previewBusy}>
                   <Square size={12} aria-hidden="true" />
-                  Stop
+                  {t("views.session.stop", "Stop")}
                 </button>
               </>
             ) : null}
@@ -418,7 +420,7 @@ export function SessionDashboardCard({
             </div>
           ) : (
             <small className="session-dashboard-preview-help">
-              Starts the project’s named dev script on loopback only.
+              {t("views.session.previewHelp", "Starts the project’s named dev script on loopback only.")}
             </small>
           )}
           {previewError || preview?.lastError ? (
@@ -430,7 +432,7 @@ export function SessionDashboardCard({
       ) : null}
       {showSummary && metrics && metrics.approvalCount > 0 ? (
         <span className="session-dashboard-refresh-hint">
-          <RefreshCw size={11} /> Approval or input is waiting in this session
+          <RefreshCw size={11} /> {t("views.session.approvalWaiting", "Approval or input is waiting in this session")}
         </span>
       ) : null}
     </section>

@@ -95,7 +95,7 @@ describe("OpenRouter PKCE", () => {
       code_challenge: "challenge",
       code_challenge_method: "S256",
       state: "state-1",
-      key_label: "CoWork OS",
+      key_label: "ThWork OS",
     });
   });
 });
@@ -150,7 +150,7 @@ describe("OpenRouter key exchange", () => {
     const [request] = exchange.requests;
     expect(request.method).toBe("POST");
     expect(request.headers["content-type"]).toBe("application/json");
-    expect(request.headers["x-openrouter-title"]).toBe("CoWork OS");
+    expect(request.headers["x-openrouter-title"]).toBe("ThWork OS");
     expect(JSON.parse(request.body)).toEqual({
       code: "code-1",
       code_verifier: "verifier-1",

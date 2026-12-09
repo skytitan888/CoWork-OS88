@@ -6,6 +6,7 @@ import type {
 } from "../../shared/secret-references";
 import { SECRET_REFERENCE_SOURCE_LABELS } from "../../shared/secret-references";
 import { hasHostMethods } from "../host/browser-capabilities";
+import { useI18n } from "../i18n";
 
 const PASSWORD_MANAGER_METHODS = [
   "getSecretSourcesStatus",
@@ -27,6 +28,7 @@ function cliState(installed: boolean | undefined, name: string): string {
  * write-only: the main process reports only whether one is saved.
  */
 export function PasswordManagersSettings() {
+  const { t } = useI18n();
   const [status, setStatus] = useState<SecretSourcesStatus>();
   const [opToken, setOpToken] = useState("");
   const [opAccount, setOpAccount] = useState("");
@@ -185,7 +187,7 @@ export function PasswordManagersSettings() {
               )
             }
           >
-            Save
+            {t("settingsx.passwordmanagers.save", "Save")}
           </button>
           {op?.serviceAccountConfigured ? (
             <button
@@ -196,14 +198,14 @@ export function PasswordManagersSettings() {
                 void save({ onepasswordServiceAccountToken: "" }, "Service account token removed.")
               }
             >
-              Remove token
+              {t("settingsx.passwordmanagers.removeToken", "Remove token")}
             </button>
           ) : null}
         </div>
       </section>
 
       <section className="settings-section" aria-label="Bitwarden Secrets Manager">
-        <h3>Bitwarden Secrets Manager</h3>
+        <h3>{t("settingsx.passwordmanagers.bws", "Bitwarden Secrets Manager")}</h3>
         <p className="settings-description">
           {cliState(bws?.installed, "The Secrets Manager CLI (bws)")} References use a machine
           account&apos;s access token, so they also work for unattended runs.
@@ -287,7 +289,7 @@ export function PasswordManagersSettings() {
               disabled={busy}
               onClick={() => void lock()}
             >
-              Lock
+              {t("settingsx.passwordmanagers.lock", "Lock")}
             </button>
           </div>
         ) : (
@@ -314,7 +316,7 @@ export function PasswordManagersSettings() {
                 disabled={busy || !status || !masterPassword}
                 onClick={() => void unlock()}
               >
-                Unlock
+                {t("settingsx.passwordmanagers.unlock", "Unlock")}
               </button>
             </div>
           </>
@@ -322,9 +324,9 @@ export function PasswordManagersSettings() {
       </section>
 
       <section className="settings-section" aria-label="Test a reference">
-        <h3>Test a reference</h3>
+        <h3>{t("settingsx.passwordmanagers.testRef", "Test a reference")}</h3>
         <p className="settings-description">
-          Checks that CoWork can read a reference. The value itself is not shown.
+          {t("settingsx.passwordmanagers.testRefDesc", "Checks that CoWork can read a reference. The value itself is not shown.")}
         </p>
         <div className="settings-field">
           <label htmlFor="secret-reference-test">Reference</label>
@@ -346,7 +348,7 @@ export function PasswordManagersSettings() {
             disabled={busy || !reference.trim()}
             onClick={() => void testReference()}
           >
-            {busy ? "Testing…" : "Test"}
+            {busy ? t("settingsx.passwordmanagers.testing", "Testing…") : t("settingsx.passwordmanagers.test", "Test")}
           </button>
         </div>
         {test ? (

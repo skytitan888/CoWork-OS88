@@ -3,12 +3,14 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { ChannelOwnerSettings } from "./ChannelOwnerSettings";
 import { ChannelData, ChannelUserData, SecurityMode } from "../../shared/types";
 import { ChannelSpecializationSettings } from "./ChannelSpecializationSettings";
+import { useI18n } from "../i18n";
 
 interface SlackSettingsProps {
   onStatusChange?: (connected: boolean) => void;
 }
 
 export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
+  const { t } = useI18n();
   const [channels, setChannels] = useState<ChannelData[]>([]);
   const [selectedChannelId, setSelectedChannelId] = useState<string | null>(null);
   const [users, setUsers] = useState<ChannelUserData[]>([]);
@@ -154,7 +156,7 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
 
   const handleRemoveChannel = async () => {
     if (!selectedChannel) return;
-    if (!confirm(`Remove Slack workspace "${selectedChannel.name}"?`)) return;
+     if (!confirm(t("intg.slack.removeConfirm", "Remove Slack workspace \"{name}\"?", { name: selectedChannel.name }))) return;
 
     try {
       setSaving(true);
@@ -235,30 +237,29 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading Slack settings...</div>;
+    return <div className="settings-loading">{t("settingsx.slack.loading", "Loading Slack settings...")}</div>;
   }
 
   return (
     <div className="slack-settings">
       <div className="settings-section">
-        <h3>Add Slack Workspace</h3>
+        <h3>{t("settingsx.slack.addTitle", "Add Slack Workspace")}</h3>
         <p className="settings-description">
-          Connect one or more Slack workspaces with separate bot and app token sets.
+          {t("settingsx.slack.addDesc", "Connect one or more Slack workspaces with separate bot and app token sets.")}
         </p>
 
         <div className="settings-field">
-          <label>Workspace Label</label>
+          <label>{t("intg.slack.lblWorkspaceLabel", "Workspace Label")}</label>
           <input
             type="text"
-            className="settings-input"
-            placeholder="Support Workspace"
+            placeholder={t("intg.slack.phSupport", "Support Workspace")}
             value={channelName}
             onChange={(e) => setChannelName(e.target.value)}
           />
         </div>
 
         <div className="settings-field">
-          <label>Bot Token</label>
+          <label>{t("intg.slack.lblBotToken", "Bot Token")}</label>
           <input
             type="password"
             className="settings-input"
@@ -269,7 +270,7 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
         </div>
 
         <div className="settings-field">
-          <label>App-Level Token</label>
+          <label>{t("intg.slack.lblAppToken", "App-Level Token")}</label>
           <input
             type="password"
             className="settings-input"
@@ -280,7 +281,7 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
         </div>
 
         <div className="settings-field">
-          <label>Signing Secret (Optional)</label>
+          <label>{t("intg.slack.lblSigningSecret", "Signing Secret (Optional)")}</label>
           <input
             type="password"
             className="settings-input"
@@ -291,27 +292,27 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
         </div>
 
         <div className="settings-field">
-          <label>Security Mode</label>
+          <label>{t("intg.slack.lblSecurityMode", "Security Mode")}</label>
           <select
             className="settings-select"
             value={securityMode}
             onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
           >
-            <option value="pairing">Pairing Code (Recommended)</option>
-            <option value="allowlist">Allowlist Only</option>
-            <option value="open">Open</option>
+            <option value="pairing">{t("intg.slack.opt.pairingRec", "Pairing Code (Recommended)")}</option>
+            <option value="allowlist">{t("intg.slack.opt.allowlistOnly", "Allowlist Only")}</option>
+            <option value="open">{t("intg.slack.opt.open", "Open")}</option>
           </select>
         </div>
 
         <div className="settings-field">
-          <label>Progress Updates</label>
+          <label>{t("intg.slack.lblProgressUpdates", "Progress Updates")}</label>
           <select
             className="settings-select"
             value={progressRelayMode}
             onChange={(e) => setProgressRelayMode(e.target.value as "minimal" | "curated")}
           >
-            <option value="minimal">Minimal</option>
-            <option value="curated">Curated middle steps</option>
+            <option value="minimal">{t("intg.slack.opt.minimal", "Minimal")}</option>
+            <option value="curated">{t("intg.slack.opt.curated", "Curated middle steps")}</option>
           </select>
         </div>
 
@@ -320,13 +321,13 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
           onClick={handleAddChannel}
           disabled={saving || !botToken.trim() || !appToken.trim()}
         >
-          {saving ? "Adding..." : "Add Slack Workspace"}
+          {saving ? t("settingsx.slack.adding", "Adding...") : t("settingsx.slack.add", "Add Slack Workspace")}
         </button>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
             {testResult.success ? (
-              <>Connected as {testResult.botUsername}</>
+              <> {t("intg.slack.connectedAs", "Connected as {name}", { name: String(testResult.botUsername ?? "") })} </>
             ) : (
               <>{testResult.error}</>
             )}
@@ -336,7 +337,7 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
 
       {channels.length > 0 && (
         <div className="settings-section">
-          <h4>Connected Workspaces</h4>
+            <h4>{t("intg.slack.connectedWorkspaces", "Connected Workspaces")}</h4>
           <div className="users-list">
             {channels.map((entry) => (
               <button
@@ -374,10 +375,10 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
                   )}
                 </h3>
                 <div className={`channel-status ${selectedChannel.status}`}>
-                  {selectedChannel.status === "connected" && "Connected"}
-                  {selectedChannel.status === "connecting" && "Connecting..."}
-                  {selectedChannel.status === "disconnected" && "Disconnected"}
-                  {selectedChannel.status === "error" && "Error"}
+                  {selectedChannel.status === "connected" && t("intg.slack.st.connected", "Connected")}
+                  {selectedChannel.status === "connecting" && t("intg.slack.st.connecting", "Connecting...")}
+                  {selectedChannel.status === "disconnected" && t("intg.slack.st.disconnected", "Disconnected")}
+                  {selectedChannel.status === "error" && t("intg.slack.st.error", "Error")}
                 </div>
               </div>
               <div className="channel-actions">
@@ -386,37 +387,37 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
                   onClick={handleToggleEnabled}
                   disabled={saving}
                 >
-                  {selectedChannel.enabled ? "Disable" : "Enable"}
+                  {selectedChannel.enabled ? t("settingsx.slack.disable", "Disable") : t("settingsx.slack.enable", "Enable")}
                 </button>
                 <button
                   className="button-secondary"
                   onClick={handleTestConnection}
                   disabled={testing || !selectedChannel.enabled}
                 >
-                  {testing ? "Testing..." : "Test"}
+                  {testing ? t("settingsx.slack.testing", "Testing...") : t("settingsx.slack.test", "Test")}
                 </button>
                 <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
-                  Remove
+                  {t("settingsx.slack.remove", "Remove")}
                 </button>
               </div>
             </div>
           </div>
 
           <div className="settings-section">
-            <h4>Security Mode</h4>
+            <h4>{t("intg.slack.securityMode", "Security Mode")}</h4>
             <select
               className="settings-select"
               value={selectedChannel.securityMode}
               onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">Pairing Code</option>
-              <option value="allowlist">Allowlist Only</option>
-              <option value="open">Open</option>
+              <option value="pairing">{t("intg.slack.opt.pairing", "Pairing Code")}</option>
+              <option value="allowlist">{t("intg.slack.opt.allowlistOnly", "Allowlist Only")}</option>
+              <option value="open">{t("intg.slack.opt.open", "Open")}</option>
             </select>
           </div>
 
           <div className="settings-section">
-            <h4>Progress Updates</h4>
+            <h4>{t("intg.slack.progressUpdates", "Progress Updates")}</h4>
             <select
               className="settings-select"
               value={
@@ -426,12 +427,11 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
                 handleUpdateProgressRelayMode(e.target.value as "minimal" | "curated")
               }
             >
-              <option value="minimal">Minimal</option>
-              <option value="curated">Curated middle steps</option>
+              <option value="minimal">{t("intg.slack.opt.minimal", "Minimal")}</option>
+              <option value="curated">{t("intg.slack.opt.curated", "Curated middle steps")}</option>
             </select>
             <p className="settings-description">
-              Curated mode relays short planning and step updates back into Slack while the task is
-              running.
+              {t("settingsx.slack.curated", "Curated mode relays short planning and step updates back into Slack while the task is running.")}
             </p>
           </div>
 
@@ -439,15 +439,15 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
 
           {selectedChannel.securityMode === "pairing" && (
             <div className="settings-section">
-              <h4>Generate DM Pairing Code</h4>
+              <h4>{t("intg.slack.genCodeTitle", "Generate DM Pairing Code")}</h4>
               <button className="button-secondary" onClick={handleGeneratePairingCode}>
-                Generate DM Code
+                {t("settingsx.slack.genCode", "Generate DM Code")}
               </button>
               {pairingCode && (
                 <div className="pairing-code-display">
                   <span className="pairing-code">{pairingCode}</span>
-                  <p className="settings-hint">
-                    Ask the user to send `/pair &lt;code&gt;` in Slack.
+                  <p className="settings-description">
+                    {t("intg.slack.pairHint", "Ask the user to send `/pair <code>` in Slack.")}
                   </p>
                 </div>
               )}
@@ -483,9 +483,9 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
           />
 
           <div className="settings-section">
-            <h4>Authorized Users</h4>
+            <h4>{t("intg.slack.authorizedUsers", "Authorized Users")}</h4>
             {users.length === 0 ? (
-              <p className="settings-description">No users have connected to this workspace yet.</p>
+              <p className="settings-description">{t("settingsx.slack.noUsers", "No users have connected to this workspace yet.")}</p>
             ) : (
               <div className="users-list">
                 {users.map((user) => (
@@ -493,8 +493,10 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
                     <div className="user-info">
                       <span className="user-name">{user.displayName}</span>
                       {user.username && <span className="user-username">@{user.username}</span>}
-                      <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                        {user.allowed ? "Allowed" : "Pending"}
+                      <span
+                        className={`user-status ${user.allowed ? "allowed" : "pending"}`}
+                      >
+                        {user.allowed ? t("intg.slack.st.allowed", "Allowed") : t("intg.slack.st.pending", "Pending")}
                       </span>
                     </div>
                     {user.allowed && (
@@ -502,7 +504,7 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
                         className="button-small button-danger"
                         onClick={() => handleRevokeAccess(user.channelUserId)}
                       >
-                        Revoke All Access
+                        {t("settingsx.slack.revoke", "Revoke All Access")}
                       </button>
                     )}
                   </div>
@@ -514,23 +516,13 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
       )}
 
       <div className="settings-section">
-        <h4>Setup Instructions</h4>
+        <h4>{t("intg.slack.setupInstructions", "Setup Instructions")}</h4>
         <ol className="setup-instructions">
-          <li>
-            Go to{" "}
-            <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer">
-              Slack API Apps
-            </a>
-          </li>
-          <li>Create a new app for each workspace you want CoWork to join.</li>
-          <li>Enable Socket Mode and create an app token with `connections:write`.</li>
-          <li>
-            Add `app_mentions:read`, `chat:write`, `im:history`, `im:read`, `im:write`,
-            `users:read`, and `files:write` bot scopes.
-          </li>
-          <li>
-            Subscribe to `app_mention` and `message.im`, then install the app to the workspace.
-          </li>
+          <li>{t("intg.slack.step1Lead", "Go to ")}<a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer">{t("intg.slack.apiApps", "Slack API Apps")}</a></li>
+          <li>{t("intg.slack.step2", "Create a new app for each workspace you want ThWork to join.")}</li>
+          <li>{t("intg.slack.step3", "Enable Socket Mode and create an app token with `connections:write`.")}</li>
+          <li>{t("intg.slack.step4", "Add `app_mentions:read`, `chat:write`, `im:history`, `im:read`, `im:write`, `users:read`, and `files:write` bot scopes.")}</li>
+          <li>{t("intg.slack.step5", "Subscribe to `app_mention` and `message.im`, then install the app to the workspace.")}</li>
         </ol>
       </div>
     </div>

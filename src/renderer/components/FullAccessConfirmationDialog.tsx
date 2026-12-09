@@ -2,6 +2,7 @@ import { useModalDialog } from "./ModalDialog";
 import { AlertTriangle, FolderOpen, Globe, ShieldAlert, Terminal } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useI18n } from "../i18n";
 import "./FullAccessConfirmationDialog.css";
 
 const ACKNOWLEDGEMENT_KEY = "cowork:full-access-confirmed:v1";
@@ -33,6 +34,7 @@ export function FullAccessConfirmationDialog({
 }) {
   const card = useRef<HTMLDivElement>(null);
   useModalDialog(card, onCancel);
+  const { t } = useI18n();
 
   return (
     <div className="full-access-overlay">
@@ -50,13 +52,12 @@ export function FullAccessConfirmationDialog({
             <ShieldAlert size={24} aria-hidden="true" />
           </div>
           <div>
-            <span className="full-access-eyebrow">CoWork OS · Access profile</span>
-            <h2 id="full-access-title">Turn on Full access?</h2>
+            <span className="full-access-eyebrow">{t("bots.fullaccess.eyebrow", "ThWork OS · Access profile")}</span>
+            <h2 id="full-access-title">{t("bots.fullaccess.title", "Turn on Full access?")}</h2>
           </div>
         </div>
         <p id="full-access-description">
-          CoWork OS will be able to run commands, use the internet, and read and change files across
-          this computer without asking for approval for each action. This includes:
+          {t("bots.fullaccess.description", "ThWork OS will be able to run commands, use the internet, and read and change files across this computer without asking for approval for each action. This includes:")}
         </p>
         <div className="full-access-capabilities">
           <div>
@@ -64,8 +65,8 @@ export function FullAccessConfirmationDialog({
               <FolderOpen size={20} aria-hidden="true" />
             </span>
             <section>
-              <strong>Files and folders</strong>
-              <p>Read, create, modify, upload, or delete files.</p>
+              <strong>{t("bots.fullaccess.filesTitle", "Files and folders")}</strong>
+              <p>{t("bots.fullaccess.filesDesc", "Read, create, modify, upload, or delete files.")}</p>
             </section>
           </div>
           <div>
@@ -73,8 +74,8 @@ export function FullAccessConfirmationDialog({
               <Terminal size={20} aria-hidden="true" />
             </span>
             <section>
-              <strong>Terminal commands</strong>
-              <p>Run commands, install software, and change system settings.</p>
+              <strong>{t("bots.fullaccess.terminalTitle", "Terminal commands")}</strong>
+              <p>{t("bots.fullaccess.terminalDesc", "Run commands, install software, and change system settings.")}</p>
             </section>
           </div>
           <div>
@@ -82,27 +83,22 @@ export function FullAccessConfirmationDialog({
               <Globe size={20} aria-hidden="true" />
             </span>
             <section>
-              <strong>Internet and connected apps</strong>
+              <strong>{t("bots.fullaccess.internetTitle", "Internet and connected apps")}</strong>
               <p>
-                Access websites, send data, and control enabled apps, including through computer
-                use.
+                {t("bots.fullaccess.internetDesc", "Access websites, send data, and control enabled apps, including through computer use.")}
               </p>
             </section>
           </div>
         </div>
         <p id="full-access-risk">
-          This can cause loss or exposure of sensitive data. Malicious content can trick an agent
-          into taking unintended actions (prompt injection). You can turn Full access off at any
-          time. Explicit deny rules, administrator policies, and operating system permissions still
-          apply. Actions that require separate consent may be blocked, including certain deletes,
-          data exports, and dangerous commands.
+          {t("bots.fullaccess.risk", "This can cause loss or exposure of sensitive data. Malicious content can trick an agent into taking unintended actions (prompt injection). You can turn Full access off at any time. Explicit deny rules, administrator policies, and operating system permissions still apply. Actions that require separate consent may be blocked, including certain deletes, data exports, and dangerous commands.")}
         </p>
         <div className="full-access-actions">
           <button type="button" onClick={onCancel}>
-            Cancel
+            {t("art.cancel", "Cancel")}
           </button>
           <button type="button" className="full-access-confirm" onClick={onConfirm}>
-            <AlertTriangle size={16} aria-hidden="true" /> Confirm
+            <AlertTriangle size={16} aria-hidden="true" /> {t("bots.fullaccess.confirm", "Confirm")}
           </button>
         </div>
       </div>

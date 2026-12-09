@@ -2,9 +2,10 @@ import { usePositionUpdates } from "../hooks/usePositionUpdates";
 import { getFloatingPosition, type FloatingPosition } from "../utils/floating-position";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, FolderOpen } from "lucide-react";
+import { useI18n } from "../i18n";
 import { canPreviewDocumentInApp, getDocumentFormatLabel } from "../../shared/document-formats";
 import { FileTypeIcon, getDocumentIconKind } from "./FileTypeIcon";
+import { ArrowUpRight, FolderOpen } from "lucide-react";
 
 type DocumentArtifactCardProps = {
   filePath: string;
@@ -25,10 +26,11 @@ export function DocumentArtifactCard({
   const [menuPosition, setMenuPosition] = useState<FloatingPosition | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const fileName = getFileName(filePath);
+  const { t } = useI18n();
   const formatLabel = getDocumentFormatLabel(filePath);
   const canOpenInViewer = canPreviewDocumentInApp(filePath);
   const iconKind = getDocumentIconKind(filePath);
+  const fileName = getFileName(filePath);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -107,24 +109,26 @@ export function DocumentArtifactCard({
         title={fileName}
       >
         <span className="document-artifact-name">{fileName}</span>
-        <span className="document-artifact-meta">Document · {formatLabel}</span>
+        <span className="document-artifact-meta">
+          {t("art.doc.meta", "Document · {name}", { name: formatLabel })}
+        </span>
       </button>
       <div className="document-artifact-actions" ref={actionsRef}>
         <button
           type="button"
           className="document-artifact-open"
           onClick={handleOpenViewer}
-          title="Open document preview"
+          title={t("art.doc.openPreview", "Open document preview")}
         >
           <ArrowUpRight size={18} strokeWidth={2} />
-          <span>Open</span>
+          <span>{t("art.open", "Open")}</span>
         </button>
         <button
           type="button"
           className="document-artifact-menu-btn"
           onClick={() => setMenuOpen((current) => !current)}
-          title="Open options"
-          aria-label="Open options"
+          title={t("art.options", "Open options")}
+          aria-label={t("art.options", "Open options")}
           aria-expanded={menuOpen}
           aria-haspopup="menu"
         >
@@ -184,7 +188,7 @@ export function DocumentArtifactCard({
               <span className="document-artifact-app-icon finder">
                 <FolderOpen size={14} />
               </span>
-              Open in folder
+              {t("art.openInFolder", "Open in folder")}
             </button>
           </div>,
           document.body,

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { PersonalityConfigV2, BehavioralRule, ExpertiseArea } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 
 interface PersonalityInstructionsTabProps {
   config: PersonalityConfigV2;
@@ -9,6 +10,11 @@ interface PersonalityInstructionsTabProps {
 }
 
 const RULE_TYPES: BehavioralRule["type"][] = ["always", "never", "prefer", "avoid"];
+const EXPERTISE_LEVELS: { value: ExpertiseArea["level"]; label: string }[] = [
+  { value: "familiar", label: "Familiar" },
+  { value: "proficient", label: "Proficient" },
+  { value: "expert", label: "Expert" },
+];
 
 export function PersonalityInstructionsTab({
   config,
@@ -16,6 +22,7 @@ export function PersonalityInstructionsTab({
   onSave,
   saving,
 }: PersonalityInstructionsTabProps) {
+  const { t } = useI18n();
   const [newRuleType, setNewRuleType] = useState<BehavioralRule["type"]>("always");
   const [newRuleText, setNewRuleText] = useState("");
   const [newExpertiseDomain, setNewExpertiseDomain] = useState("");
@@ -83,12 +90,16 @@ export function PersonalityInstructionsTab({
 
   return (
     <div className="personality-instructions-tab settings-section">
-      <h3>Instructions</h3>
-      <p className="settings-description">Custom instructions and behavioral rules.</p>
+      <h3>{t("personality.instructions.title", "Instructions")}</h3>
+      <p className="settings-description">
+        {t("personality.instructions.desc", "Custom instructions and behavioral rules.")}
+      </p>
 
       <div className="form-group">
-        <label htmlFor="about-user">About the user</label>
-        <p className="style-hint">What should the assistant know about you?</p>
+        <label htmlFor="about-user">{t("personality.instructions.aboutUser", "About the user")}</label>
+        <p className="style-hint">
+          {t("personality.instructions.aboutUserHint", "What should the assistant know about you?")}
+        </p>
         <textarea
           id="about-user"
           className="settings-textarea"
@@ -107,8 +118,12 @@ export function PersonalityInstructionsTab({
       </div>
 
       <div className="form-group">
-        <label htmlFor="response-guidance">Response guidance</label>
-        <p className="style-hint">How should the assistant respond?</p>
+        <label htmlFor="response-guidance">
+          {t("personality.instructions.respGuidance", "Response guidance")}
+        </label>
+        <p className="style-hint">
+          {t("personality.instructions.respGuidanceHint", "How should the assistant respond?")}
+        </p>
         <textarea
           id="response-guidance"
           className="settings-textarea"
@@ -128,12 +143,14 @@ export function PersonalityInstructionsTab({
 
       <div className="form-group">
         <button className="button-primary" onClick={onSave} disabled={saving}>
-          {saving ? "Saving..." : "Save Instructions"}
+          {saving
+            ? t("personality.instructions.saving", "Saving...")
+            : t("personality.instructions.save", "Save Instructions")}
         </button>
       </div>
 
       <div className="behavioral-rules">
-        <h4>Behavioral Rules</h4>
+        <h4>{t("personality.instructions.rules", "Behavioral Rules")}</h4>
         <div className="rules-list">
           {(config.rules ?? []).map((r) => (
             <div key={r.id} className="rule-item">
@@ -145,7 +162,7 @@ export function PersonalityInstructionsTab({
                 className="button-small rule-remove"
                 onClick={() => removeRule(r.id)}
               >
-                Remove
+                {t("personality.instructions.remove", "Remove")}
               </button>
             </div>
           ))}
@@ -155,16 +172,16 @@ export function PersonalityInstructionsTab({
             value={newRuleType}
             onChange={(e) => setNewRuleType(e.target.value as BehavioralRule["type"])}
           >
-            {RULE_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t.toUpperCase()}
+            {RULE_TYPES.map((tp) => (
+              <option key={tp} value={tp}>
+                {tp.toUpperCase()}
               </option>
             ))}
           </select>
           <input
             type="text"
             className="settings-input"
-            placeholder="e.g. Explain your reasoning step by step"
+            placeholder={t("personality.instructions.rulePlaceholder", "e.g. Explain your reasoning step by step")}
             value={newRuleText}
             onChange={(e) => setNewRuleText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addRule()}
@@ -175,13 +192,13 @@ export function PersonalityInstructionsTab({
             onClick={addRule}
             disabled={!newRuleText.trim()}
           >
-            Add
+            {t("personality.instructions.add", "Add")}
           </button>
         </div>
       </div>
 
       <div className="expertise-tags">
-        <h4>Expertise Areas</h4>
+        <h4>{t("personality.instructions.expertise", "Expertise Areas")}</h4>
         <div className="expertise-tag-list">
           {(config.expertise ?? []).map((e) => (
             <span key={e.id} className="expertise-tag">
@@ -196,7 +213,7 @@ export function PersonalityInstructionsTab({
           <input
             type="text"
             className="settings-input"
-            placeholder="e.g. TypeScript, React"
+            placeholder={t("personality.instructions.expertisePlaceholder", "e.g. TypeScript, React")}
             value={newExpertiseDomain}
             onChange={(e) => setNewExpertiseDomain(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addExpertise()}
@@ -205,9 +222,11 @@ export function PersonalityInstructionsTab({
             value={newExpertiseLevel}
             onChange={(e) => setNewExpertiseLevel(e.target.value as ExpertiseArea["level"])}
           >
-            <option value="familiar">Familiar</option>
-            <option value="proficient">Proficient</option>
-            <option value="expert">Expert</option>
+            {EXPERTISE_LEVELS.map((l) => (
+              <option key={l.value} value={l.value}>
+                {t(`personality.instructions.level.${l.value}`, l.label)}
+              </option>
+            ))}
           </select>
           <button
             type="button"
@@ -215,7 +234,7 @@ export function PersonalityInstructionsTab({
             onClick={addExpertise}
             disabled={!newExpertiseDomain.trim()}
           >
-            Add
+            {t("personality.instructions.add", "Add")}
           </button>
         </div>
       </div>

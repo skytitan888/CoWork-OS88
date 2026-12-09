@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, MessageSquare, Pause, Play, Square, X } from "lucide-react";
+import { useI18n } from "../i18n";
 import type {
   ImageAttachment,
   IntegrationMentionSelection,
@@ -75,6 +76,7 @@ function formatDuration(startMs?: number, endMs?: number): string | null {
 }
 
 function StatusBadge({ task }: { task: Task }) {
+  const { t } = useI18n();
   const working = isWorkingTask(task);
   const failed = task.status === "failed" || task.status === "cancelled";
   return (
@@ -91,11 +93,11 @@ function StatusBadge({ task }: { task: Task }) {
         <Check size={12} className="spawned-agent-sidebar-status-icon" />
       )}
       {working
-        ? "Running"
+        ? t("views.spawned.running", "Running")
         : task.status === "completed"
-          ? "Done"
+          ? t("views.spawned.done", "Done")
           : task.status === "cancelled"
-            ? "Cancelled"
+            ? t("views.spawned.cancelled", "Cancelled")
             : task.status}
     </span>
   );
@@ -128,6 +130,7 @@ export function SpawnedAgentSidebar({
   onOpenSecurityFindings,
   showTranscript = true,
 }: SpawnedAgentSidebarProps) {
+  const { t } = useI18n();
   const [sendError, setSendError] = useState<string | null>(null);
   const [sendStatus, setSendStatus] = useState<string | null>(null);
   const [controlError, setControlError] = useState<string | null>(null);
@@ -167,7 +170,7 @@ export function SpawnedAgentSidebar({
         }
         await onTasksChanged?.();
       } catch (error) {
-        setControlError(error instanceof Error ? error.message : `Failed to ${action} worker`);
+        setControlError(error instanceof Error ? error.message : t("views.spawned.failedControl", "Failed to {action} worker", { action }));
       }
     },
     [onTasksChanged, selectedTask],
@@ -240,17 +243,17 @@ export function SpawnedAgentSidebar({
         setSendStatus(
           result?.duplicate
             ? result.queued
-              ? "Already queued; duplicate ignored"
-              : "Already delivered; duplicate ignored"
+              ? t("views.spawned.dupQueued", "Already queued; duplicate ignored")
+              : t("views.spawned.dupDelivered", "Already delivered; duplicate ignored")
             : result?.queued
               ? deliveryMode === "message"
-                ? "Queued without starting work"
-                : "Queued for the next turn"
-              : "Message delivered",
+                ? t("views.spawned.queuedNoStart", "Queued without starting work")
+                : t("views.spawned.queuedNextTurn", "Queued for the next turn")
+              : t("views.spawned.delivered", "Message delivered"),
         );
         return true;
       } catch (error) {
-        const messageText = error instanceof Error ? error.message : "Failed to send message";
+        const messageText = error instanceof Error ? error.message : t("views.spawned.sendFailed", "Failed to send message");
         setSendError(messageText);
         setFailedRequest({
           message,
@@ -267,27 +270,27 @@ export function SpawnedAgentSidebar({
 
   if (!selectedTask) {
     return (
-      <aside className="spawned-agent-sidebar" aria-label="Spawned agents">
+      <aside className="spawned-agent-sidebar" aria-label={t("views.spawned.aria", "Spawned agents")}>
         <div className="spawned-agent-sidebar-header">
           <div>
-            <div className="spawned-agent-sidebar-kicker">Spawned agents</div>
-            <h2>No agents</h2>
+            <div className="spawned-agent-sidebar-kicker">{t("views.spawned.kicker", "Spawned agents")}</div>
+            <h2>{t("views.spawned.noAgents", "No agents")}</h2>
           </div>
           <button type="button" className="spawned-agent-sidebar-close" onClick={onClose}>
-            Close
+            {t("views.spawned.close", "Close")}
           </button>
         </div>
-        <div className="spawned-agent-sidebar-empty">No spawned agents are available.</div>
+        <div className="spawned-agent-sidebar-empty">{t("views.spawned.noneAvailable", "No spawned agents are available.")}</div>
       </aside>
     );
   }
 
   return (
-    <aside className="spawned-agent-sidebar" aria-label="Spawned agents">
+    <aside className="spawned-agent-sidebar" aria-label={t("views.spawned.aria", "Spawned agents")}>
       <div className="spawned-agent-sidebar-header">
         <div className="spawned-agent-sidebar-heading">
           <div className="spawned-agent-sidebar-kicker">
-            Spawned from {parentTask.title || "parent task"}
+            {t("views.spawned.spawnedFrom", "Spawned from {task}", { task: parentTask.title || t("views.spawned.parentTask", "parent task") })}
           </div>
           <h2 className="spawned-agent-sidebar-title">
             <AgentGlyph
@@ -301,23 +304,23 @@ export function SpawnedAgentSidebar({
             <StatusBadge task={selectedTask} />
             {durationLabel ? <span>{durationLabel}</span> : null}
             <span>
-              {selectedEvents.length} event{selectedEvents.length === 1 ? "" : "s"}
+              {selectedEvents.length === 1 ? t("views.spawned.eventOne", "1 event") : t("views.spawned.eventMany", "{count} events", { count: selectedEvents.length })}
             </span>
           </div>
           {isWorkingTask(selectedTask) || isResumeAvailable(selectedTask) ? (
             <div
               className="spawned-agent-sidebar-controls"
               role="group"
-              aria-label="Worker controls"
+              aria-label={t("views.spawned.controlsAria", "Worker controls")}
             >
               {isPauseAvailable(selectedTask) ? (
                 <button type="button" onClick={() => void runTaskControl("pause")}>
-                  <Pause size={12} /> Pause
+                  <Pause size={12} /> {t("views.spawned.pause", "Pause")}
                 </button>
               ) : null}
               {isResumeAvailable(selectedTask) ? (
                 <button type="button" onClick={() => void runTaskControl("resume")}>
-                  <Play size={12} /> Resume
+                  <Play size={12} /> {t("views.spawned.resume", "Resume")}
                 </button>
               ) : null}
               {onCancelTask && isWorkingTask(selectedTask) ? (
@@ -326,19 +329,19 @@ export function SpawnedAgentSidebar({
                   className="danger"
                   onClick={() => onCancelTask(selectedTask.id)}
                 >
-                  <Square size={12} /> Stop
+                  <Square size={12} /> {t("views.spawned.stop", "Stop")}
                 </button>
               ) : null}
             </div>
           ) : null}
         </div>
         <button type="button" className="spawned-agent-sidebar-close" onClick={onClose}>
-          Close
+          {t("views.spawned.close", "Close")}
         </button>
       </div>
 
       {childTasks.length > 1 ? (
-        <div className="spawned-agent-sidebar-tabs" role="tablist" aria-label="Spawned agents">
+        <div className="spawned-agent-sidebar-tabs" role="tablist" aria-label={t("views.spawned.aria", "Spawned agents")}>
           {childTasks.map((task) => (
             <button
               key={task.id}
@@ -366,23 +369,23 @@ export function SpawnedAgentSidebar({
         </div>
       ) : null}
 
-      <div className="spawned-agent-sidebar-send-mode" role="group" aria-label="Worker action">
-        <span className="spawned-agent-sidebar-send-mode-label">When you send</span>
+      <div className="spawned-agent-sidebar-send-mode" role="group" aria-label={t("views.spawned.actionAria", "Worker action")}>
+        <span className="spawned-agent-sidebar-send-mode-label">{t("views.spawned.whenYouSend", "When you send")}</span>
         <button
           type="button"
           className={sendMode === "message" ? "active" : ""}
           onClick={() => setSendMode("message")}
-          title="Queue the instruction without starting a new worker turn"
+          title={t("views.spawned.messageTitle", "Queue the instruction without starting a new worker turn")}
         >
-          Message
+          {t("views.spawned.message", "Message")}
         </button>
         <button
           type="button"
           className={sendMode === "follow_up" ? "active" : ""}
           onClick={() => setSendMode("follow_up")}
-          title="Start or continue a worker turn"
+          title={t("views.spawned.followUpTitle", "Start or continue a worker turn")}
         >
-          Start follow-up
+          {t("views.spawned.startFollowUp", "Start follow-up")}
         </button>
       </div>
 
@@ -404,7 +407,7 @@ export function SpawnedAgentSidebar({
                 );
               }}
             >
-              Retry
+              {t("views.spawned.retry", "Retry")}
             </button>
           ) : null}
         </div>

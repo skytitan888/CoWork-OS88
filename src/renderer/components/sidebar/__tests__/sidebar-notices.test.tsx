@@ -70,7 +70,7 @@ describe("composer prediction discovery", () => {
     stored.set(dismissedKey, JSON.stringify([predictionNotice.id]));
     const markup = renderToStaticMarkup(createElement(SidebarNotices));
     expect(markup).not.toContain("New: Composer predictions");
-    expect(markup).toContain("See how people use CoWork OS");
+    expect(markup).toContain("See how people use ThWork OS");
   });
 
   it("opens Appearance settings so users can turn predictions on or off", () => {
@@ -131,9 +131,9 @@ describe("notice deck", () => {
     expect(markup.match(/class="sidebar-notice-card is-depth-/g)).toHaveLength(2);
     expect(markup).toMatch(/is-depth-0[^>]*aria-label="New: 3D models with Meshy"/);
     expect(markup).toMatch(
-      /is-depth-1[^>]*aria-label="See how people use CoWork OS"[^>]*aria-hidden="true"/,
+      /is-depth-1[^>]*aria-label="See how people use ThWork OS"[^>]*aria-hidden="true"/,
     );
-    expect(markup).toContain('aria-label="Show notice 2 of 2: See how people use CoWork OS"');
+    expect(markup).toContain('aria-label="Show notice 2 of 2: See how people use ThWork OS"');
     expect(markup).toContain("Notice 1 of 2: New: 3D models with Meshy");
   });
 });

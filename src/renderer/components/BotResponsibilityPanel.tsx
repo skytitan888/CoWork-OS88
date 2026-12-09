@@ -15,6 +15,7 @@ import {
   type ResponsibilityTiming,
 } from "../../shared/bot-responsibility-routine";
 import "./bot-responsibility.css";
+import { useI18n } from "../i18n";
 
 const blank = (): BotResponsibilityDefinition => ({
   objective: "",
@@ -45,6 +46,7 @@ export function BotResponsibilityPanel({
   /** Changes when the parent refreshes or the bot's future-run state changes. */
   reloadToken?: string;
 }) {
+  const { t } = useI18n();
   const scope: BotResponsibilityScope = { workspaceId, agentRoleId: botId };
   const [saved, setSaved] = useState<BotResponsibility[]>([]);
   const [engines, setEngines] = useState<BotResponsibilityEngine[]>([]);
@@ -471,18 +473,18 @@ export function BotResponsibilityPanel({
                           : "On"
                       : "Off"}
                   </span>{" "}
-                  · {modeLabels[record.definition.mode]} · Revision {record.revision}
+                  · {t("bots.resp.mode." + record.definition.mode, modeLabels[record.definition.mode])} · {t("bots.resp.revision","Revision")} {record.revision}
                 </p>
                 <p>{record.definition.expectedOutput}</p>
               </div>
               <button
                 type="button"
                 disabled={record.state === "active" || controlling !== null || pending !== null}
-                title={record.state === "active" ? "Turn it off to edit" : undefined}
+                title={record.state === "active" ? t("bots.resp.turnOffToEdit","Turn it off to edit") : undefined}
                 onClick={() => begin(record)}
-                aria-label={`Edit responsibility: ${record.definition.objective}`}
+                aria-label={t("bots.resp.edit","Edit responsibility") + ": " + record.definition.objective}
               >
-                Edit
+                {t("bots.resp.edit","Edit")}
               </button>
               {typeof window.electronAPI.activateBotResponsibility === "function" && (
                 <div className="responsibility-buttons">
@@ -789,24 +791,24 @@ export function BotResponsibilityPanel({
             </div>
             {preview && (
               <div className="responsibility-preview" aria-live="polite">
-                <h4>Run preview</h4>
+                <h4>{t("bots.resp.runPreview","Run preview")}</h4>
                 <p>
-                  {preview.engine.name} · {modeLabels[preview.definition.mode]}
+                  {preview.engine.name} · {t("bots.resp.mode."+preview.definition.mode, modeLabels[preview.definition.mode])}
                 </p>
-                <p>{preview.triggerSummary.join(" · ") || "No enabled triggers"}</p>
+                <p>{preview.triggerSummary.join(" · ") || t("bots.resp.noTriggers","No enabled triggers")}</p>
                 {preview.nextRunIfEnabledAt !== undefined && (
                   <p>
-                    Next scheduled time if enabled:{" "}
+                    {t("bots.resp.nextScheduled","Next scheduled time if enabled")}:{" "}
                     {new Date(preview.nextRunIfEnabledAt).toLocaleString()}
                   </p>
                 )}
                 {preview.schedulePreviewState === "unavailable" && (
-                  <p>The next scheduled time is unavailable.</p>
+                  <p>{t("bots.resp.scheduleUnavailable","The next scheduled time is unavailable.")}</p>
                 )}
                 <p>{preview.definition.expectedOutput}</p>
-                <p>Objective: {preview.definition.objective}</p>
+                <p>{t("bots.resp.objective","Objective")}: {preview.definition.objective}</p>
                 <p>
-                  Destination: {preview.definition.destination.channel} ·{" "}
+                  {t("bots.resp.destination","Destination")}: {preview.definition.destination.channel} ·{" "}
                   {preview.definition.destination.id}
                 </p>
                 <p>
@@ -856,14 +858,14 @@ export function BotResponsibilityPanel({
                 disabled={pending !== null || !draft.engine.id}
                 onClick={() => void loadPreview()}
               >
-                {pending === "preview" ? "Preparing preview…" : "Preview run"}
+                {pending === "preview" ? t("bots.resp.preparingPreview","Preparing preview…") : t("bots.resp.previewRun","Preview run")}
               </button>
               <button
                 type="submit"
                 className="bot-work-primary"
                 disabled={!preview || previewKey !== JSON.stringify(draft) || pending !== null}
               >
-                {pending === "save" ? "Saving…" : "Save paused"}
+                {pending === "save" ? t("bots.resp.saving","Saving…") : t("bots.resp.savePaused","Save paused")}
               </button>
               <button type="button" onClick={close}>
                 Cancel

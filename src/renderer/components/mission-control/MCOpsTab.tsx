@@ -10,6 +10,7 @@ import type { MissionControlData, OpsSubTab } from "./useMissionControlData";
 import { hasHostMethod, hasHostMethods } from "../../host/browser-capabilities";
 import { botIconText } from "../../../shared/bot-mascots";
 import { OpsHygiene } from "./MCOpsHygiene";
+ import { useI18n } from "../../i18n";
 
 interface MCOpsTabProps {
   data: MissionControlData;
@@ -61,10 +62,11 @@ export function MCOpsTab({ data }: MCOpsTabProps) {
     handleRunPlanner,
     formatRelativeTime,
   } = data;
+   const { t } = useI18n();
 
   // Core Harness and Hygiene cover the whole profile, not one company.
   if (!selectedCompany && opsSubTab !== "harness" && opsSubTab !== "hygiene") {
-    return <div className="mc-v2-empty">Loading operations...</div>;
+     return <div className="mc-v2-empty">{t("mc.ops.loading", "Loading operations...")}</div>;
   }
 
   return (
@@ -76,7 +78,7 @@ export function MCOpsTab({ data }: MCOpsTabProps) {
             className={`mc-v2-ops-subtab ${opsSubTab === tab.id ? "active" : ""}`}
             onClick={() => setOpsSubTab(tab.id)}
           >
-            {tab.label}
+             {t(`mc.ops.tab.${tab.id}`, tab.label)}
           </button>
         ))}
       </nav>
@@ -174,15 +176,16 @@ function OpsHarness({
   learnings,
   formatRelativeTime,
 }: OpsHarnessProps) {
+   const { t } = useI18n();
   return (
     <div className="mc-v2-ops-stack">
       <div className="mc-v2-ops-stats">
         {[
-          { label: "Failure records", value: failures.length },
-          { label: "Failure clusters", value: clusters.length },
-          { label: "Living evals", value: evalCases.length },
-          { label: "Experiments", value: experiments.length },
-          { label: "Learnings", value: learnings.length },
+           { label: t("mc.ops.harness.statFailureRecords", "Failure records"), value: failures.length },
+           { label: t("mc.ops.harness.statFailureClusters", "Failure clusters"), value: clusters.length },
+           { label: t("mc.ops.harness.statLivingEvals", "Living evals"), value: evalCases.length },
+           { label: t("mc.ops.harness.statExperiments", "Experiments"), value: experiments.length },
+           { label: t("mc.ops.harness.statLearnings", "Learnings"), value: learnings.length },
         ].map((stat) => (
           <div key={stat.label} className="mc-v2-ops-stat-card">
             <span className="mc-v2-ops-stat-value">{stat.value}</span>
@@ -191,17 +194,20 @@ function OpsHarness({
         ))}
       </div>
       <div>
-        <h3 className="mc-v2-ops-heading">Recurring failures</h3>
+         <h3 className="mc-v2-ops-heading">{t("mc.ops.harness.recurring", "Recurring failures")}</h3>
         <div className="mc-v2-ops-list">
           {clusters.length === 0 ? (
-            <div className="mc-v2-empty mc-v2-empty-compact">No clustered core failures yet.</div>
+             <div className="mc-v2-empty mc-v2-empty-compact">{t("mc.ops.harness.noClusters", "No clustered core failures yet.")}</div>
           ) : (
             clusters.slice(0, 8).map((cluster) => (
               <div key={cluster.id} className="mc-v2-ops-row">
                 <div>
                   <div className="mc-v2-ops-row-title">{cluster.rootCauseSummary}</div>
                   <div className="mc-v2-ops-row-subtitle">
-                    {cluster.category} · recurred {cluster.recurrenceCount}x
+                     {t("mc.ops.harness.recurred", "{category} · recurred {count}x", {
+                       category: cluster.category,
+                       count: cluster.recurrenceCount,
+                     })}
                   </div>
                 </div>
                 <span className="mc-v2-ops-pill">{cluster.status}</span>
@@ -211,12 +217,12 @@ function OpsHarness({
         </div>
       </div>
       <div>
-        <h3 className="mc-v2-ops-heading">Recent failure records</h3>
+         <h3 className="mc-v2-ops-heading">{t("mc.ops.harness.recentRecords", "Recent failure records")}</h3>
         <div className="mc-v2-ops-list">
           {failures.length === 0 ? (
-            <div className="mc-v2-empty mc-v2-empty-compact">
-              No core failure records captured yet.
-            </div>
+             <div className="mc-v2-empty mc-v2-empty-compact">
+               {t("mc.ops.harness.noRecords", "No core failure records captured yet.")}
+             </div>
           ) : (
             failures.slice(0, 6).map((failure) => (
               <div key={failure.id} className="mc-v2-ops-row">
@@ -233,11 +239,13 @@ function OpsHarness({
         </div>
       </div>
       <div>
-        <h3 className="mc-v2-ops-heading">Eval and experiment activity</h3>
+         <h3 className="mc-v2-ops-heading">
+           {t("mc.ops.harness.evalActivity", "Eval and experiment activity")}
+         </h3>
         <div className="mc-v2-ops-list">
           {[...evalCases.slice(0, 4), ...experiments.slice(0, 4)].length === 0 ? (
             <div className="mc-v2-empty mc-v2-empty-compact">
-              No eval or experiment activity yet.
+               {t("mc.ops.harness.noEvalActivity", "No eval or experiment activity yet.")}
             </div>
           ) : (
             <>
@@ -246,7 +254,10 @@ function OpsHarness({
                   <div>
                     <div className="mc-v2-ops-row-title">{item.title}</div>
                     <div className="mc-v2-ops-row-subtitle">
-                      passes {item.passCount} · fails {item.failCount}
+                       {t("mc.ops.harness.passFails", "passes {passes} · fails {fails}", {
+                         passes: item.passCount,
+                         fails: item.failCount,
+                       })}
                     </div>
                   </div>
                   <span className="mc-v2-ops-pill">{item.status}</span>
@@ -266,10 +277,10 @@ function OpsHarness({
         </div>
       </div>
       <div>
-        <h3 className="mc-v2-ops-heading">Recent learnings</h3>
+         <h3 className="mc-v2-ops-heading">{t("mc.ops.harness.recentLearnings", "Recent learnings")}</h3>
         <div className="mc-v2-ops-list">
           {learnings.length === 0 ? (
-            <div className="mc-v2-empty mc-v2-empty-compact">No core learnings recorded yet.</div>
+             <div className="mc-v2-empty mc-v2-empty-compact">{t("mc.ops.harness.noLearnings", "No core learnings recorded yet.")}</div>
           ) : (
             learnings.slice(0, 8).map((entry) => (
               <div key={entry.id} className="mc-v2-ops-row">
@@ -289,16 +300,26 @@ function OpsHarness({
 
 // ── Ops Overview ──
 function OpsOverview({ summary }: { summary: MissionControlData["commandCenterSummary"] }) {
-  if (!summary) return <div className="mc-v2-empty">Loading operations data...</div>;
+  const { t } = useI18n();
+  if (!summary) return <div className="mc-v2-empty">{t("mc.ops.overview.loading", "Loading operations data...")}</div>;
   return (
     <div className="mc-v2-ops-kpis">
       <div className="mc-v2-ops-stats">
         {[
-          { label: "Active goals", value: summary.overview.activeGoalCount },
-          { label: "Active projects", value: summary.overview.activeProjectCount },
-          { label: "Open issues", value: summary.overview.openIssueCount },
-          { label: "Pending review", value: summary.overview.pendingReviewCount },
-          { label: "Valuable outputs", value: summary.overview.valuableOutputCount },
+          { label: t("mc.ops.stat.activeGoals", "Active goals"), value: summary.overview.activeGoalCount },
+          {
+            label: t("mc.ops.stat.activeProjects", "Active projects"),
+            value: summary.overview.activeProjectCount,
+          },
+          { label: t("mc.ops.stat.openIssues", "Open issues"), value: summary.overview.openIssueCount },
+          {
+            label: t("mc.ops.stat.pendingReview", "Pending review"),
+            value: summary.overview.pendingReviewCount,
+          },
+          {
+            label: t("mc.ops.stat.valuableOutputs", "Valuable outputs"),
+            value: summary.overview.valuableOutputCount,
+          },
         ].map((stat) => (
           <div key={stat.label} className="mc-v2-ops-stat-card">
             <span className="mc-v2-ops-stat-value">{stat.value}</span>
@@ -325,6 +346,7 @@ function OpsAutomation({
 }) {
   const [retryingOutcomeId, setRetryingOutcomeId] = useState<string | null>(null);
   const [retryError, setRetryError] = useState<string | null>(null);
+  const { t } = useI18n();
   const stats = summary || { total: 0, actionable: 0, informational: 0, lowValue: 0, failed: 0 };
 
   const retry = async (outcomeId: string) => {
@@ -334,7 +356,9 @@ function OpsAutomation({
     try {
       await retryAutomationOutcome(outcomeId);
     } catch (cause) {
-      setRetryError(cause instanceof Error ? cause.message : "Unable to retry notification.");
+      setRetryError(
+        cause instanceof Error ? cause.message : t("mc.ops.retryFailed", "Unable to retry notification."),
+      );
     } finally {
       setRetryingOutcomeId(null);
     }
@@ -345,9 +369,9 @@ function OpsAutomation({
       <div className="mc-v2-ops-stats">
         {[
           { label: "Runs", value: stats.total },
-          { label: "Actionable", value: stats.actionable },
-          { label: "Informational", value: stats.informational },
-          { label: "Low value", value: stats.lowValue },
+          { label: t("mc.ops.stat.actionable", "Actionable"), value: stats.actionable },
+          { label: t("mc.ops.stat.informational", "Informational"), value: stats.informational },
+          { label: t("mc.ops.stat.lowValue", "Low value"), value: stats.lowValue },
           { label: "Failed", value: stats.failed },
         ].map((stat) => (
           <div key={stat.label} className="mc-v2-ops-stat-card">
@@ -415,7 +439,9 @@ function OpsAutomation({
                         onClick={() => void retry(outcome.id)}
                         disabled={Boolean(retryingOutcomeId)}
                       >
-                        {retryingOutcomeId === outcome.id ? "Retrying…" : "Retry notification"}
+                        {retryingOutcomeId === outcome.id
+                          ? t("mc.ops.retrying", "Retrying…")
+                          : t("mc.ops.retryNotification", "Retry notification")}
                       </button>
                     ) : null}
                   </div>
@@ -438,6 +464,7 @@ function OpsOperators({
   operators: MissionControlData["commandCenterOperators"];
   formatRelativeTime: (t?: number) => string;
 }) {
+  const { t } = useI18n();
   if (operators.length === 0) return <div className="mc-v2-empty">No operator agents yet.</div>;
   return (
     <div className="mc-v2-ops-operators">
@@ -450,7 +477,7 @@ function OpsOperators({
               </span>
             </div>
             <div className="mc-v2-ops-row-subtitle">
-              {(op.operatorMandate || "No mandate set") +
+              {(op.operatorMandate || t("mc.ops.noMandate", "No mandate set")) +
                 (op.currentBottleneck ? ` · Bottleneck: ${op.currentBottleneck}` : "")}
             </div>
             <div className="mc-v2-ops-row-subtitle">
@@ -699,12 +726,13 @@ function OpsPlanner({
   canRun: boolean;
   canReadRuns: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <div className="mc-v2-planner-config">
       <div className="mc-v2-planner-status-row">
         <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>Strategic Planner</h3>
         <span className={`mc-v2-planner-status-badge ${config?.enabled ? "enabled" : "disabled"}`}>
-          {config?.enabled ? "Enabled" : "Disabled"}
+          {config?.enabled ? t("mc.ops.enabled", "Enabled") : t("mc.ops.disabled", "Disabled")}
         </span>
         {saving && (
           <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>Saving...</span>
@@ -806,10 +834,12 @@ function OpsPlanner({
             onClick={() => void onRun()}
             disabled={running || !canRun}
             title={
-              !canRun ? "Planner execution is not available in this browser session." : undefined
+              !canRun
+                ? t("mc.ops.plannerExecUnavailable", "Planner execution is not available in this browser session.")
+                : undefined
             }
           >
-            {running ? "Running..." : "Run Planner"}
+            {running ? t("mc.ops.running", "Running...") : t("mc.ops.runPlanner", "Run Planner")}
           </button>
         </div>
       )}
@@ -870,7 +900,9 @@ function OpsPlanner({
         <div className="mc-v2-planner-run-detail">
           <div className="mc-v2-ops-row">
             <div>
-              <div className="mc-v2-ops-row-title">{selectedRun.summary || "Planner cycle"}</div>
+              <div className="mc-v2-ops-row-title">
+                {selectedRun.summary || t("mc.ops.plannerCycle", "Planner cycle")}
+              </div>
               <div className="mc-v2-ops-row-subtitle">
                 {selectedRun.trigger} · {formatRelativeTime(selectedRun.createdAt)}
               </div>
@@ -903,7 +935,9 @@ function OpsPlanner({
                   <div>
                     <div className="mc-v2-ops-row-title">{issue.title}</div>
                     <div className="mc-v2-ops-row-subtitle">
-                      {issue.projectId ? "Project-linked" : "Goal-linked"}
+                      {issue.projectId
+                        ? t("mc.ops.projectLinked", "Project-linked")
+                        : t("mc.ops.goalLinked", "Goal-linked")}
                     </div>
                   </div>
                   <span className={`mc-v2-ops-pill status-${issue.status}`}>{issue.status}</span>

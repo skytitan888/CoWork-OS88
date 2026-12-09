@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { PersonalityConfigV2, ContextMode } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 
 const CONTEXT_MODES: ContextMode[] = ["all", "coding", "chat", "planning", "writing", "research"];
 
@@ -25,6 +26,7 @@ export function PersonalityAdvancedTab({
   onSave,
   saving,
 }: PersonalityAdvancedTabProps) {
+  const { t } = useI18n();
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const [previewContextMode, setPreviewContextMode] = useState<ContextMode>("all");
   const [soulEditMode, setSoulEditMode] = useState(false);
@@ -47,7 +49,11 @@ export function PersonalityAdvancedTab({
       result = { request, status: "ready", text };
     } catch (error) {
       const detail = error instanceof Error ? ` ${error.message}` : "";
-      result = { request, status: "error", text: `Could not create the preview.${detail}` };
+      result = {
+        request,
+        status: "error",
+        text: t("personality.advanced.previewError", "Could not create the preview.") + detail,
+      };
     }
     setPreview((current) => (current?.request === request ? result : current));
   };
@@ -68,7 +74,9 @@ export function PersonalityAdvancedTab({
       URL.revokeObjectURL(url);
     } catch (error) {
       const detail = error instanceof Error ? ` ${error.message}` : "";
-      setProfileError(`Could not export the profile.${detail}`);
+      setProfileError(
+        t("personality.advanced.exportError", "Could not export the profile.") + detail,
+      );
     } finally {
       setProfileActionPending(false);
     }
@@ -89,7 +97,9 @@ export function PersonalityAdvancedTab({
         onUpdate(await window.electronAPI.getPersonalityConfigV2());
       } catch (error) {
         const detail = error instanceof Error ? ` ${error.message}` : "";
-        setProfileError(`Could not import the profile.${detail}`);
+        setProfileError(
+          t("personality.advanced.importError", "Could not import the profile.") + detail,
+        );
       } finally {
         setProfileActionPending(false);
       }
@@ -105,13 +115,18 @@ export function PersonalityAdvancedTab({
 
   return (
     <div className="personality-advanced-tab settings-section">
-      <h3>Advanced</h3>
-      <p className="settings-description">SOUL.md editor, preview, and import/export.</p>
+      <h3>{t("personality.advanced.title", "Advanced")}</h3>
+      <p className="settings-description">
+        {t("personality.advanced.desc", "SOUL.md editor, preview, and import/export.")}
+      </p>
 
       <div className="soul-editor">
-        <h4>SOUL Document</h4>
+        <h4>{t("personality.advanced.soulTitle", "SOUL Document")}</h4>
         <p className="style-hint">
-          Raw markdown override for power users. When set, used instead of structured fields.
+          {t(
+            "personality.advanced.soulHint",
+            "Raw markdown override for power users. When set, used instead of structured fields.",
+          )}
         </p>
         {soulEditMode ? (
           <>
@@ -124,7 +139,7 @@ export function PersonalityAdvancedTab({
             />
             <div className="soul-actions">
               <button className="button-primary" onClick={saveSoulDocument} disabled={saving}>
-                Save
+                {t("personality.advanced.save", "Save")}
               </button>
               <button
                 type="button"
@@ -134,14 +149,15 @@ export function PersonalityAdvancedTab({
                   setSoulDraft(config.soulDocument ?? "");
                 }}
               >
-                Cancel
+                {t("personality.advanced.cancel", "Cancel")}
               </button>
             </div>
           </>
         ) : (
           <div className="soul-preview-block">
             <pre className="soul-preview">
-              {config.soulDocument?.trim() || "(Empty — using structured settings)"}
+              {config.soulDocument?.trim() ||
+                t("personality.advanced.soulEmpty", "(Empty — using structured settings)")}
             </pre>
             <button
               type="button"
@@ -151,15 +167,17 @@ export function PersonalityAdvancedTab({
                 setSoulEditMode(true);
               }}
             >
-              Edit
+              {t("personality.advanced.edit", "Edit")}
             </button>
           </div>
         )}
       </div>
 
       <div className="personality-preview-test">
-        <h4>Personality Preview</h4>
-        <p className="style-hint">Preview the system prompt for the selected context.</p>
+        <h4>{t("personality.advanced.previewTitle", "Personality Preview")}</h4>
+        <p className="style-hint">
+          {t("personality.advanced.previewHint", "Preview the system prompt for the selected context.")}
+        </p>
         <div className="preview-controls">
           <select
             aria-label="Preview context"
@@ -181,7 +199,9 @@ export function PersonalityAdvancedTab({
             onClick={runPreview}
             disabled={previewLoading}
           >
-            {previewLoading ? "Loading..." : "Preview"}
+            {previewLoading
+              ? t("personality.advanced.loading", "Loading...")
+              : t("personality.advanced.preview", "Preview")}
           </button>
         </div>
         {activePreview?.status === "ready" && activePreview.text && (
@@ -195,7 +215,7 @@ export function PersonalityAdvancedTab({
       </div>
 
       <div className="import-export">
-        <h4>Import / Export</h4>
+        <h4>{t("personality.advanced.importExport", "Import / Export")}</h4>
         <div className="import-export-buttons">
           <button
             type="button"
@@ -203,7 +223,7 @@ export function PersonalityAdvancedTab({
             onClick={() => exportProfile("json")}
             disabled={profileActionPending}
           >
-            Export JSON
+            {t("personality.advanced.exportJson", "Export JSON")}
           </button>
           <button
             type="button"
@@ -211,7 +231,7 @@ export function PersonalityAdvancedTab({
             onClick={() => exportProfile("md")}
             disabled={profileActionPending}
           >
-            Export SOUL.md
+            {t("personality.advanced.exportMd", "Export SOUL.md")}
           </button>
           <button
             type="button"
@@ -219,7 +239,7 @@ export function PersonalityAdvancedTab({
             onClick={importProfile}
             disabled={profileActionPending}
           >
-            Import
+            {t("personality.advanced.import", "Import")}
           </button>
         </div>
         {profileError && (

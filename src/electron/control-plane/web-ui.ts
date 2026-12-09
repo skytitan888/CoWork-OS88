@@ -8,7 +8,7 @@ export function getControlPlaneWebUIHtml(): string {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CoWork OS Control Plane</title>
+    <title>ThWork OS Control Plane</title>
     <style>
       :root {
         --bg: #0b0f14;
@@ -109,7 +109,7 @@ export function getControlPlaneWebUIHtml(): string {
     <div class="wrap">
       <header>
         <div>
-          <h1>CoWork OS Control Plane</h1>
+          <h1>ThWork OS Control Plane</h1>
           <div class="sub">Headless dashboard (LLM setup, workspaces, tasks, approvals). Use over SSH tunnel or Tailscale.</div>
         </div>
         <div class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">Disconnected</span></div>

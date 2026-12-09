@@ -70,6 +70,7 @@ import {
 import { resolveTwinIcon } from "../utils/twin-icons";
 import { stripAllEmojis } from "../utils/emoji-replacer";
 import { Task, Workspace, UiDensity, isTempWorkspaceId } from "../../shared/types";
+import { useI18n } from "../i18n";
 import { isActiveTaskStatus, isIdleFork } from "../../shared/task-status";
 import { formatCount } from "../utils/plural";
 import { sessionOrderFromSidebarRows } from "../utils/session-navigation";
@@ -1003,6 +1004,7 @@ function SidebarComponent({
   onBotDeleted,
 }: SidebarProps) {
   const isBrowserHost = typeof window !== "undefined" && window.coworkBrowserHost === true;
+  const { t: localize } = useI18n();
   const [browserNotice, setBrowserNotice] = useState<string | null>(null);
   const [newWorkspaceName, setNewWorkspaceName] = useState<string | null>(null);
   const [creatingWorkspace, setCreatingWorkspace] = useState(false);
@@ -2001,7 +2003,7 @@ function SidebarComponent({
     }
 
     if (pinnedTaskTree.length > 0 || pinnedWorkspaceGroups.length > 0) {
-      rows.push({ kind: "section-header", id: "section:pinned", label: "Pinned" });
+      rows.push({ kind: "section-header", id: "section:pinned", label: localize("sidebar.pinned", "Pinned") });
       appendTaskRows(pinnedTaskTree, "user");
       for (const group of pinnedWorkspaceGroups) appendWorkspaceGroup(group);
     }
@@ -2057,7 +2059,7 @@ function SidebarComponent({
       rows.push({
         kind: "section-header",
         id: "section:projects",
-        label: "Projects",
+        label: localize("sidebar.projects", "Projects"),
         action: "add-workspace",
       });
       for (const group of regularWorkspaceGroups) appendWorkspaceGroup(group);
@@ -2072,7 +2074,7 @@ function SidebarComponent({
     if (workTakesOverSessions) {
       const recentNodes = workspaceGroups.recentNodes;
       if (recentNodes.length > 0) {
-        rows.push({ kind: "date-header", id: "recents:Recent", label: "Recent" });
+        rows.push({ kind: "date-header", id: "recents:Recent", label: localize("sidebar.recent", "Recent") });
         appendTaskRows(recentNodes.slice(0, CALM_RECENT_SESSION_LIMIT), "user");
       }
       const olderNodes = recentNodes.slice(CALM_RECENT_SESSION_LIMIT);
@@ -2105,6 +2107,7 @@ function SidebarComponent({
     hasSessionStateFilter,
     isLoadingMoreTasks,
     isWorkspaceExpanded,
+    localize,
     needsYouSplit,
     pinnedTaskTree,
     pinnedWorkspaceGroups,
@@ -2580,14 +2583,14 @@ function SidebarComponent({
   // the roster, a build on Build, otherwise a session.
   const primaryAction: { kind: "session" | "build" | "bot"; label: string; onClick: () => void } =
     !isDevicesActive && visibleSidebarTab === "bots"
-      ? { kind: "bot", label: "New bot", onClick: () => setBotCreateOpen(true) }
+      ? { kind: "bot", label: localize("sidebar.newBot", "New bot"), onClick: () => setBotCreateOpen(true) }
       : activeDestinationId === "build"
         ? {
             kind: "build",
-            label: "New build",
+            label: localize("sidebar.newBuild", "New build"),
             onClick: () => window.dispatchEvent(new Event(BUILD_FOCUS_COMPOSER_EVENT)),
           }
-        : { kind: "session", label: "New", onClick: handleNewTask };
+        : { kind: "session", label: localize("sidebar.newTask", "New"), onClick: handleNewTask };
 
   const navigateDevicesSection = useCallback(
     (section: "overview" | "tasks" | "devices" | "apps" | "storage" | "alerts") => {
@@ -3454,7 +3457,7 @@ function SidebarComponent({
       <div className="sidebar-panel-header">
         <div className="sidebar-panel-identity">
           <div className="sidebar-panel-identity-copy">
-            <span className="sidebar-panel-title">CoWork OS</span>
+            <span className="sidebar-panel-title">ThWork OS</span>
           </div>
         </div>
         <div className="sidebar-panel-header-actions">{headerAccessory}</div>
@@ -3474,7 +3477,7 @@ function SidebarComponent({
               className={activeDestinationId === segment.id ? "active" : ""}
               onClick={() => onNavigate(segment.id)}
             >
-              {segment.label}
+              {localize(`sidebar.${segment.id}`, segment.label)}
             </button>
           ))}
         </div>
@@ -3500,7 +3503,11 @@ function SidebarComponent({
           className="sidebar-panel-row sidebar-panel-new"
           onClick={primaryAction.onClick}
           data-action={primaryAction.kind}
-          aria-label={primaryAction.kind === "session" ? "New session" : primaryAction.label}
+          aria-label={
+            primaryAction.kind === "session"
+              ? localize("sidebar.newSession", "New session")
+              : primaryAction.label
+          }
         >
           <span className="sidebar-panel-new-badge" aria-hidden="true">
             <Plus className="sidebar-panel-new-icon" size={14} strokeWidth={2.4} />
@@ -3743,7 +3750,7 @@ function SidebarComponent({
                         className="sidebar-search-state-chip"
                         onClick={() => setSessionStateFilter("all")}
                         aria-label={`Clear filter: ${SESSION_STATE_FILTER_LABELS[sessionStateFilter]}`}
-                        title="Show all sessions"
+                        title={localize("sidebar.showAllSessions", "Show all sessions")}
                       >
                         <span>{SESSION_STATE_FILTER_LABELS[sessionStateFilter]}</span>
                         <X size={11} strokeWidth={2.4} aria-hidden="true" />
@@ -3760,7 +3767,7 @@ function SidebarComponent({
                             ? `Filter sessions, ${sessionStateCounts["needs-you"]} need you`
                             : "Filter sessions"
                         }
-                        title="Filter sessions"
+                        title={localize("sidebar.filterSessions", "Filter sessions")}
                       >
                         <ListFilter size={16} strokeWidth={1.9} />
                         {isCalm &&

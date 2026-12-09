@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ImageLightbox } from "./ImageLightbox";
+import { useI18n } from "../i18n";
 
 type MarkdownImagePreviewProps = {
   src?: string;
@@ -50,6 +51,7 @@ export function MarkdownImagePreview({
   quiet = false,
   taskId,
 }: MarkdownImagePreviewProps) {
+  const { t } = useI18n();
   const [resolvedPath, setResolvedPath] = useState("");
   const trimmedSrc = src.trim();
   const localPath = useMemo(
@@ -105,8 +107,7 @@ export function MarkdownImagePreview({
       cancelled = true;
     };
   }, [localPath, trimmedSrc, workspacePath]);
-
-  const label = title || alt || fileName || localPath || "Image";
+  const label = title || alt || fileName || localPath || t("art.img.label","Image");
 
   if (!trimmedSrc) return null;
   if (quiet && (loading || error || !displaySrc)) return null;
@@ -125,7 +126,7 @@ export function MarkdownImagePreview({
               event.stopPropagation();
               setIsExpanded(true);
             }}
-            title="Open larger preview"
+            title={t("art.img.openLarger","Open larger preview")}
             aria-label={`Open larger preview for ${label}`}
           >
             <img

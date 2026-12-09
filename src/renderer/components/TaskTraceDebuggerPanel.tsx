@@ -32,6 +32,7 @@ import {
 } from "../utils/task-trace-debugger";
 import { createRendererLogger } from "../utils/logger";
 import { formatCount } from "../utils/plural";
+import { useI18n } from "../i18n";
 
 interface TaskTraceDebuggerPanelProps {
   workspaceId?: string;
@@ -129,6 +130,7 @@ export function TaskTraceDebuggerPanel({
   workspaceId: initialWorkspaceId,
   onOpenTask,
 }: TaskTraceDebuggerPanelProps) {
+  const { t } = useI18n();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>(() =>
     resolveTaskTraceWorkspaceFilter(initialWorkspaceId, null),
@@ -350,7 +352,7 @@ export function TaskTraceDebuggerPanel({
             onClick={() => void loadRuns(selectedTaskId)}
           >
             <RefreshCw size={14} />
-            Refresh
+            {t("settingsx.tasktrace.refresh", "Refresh")}
           </button>
         </div>
       </div>
@@ -358,7 +360,7 @@ export function TaskTraceDebuggerPanel({
       <div className="task-trace-debugger-body">
         <aside className="task-trace-debugger-runs">
           <div className="task-trace-pane-header">
-            <h3>Runs</h3>
+            <h3>{t("settingsx.tasktrace.title", "Runs")}</h3>
             <span>{listLoading ? "Loading…" : formatCount(runs.length, "session")}</span>
           </div>
           <div className="task-trace-run-list">
@@ -392,7 +394,7 @@ export function TaskTraceDebuggerPanel({
               );
             })}
             {!listLoading && runs.length === 0 && (
-              <div className="task-trace-empty">No task traces match the current filters.</div>
+              <div className="task-trace-empty">{t("settingsx.tasktrace.noTraces", "No task traces match the current filters.")}</div>
             )}
           </div>
         </aside>
@@ -410,7 +412,7 @@ export function TaskTraceDebuggerPanel({
                   <div className="task-trace-session-actions">
                     <button type="button" className="task-trace-action-btn" onClick={handleCopyAll}>
                       <Copy size={14} />
-                      {copied ? "Copied" : "Copy all"}
+                      {copied ? t("settingsx.tasktrace.copied", "Copied") : t("settingsx.tasktrace.copyAll", "Copy all")}
                     </button>
                     <button
                       type="button"
@@ -418,7 +420,7 @@ export function TaskTraceDebuggerPanel({
                       onClick={() => onOpenTask?.(detail.task.id)}
                     >
                       <ExternalLink size={14} />
-                      Open task
+                      {t("settingsx.tasktrace.openTask", "Open task")}
                     </button>
                   </div>
                 </div>
@@ -533,9 +535,9 @@ export function TaskTraceDebuggerPanel({
               <div className="task-trace-content">
                 <div className="task-trace-feed">
                   {detailLoading ? (
-                    <div className="task-trace-empty">Loading trace detail…</div>
+                    <div className="task-trace-empty">{t("settingsx.tasktrace.loadingDetail", "Loading trace detail…")}</div>
                   ) : visibleRows.length === 0 ? (
-                    <div className="task-trace-empty">No rows match the current view filters.</div>
+                    <div className="task-trace-empty">{t("settingsx.tasktrace.noRows", "No rows match the current view filters.")}</div>
                   ) : (
                     visibleRows.map((row) => (
                       <button
@@ -630,7 +632,7 @@ export function TaskTraceDebuggerPanel({
                       </div>
                     </>
                   ) : (
-                    <div className="task-trace-empty">Select a trace row to inspect it.</div>
+                    <div className="task-trace-empty">{t("settingsx.tasktrace.selectRow", "Select a trace row to inspect it.")}</div>
                   )}
                 </aside>
               </div>

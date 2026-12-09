@@ -424,7 +424,7 @@ async function listenForCallback(
     rejectCode(error);
   };
   const page = (text: string) =>
-    `<!doctype html><meta charset="utf-8"><title>CoWork OS</title><p style="font:16px system-ui;margin:40px">${text}</p>`;
+    `<!doctype html><meta charset="utf-8"><title>ThWork OS</title><p style="font:16px system-ui;margin:40px">${text}</p>`;
   const handler: http.RequestListener = (req, res) => {
     const url = new URL(req.url || "/", `http://${req.headers.host || redirect.host}`);
     if (url.pathname !== redirect.pathname) {

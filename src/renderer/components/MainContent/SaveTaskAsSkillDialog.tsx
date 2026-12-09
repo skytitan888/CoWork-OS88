@@ -6,6 +6,7 @@ import type {
   SkillDraftContent,
 } from "../../../shared/completed-task-skill";
 import "./task-workflow-review.css";
+import { tr, useI18n } from "../../i18n";
 
 interface SaveTaskAsSkillDialogProps {
   taskId: string;
@@ -23,6 +24,7 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
   const [busy, setBusy] = useState(false);
   const preview = draft?.versions.find(({ version }) => version === previewVersion);
   const current = draft?.versions.at(-1);
+  const { t } = useI18n();
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -35,7 +37,8 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
         setContent(value.content);
       })
       .catch((reason: Error) => {
-        if (!cancelled) setError(reason.message || "Could not load the draft.");
+        if (!cancelled)
+          setError(reason.message || tr("flow.saveSkill.loadFailed", "Could not load the draft."));
       });
     return () => {
       cancelled = true;
@@ -64,7 +67,11 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
       setSaved(true);
       onSaved();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not save the version.");
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : tr("flow.saveSkill.saveFailed", "Could not save the version."),
+      );
     } finally {
       setBusy(false);
     }
@@ -80,14 +87,14 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
         if (!busy) onClose();
       }}
     >
-      <h2 id="save-task-skill-title">Save as skill</h2>
+      <h2 id="save-task-skill-title">{t("flow.saveSkill.title", "Save as skill")}</h2>
       {error && <p role="alert">{error}</p>}
       {!draft || !content ? (
         <>
-          {!error && <p role="status">Preparing the draft…</p>}
+          {!error && <p role="status">{t("flow.saveSkill.preparing", "Preparing the draft…")}</p>}
           <div className="task-workflow-actions">
             <button type="button" onClick={onClose}>
-              Close
+              {t("art.close", "Close")}
             </button>
           </div>
         </>
@@ -99,11 +106,12 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
           }}
         >
           <p>
-            Workspace <strong>{draft.workspaceName}</strong> · <code>/{draft.id}</code>
+            {t("flow.saveSkill.workspace", "Workspace")} <strong>{draft.workspaceName}</strong> ·{" "}
+            <code>/{draft.id}</code>
           </p>
-          <p>Review the steps and replace any run-specific details before approving.</p>
+          <p>{t("flow.saveSkill.reviewHint", "Review the steps and replace any run-specific details before approving.")}</p>
           <label>
-            Name
+            {t("flow.saveSkill.name", "Name")}
             <input
               value={content.name}
               required
@@ -113,7 +121,7 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
             />
           </label>
           <label>
-            Description
+            {t("flow.saveSkill.description", "Description")}
             <input
               value={content.description}
               required
@@ -123,7 +131,7 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
             />
           </label>
           <label>
-            Instructions
+            {t("flow.saveSkill.instructions", "Instructions")}
             <textarea
               value={content.prompt}
               required
@@ -135,7 +143,11 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
           </label>
           {current && (
             <details>
-              <summary>Version history · v{current.version} active</summary>
+              <summary>
+                {t("flow.saveSkill.versionHistory", "Version history · v{version} active", {
+                  version: current.version,
+                })}
+              </summary>
               <ul className="task-workflow-versions">
                 {[...draft.versions].reverse().map((version) => (
                   <li key={version.version}>
@@ -145,7 +157,11 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
                       aria-pressed={preview?.version === version.version}
                     >
                       v{version.version} · {new Date(version.approvedAt).toLocaleString()}
-                      {version.restoredFrom ? ` · restored v${version.restoredFrom}` : ""}
+                      {version.restoredFrom
+                        ? ` · ${t("flow.saveSkill.restored", "restored v{version}", {
+                            version: version.restoredFrom,
+                          })}`
+                        : ""}
                     </button>
                   </li>
                 ))}
@@ -153,13 +169,15 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
               {preview && (
                 <section
                   className="task-workflow-version-preview"
-                  aria-label={`Version ${preview.version} preview`}
+                  aria-label={t("flow.saveSkill.versionPreviewAria", "Version {version} preview", {
+                    version: preview.version,
+                  })}
                 >
                   <strong>{preview.name}</strong>
                   <p>{preview.description}</p>
                   <pre>{preview.prompt}</pre>
                   <p>
-                    Source task <code>{preview.sourceTaskId}</code>
+                    {t("flow.saveSkill.sourceTask", "Source task")} <code>{preview.sourceTaskId}</code>
                   </p>
                   {preview.version !== current.version && (
                     <button
@@ -167,7 +185,9 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
                       disabled={busy}
                       onClick={() => void approve({ restoreVersion: preview.version })}
                     >
-                      Approve restoring v{preview.version}
+                      {t("flow.saveSkill.approveRestore", "Approve restoring v{version}", {
+                        version: preview.version,
+                      })}
                     </button>
                   )}
                 </section>
@@ -176,17 +196,23 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
           )}
           {saved && (
             <p role="status">
-              Version {current?.version} saved. Use <code>/{draft.id}</code> in a new task in this
-              workspace.
+              {t("flow.saveSkill.savedNote", "Version {version} saved. Use {slug} in a new task in this workspace.", {
+                version: current?.version ?? "",
+                slug: `/${draft.id}`,
+              })}
             </p>
           )}
           <div className="task-workflow-actions">
             <button type="button" disabled={busy} onClick={onClose}>
-              {saved ? "Done" : "Cancel"}
+              {saved ? t("flow.saveSkill.done", "Done") : t("art.cancel", "Cancel")}
             </button>
             {!saved && (
               <button type="submit" className="task-workflow-primary" disabled={busy}>
-                {busy ? "Saving…" : current ? "Approve new version" : "Approve and save"}
+                {busy
+                  ? t("art.saving", "Saving…")
+                  : current
+                    ? t("flow.saveSkill.approveNew", "Approve new version")
+                    : t("flow.saveSkill.approveAndSave", "Approve and save")}
               </button>
             )}
           </div>

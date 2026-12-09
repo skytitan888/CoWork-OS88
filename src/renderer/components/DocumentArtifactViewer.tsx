@@ -39,6 +39,7 @@ import type {
 import { getDocumentFormatLabel } from "../../shared/document-formats";
 import { ATTACHED_FILES_LIST_HEADER } from "../../shared/attachment-summary";
 import { useVoiceInput } from "../hooks/useVoiceInput";
+import { useI18n } from "../i18n";
 import { ModelDropdown } from "./MainContent";
 import type { SpreadsheetTurnContext } from "./SpreadsheetArtifactViewer";
 import { DocumentArtifactCard } from "./DocumentArtifactCard";
@@ -301,6 +302,7 @@ export function DocumentArtifactViewer({
   onUnsavedChange,
 }: DocumentArtifactViewerProps) {
   const [loading, setLoading] = useState(true);
+  const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [fileData, setFileData] = useState<ViewerData | null>(null);
   const [showMarkdownSource, setShowMarkdownSource] = useState(false);
@@ -325,7 +327,9 @@ export function DocumentArtifactViewer({
   const editRevisionRef = useRef(0);
   const fileName = fileData?.fileName || getFileName(filePath);
   const fullscreenLabel =
-    mode === "fullscreen" ? "Exit full screen" : "Open document in full screen";
+    mode === "fullscreen"
+      ? t("art.doc.exitFullscreen", "Exit full screen")
+      : t("art.doc.enterFullscreen", "Open document in full screen");
   const voiceInput = useVoiceInput({
     onTranscript: (text) => {
       setVoiceNotice("");
@@ -333,7 +337,7 @@ export function DocumentArtifactViewer({
     },
     onError: (message) => setVoiceNotice(message),
     onNotConfigured: () => {
-      setVoiceNotice("Voice input is not configured.");
+      setVoiceNotice(t("art.voiceNotConfigured", "Voice input is not configured."));
       onOpenSettings?.("voice");
     },
   });
@@ -353,7 +357,7 @@ export function DocumentArtifactViewer({
       .then((result) => {
         if (cancelled) return;
         if (!result.success || !result.data) {
-          setError(result.error || "Failed to load document");
+          setError(result.error || t("art.doc.loadFailed", "Failed to load document"));
           return;
         }
         if (
@@ -361,14 +365,14 @@ export function DocumentArtifactViewer({
           result.data.fileType !== "document" &&
           result.data.fileType !== "markdown"
         ) {
-          setError("File is not a Word-style document.");
+          setError(t("art.doc.notWordDocument", "File is not a Word-style document."));
           return;
         }
         setFileData(result.data);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load document");
+          setError(err instanceof Error ? err.message : t("art.doc.loadFailed", "Failed to load document"));
         }
       })
       .finally(() => {
@@ -416,9 +420,9 @@ export function DocumentArtifactViewer({
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMessage("Copied");
+      setCopyMessage(t("art.copied", "Copied"));
     } catch {
-      setCopyMessage("Copy failed");
+      setCopyMessage(t("art.copyFailed", "Copy failed"));
     }
   };
 
@@ -453,19 +457,21 @@ export function DocumentArtifactViewer({
         blocks,
       });
       if (!result.success || !result.data) {
-        setCopyMessage(result.error || "Save failed");
+        setCopyMessage(result.error || t("art.saveFailed", "Save failed"));
         return;
       }
       if (editRevisionRef.current !== savedRevision) {
-        setCopyMessage("Saved earlier edits. You have unsaved changes.");
+        setCopyMessage(
+          t("art.doc.savedUnsaved", "Saved earlier edits. You have unsaved changes."),
+        );
         return;
       }
       setFileData(result.data);
       setDirty(false);
-      setCopyMessage("Saved");
+      setCopyMessage(t("art.saved", "Saved"));
       setEditorInitializedKey("");
     } catch (err: unknown) {
-      setCopyMessage(err instanceof Error ? err.message : "Save failed");
+      setCopyMessage(err instanceof Error ? err.message : t("art.saveFailed", "Save failed"));
     } finally {
       setSaving(false);
     }
@@ -484,7 +490,7 @@ export function DocumentArtifactViewer({
         })),
       ]);
     } catch {
-      setAttachmentError("Failed to add attachments. Please try again.");
+      setAttachmentError(t("art.doc.attachFailed", "Failed to add attachments. Please try again."));
     }
   }, [workspacePath]);
 
@@ -542,25 +548,33 @@ export function DocumentArtifactViewer({
         current.filter((attachment) => !submittedAttachments.includes(attachment)),
       );
     } catch {
-      setAttachmentError("Failed to send message. Please try again.");
+      setAttachmentError(t("art.doc.sendFailed", "Failed to send message. Please try again."));
     } finally {
       setFullscreenSending(false);
     }
   };
 
   const renderDocumentBody = () => {
-    if (loading) return <div className="document-viewer-state">Loading document...</div>;
+    if (loading)
+      return <div className="document-viewer-state">{t("art.doc.loading", "Loading document...")}</div>;
     if (error) return <div className="document-viewer-state document-viewer-error">{error}</div>;
     if (!preview)
-      return <div className="document-viewer-state">No document preview available.</div>;
+      return (
+        <div className="document-viewer-state">
+          {t("art.doc.noPreview", "No document preview available.")}
+        </div>
+      );
     if (preview.previewMode === "unavailable") {
       return (
         <div className="document-viewer-state">
-          <strong>Preview unavailable</strong>
-          <p>{preview.conversionMessage || "Open this document in its native app to review it."}</p>
+          <strong>{t("art.doc.previewUnavailable", "Preview unavailable")}</strong>
+          <p>
+            {preview.conversionMessage ||
+              t("art.doc.openInNativeApp", "Open this document in its native app to review it.")}
+          </p>
           <button type="button" className="document-viewer-tool-btn" onClick={handleOpenExternal}>
             <ExternalLink size={14} />
-            Open externally
+            {t("art.openExternally", "Open externally")}
           </button>
         </div>
       );
@@ -597,7 +611,11 @@ export function DocumentArtifactViewer({
         </div>
       );
     }
-    return <pre className="document-viewer-text">{preview.text || "Empty document."}</pre>;
+    return (
+      <pre className="document-viewer-text">
+        {preview.text || t("art.doc.emptyDocument", "Empty document.")}
+      </pre>
+    );
   };
 
   return (
@@ -625,7 +643,7 @@ export function DocumentArtifactViewer({
           onClick={() =>
             requestArtifactClose({ fileName, hasUnsavedChanges: dirty, saving, onClose })
           }
-          title="Close document"
+          title={t("art.doc.close", "Close document")}
         >
           <X size={17} />
         </button>
@@ -638,7 +656,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("undo")}
-              title="Undo"
+              title={t("art.undo", "Undo")}
             >
               <Undo2 size={15} />
             </button>
@@ -646,7 +664,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("redo")}
-              title="Redo"
+              title={t("art.redo", "Redo")}
             >
               <Redo2 size={15} />
             </button>
@@ -654,18 +672,18 @@ export function DocumentArtifactViewer({
               className="document-viewer-select"
               defaultValue="p"
               onChange={(event) => runEditorCommand("formatBlock", event.target.value)}
-              title="Text style"
+              title={t("art.textStyle", "Text style")}
             >
-              <option value="p">Normal text</option>
-              <option value="h1">Title</option>
-              <option value="h2">Heading</option>
-              <option value="h3">Subheading</option>
+              <option value="p">{t("art.styleNormal", "Normal text")}</option>
+              <option value="h1">{t("art.styleTitle", "Title")}</option>
+              <option value="h2">{t("art.styleHeading", "Heading")}</option>
+              <option value="h3">{t("art.styleSubheading", "Subheading")}</option>
             </select>
             <select
               className="document-viewer-select"
               defaultValue="Arial"
               onChange={(event) => runEditorCommand("fontName", event.target.value)}
-              title="Font"
+              title={t("art.font", "Font")}
             >
               <option value="Arial">Arial</option>
               <option value="Helvetica">Helvetica</option>
@@ -677,7 +695,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("fontSize", "2")}
-              title="Smaller text"
+              title={t("art.smallerText", "Smaller text")}
             >
               -
             </button>
@@ -685,7 +703,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("fontSize", "3")}
-              title="Normal size"
+              title={t("art.normalSize", "Normal size")}
             >
               11
             </button>
@@ -693,7 +711,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("fontSize", "4")}
-              title="Larger text"
+              title={t("art.largerText", "Larger text")}
             >
               +
             </button>
@@ -701,7 +719,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("bold")}
-              title="Bold"
+              title={t("art.bold", "Bold")}
             >
               <Bold size={15} />
             </button>
@@ -709,7 +727,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("italic")}
-              title="Italic"
+              title={t("art.italic", "Italic")}
             >
               <Italic size={15} />
             </button>
@@ -717,7 +735,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("underline")}
-              title="Underline"
+              title={t("art.underline", "Underline")}
             >
               <Underline size={15} />
             </button>
@@ -725,7 +743,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("justifyLeft")}
-              title="Align left"
+              title={t("art.alignLeft", "Align left")}
             >
               <AlignLeft size={15} />
             </button>
@@ -733,7 +751,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("insertUnorderedList")}
-              title="Bulleted list"
+              title={t("art.bulletedList", "Bulleted list")}
             >
               <List size={15} />
             </button>
@@ -741,7 +759,7 @@ export function DocumentArtifactViewer({
               type="button"
               className="document-viewer-icon-tool"
               onClick={() => runEditorCommand("insertOrderedList")}
-              title="Numbered list"
+              title={t("art.numberedList", "Numbered list")}
             >
               <ListOrdered size={15} />
             </button>
@@ -750,10 +768,10 @@ export function DocumentArtifactViewer({
               className="document-viewer-save-btn"
               onClick={() => void handleSaveDocument()}
               disabled={!dirty || saving}
-              title="Save document"
+              title={t("art.doc.save", "Save document")}
             >
               <Save size={15} />
-              {saving ? "Saving" : "Save"}
+              {saving ? t("art.saving", "Saving") : t("art.save", "Save")}
             </button>
             <div role="status" className={copyMessage ? "document-viewer-save-message" : undefined}>
               {copyMessage}
@@ -767,11 +785,19 @@ export function DocumentArtifactViewer({
                 type="button"
                 className="document-viewer-tool-btn"
                 onClick={() => setShowMarkdownSource((current) => !current)}
-                aria-label={showMarkdownSource ? "Show rendered Markdown" : "Show Markdown source"}
+                aria-label={
+                  showMarkdownSource
+                    ? t("art.showRenderedMarkdown", "Show rendered Markdown")
+                    : t("art.showMarkdownSource", "Show Markdown source")
+                }
                 aria-pressed={showMarkdownSource}
-                title={showMarkdownSource ? "Show rendered Markdown" : "Show Markdown source"}
+                title={
+                  showMarkdownSource
+                    ? t("art.showRenderedMarkdown", "Show rendered Markdown")
+                    : t("art.showMarkdownSource", "Show Markdown source")
+                }
               >
-                {showMarkdownSource ? "Preview" : "Source"}
+                {showMarkdownSource ? t("art.preview", "Preview") : t("art.source", "Source")}
               </button>
             )}
             <button
@@ -779,28 +805,28 @@ export function DocumentArtifactViewer({
               className="document-viewer-tool-btn"
               onClick={() => void handleCopyText()}
               disabled={!preview?.text}
-              title="Copy document text"
+              title={t("art.copyDocumentText", "Copy document text")}
             >
               <Copy size={14} />
-              Copy
+              {t("art.copy", "Copy")}
             </button>
             <button
               type="button"
               className="document-viewer-tool-btn"
               onClick={handleOpenExternal}
-              title="Open externally"
+              title={t("art.openExternally", "Open externally")}
             >
               <ExternalLink size={14} />
-              Open
+              {t("art.open", "Open")}
             </button>
             <button
               type="button"
               className="document-viewer-tool-btn"
               onClick={handleShowInFinder}
-              title="Open in folder"
+              title={t("art.openInFolder", "Open in folder")}
             >
               <FolderOpen size={14} />
-              Folder
+              {t("art.folder", "Folder")}
             </button>
             {copyMessage && <div className="document-viewer-save-message">{copyMessage}</div>}
           </>
@@ -879,8 +905,8 @@ export function DocumentArtifactViewer({
                 <button
                   type="button"
                   className="attachment-btn attachment-btn-left"
-                  title="Attach files"
-                  aria-label="Attach files"
+                  title={t("art.attachFiles", "Attach files")}
+                  aria-label={t("art.attachFiles", "Attach files")}
                   onClick={() => void handleAttachFiles()}
                   disabled={fullscreenSending}
                 >
@@ -889,7 +915,7 @@ export function DocumentArtifactViewer({
                 <div className="mention-autocomplete-wrapper">
                   <textarea
                     className="input-field input-textarea"
-                    placeholder="Ask for follow-up changes"
+                    placeholder={t("art.doc.followUpPlaceholder", "Ask for follow-up changes")}
                     value={fullscreenMessage}
                     readOnly={fullscreenSending}
                     rows={1}
@@ -926,7 +952,7 @@ export function DocumentArtifactViewer({
                     className={`voice-input-btn ${voiceInput.state}`}
                     onClick={() => void voiceInput.toggleRecording()}
                     disabled={voiceInput.state === "processing" || fullscreenSending}
-                    title="Voice input"
+                    title={t("art.voiceInput", "Voice input")}
                   >
                     {voiceInput.state === "recording" ? (
                       <Square size={12} fill="currentColor" strokeWidth={0} aria-hidden="true" />
@@ -942,7 +968,7 @@ export function DocumentArtifactViewer({
                       (!fullscreenMessage.trim() && fullscreenAttachments.length === 0) ||
                       fullscreenSending
                     }
-                    title="Send message"
+                    title={t("art.sendMessage", "Send message")}
                   >
                     <ArrowUp size={16} aria-hidden="true" />
                   </button>
@@ -950,9 +976,11 @@ export function DocumentArtifactViewer({
               </div>
             </div>
             <div className="input-below-actions spreadsheet-viewer-composer-actions">
-              <span className="input-status-workspace">Work in a folder</span>
-              <span className="input-status-mode">Execute</span>
-              <span className="input-status-mode">Auto</span>
+              <span className="input-status-workspace">
+                {t("art.workInFolder", "Work in a folder")}
+              </span>
+              <span className="input-status-mode">{t("art.modeExecute", "Execute")}</span>
+              <span className="input-status-mode">{t("art.modeAuto", "Auto")}</span>
             </div>
           </div>
         </div>

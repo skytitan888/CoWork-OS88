@@ -24,6 +24,7 @@ import type {
 import { getWebPageFormatLabel } from "../../shared/web-page-formats";
 import { ATTACHED_FILES_LIST_HEADER } from "../../shared/attachment-summary";
 import { useVoiceInput } from "../hooks/useVoiceInput";
+import { useI18n } from "../i18n";
 import { ModelDropdown } from "./MainContent";
 import type { SpreadsheetTurnContext } from "./SpreadsheetArtifactViewer";
 import { WebArtifactCard } from "./WebArtifactCard";
@@ -138,6 +139,7 @@ export function WebArtifactViewer({
   const [buildRequested, setBuildRequested] = useState(false);
   const [buildRequestError, setBuildRequestError] = useState("");
   // The page the preview shows (a built page lives in dist/build/out, not at filePath).
+  const { t } = useI18n();
   const previewedPath = workspaceRelativePath(preview?.sourcePath || filePath, workspacePath);
   const builtProjectPath = preview?.projectRoot
     ? workspaceRelativePath(preview.projectRoot, workspacePath)
@@ -148,7 +150,9 @@ export function WebArtifactViewer({
   const htmlContent = preview?.htmlContent || fileData?.htmlContent || "";
   const formatLabel = preview?.format.toUpperCase() || getWebPageFormatLabel(fileName);
   const fullscreenLabel =
-    mode === "fullscreen" ? "Exit full screen" : "Open web page in full screen";
+    mode === "fullscreen"
+      ? t("art.web.exitFullscreen", "Exit full screen")
+      : t("art.web.enterFullscreen", "Open web page in full screen");
   const voiceInput = useVoiceInput({
     onTranscript: (text) => {
       setVoiceNotice("");
@@ -156,7 +160,7 @@ export function WebArtifactViewer({
     },
     onError: (message) => setVoiceNotice(message),
     onNotConfigured: () => {
-      setVoiceNotice("Voice input is not configured.");
+      setVoiceNotice(t("art.voiceNotConfigured", "Voice input is not configured."));
       onOpenSettings?.("voice");
     },
   });
@@ -203,21 +207,22 @@ export function WebArtifactViewer({
       .then((result) => {
         if (cancelled) return;
         if (!result.success || !result.data) {
-          setError(result.error || "Failed to load web page");
+          setError(result.error || t("art.web.loadFailed", "Failed to load web page"));
           return;
         }
         if (
           result.data.fileType !== "html" ||
           (!result.data.webPreview && !result.data.htmlContent)
         ) {
-          setError("In-app preview is only available for HTML web pages.");
+          setError(t("art.web.htmlOnly", "In-app preview is only available for HTML web pages."));
           return;
         }
         if (canUseCache) webViewerDataCache.set(cacheKey, result.data);
         setFileData(result.data);
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load web page");
+        if (!cancelled)
+          setError(err instanceof Error ? err.message : t("art.web.loadFailed", "Failed to load web page"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -242,9 +247,9 @@ export function WebArtifactViewer({
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMessage("Copied");
+      setCopyMessage(t("art.copied", "Copied"));
     } catch {
-      setCopyMessage("Copy failed");
+      setCopyMessage(t("art.copyFailed", "Copy failed"));
     }
   };
 
@@ -275,7 +280,7 @@ export function WebArtifactViewer({
       if (accepted === false) throw new Error("rejected");
       setBuildRequested(true);
     } catch {
-      setBuildRequestError("Could not ask for the build. Please try again.");
+      setBuildRequestError(t("art.web.buildRequestFailed", "Could not ask for the build. Please try again."));
     }
   };
   useEffect(() => {
@@ -300,7 +305,7 @@ export function WebArtifactViewer({
       if (accepted === false) throw new Error("rejected");
       picker.reset();
     } catch {
-      setElementEditError("Could not send the change. Please try again.");
+      setElementEditError(t("art.web.elementEditFailed", "Could not send the change. Please try again."));
     } finally {
       setElementEditSending(false);
     }
@@ -323,7 +328,7 @@ export function WebArtifactViewer({
         })),
       ]);
     } catch {
-      setAttachmentError("Failed to add attachments. Please try again.");
+      setAttachmentError(t("art.web.attachFailed", "Failed to add attachments. Please try again."));
     }
   }, [workspacePath]);
 
@@ -381,7 +386,7 @@ export function WebArtifactViewer({
         current.filter((attachment) => !submittedAttachments.includes(attachment)),
       );
     } catch {
-      setAttachmentError("Failed to send message. Please try again.");
+      setAttachmentError(t("art.web.sendFailed", "Failed to send message. Please try again."));
     } finally {
       setFullscreenSending(false);
     }
@@ -389,7 +394,7 @@ export function WebArtifactViewer({
 
   const renderBody = () => {
     if (loading && !htmlContent)
-      return <div className="web-artifact-state">Loading web page...</div>;
+      return <div className="web-artifact-state">{t("art.web.loading", "Loading web page...")}</div>;
     if (error) return <div className="web-artifact-state web-artifact-error">{error}</div>;
     if (preview && !preview.canPreview && preview.needsBuild) {
       return (
@@ -397,7 +402,10 @@ export function WebArtifactViewer({
           <p>{preview.previewMessage}</p>
           {buildRequested ? (
             <p className="web-artifact-build-status" role="status">
-              Asked CoWork to build it. The preview appears here when the build finishes.
+              {t(
+                "art.web.buildRequested",
+                "Asked ThWork to build it. The preview appears here when the build finishes.",
+              )}
             </p>
           ) : null}
           {buildRequestError && (
@@ -412,11 +420,11 @@ export function WebArtifactViewer({
                 className="web-artifact-build-primary"
                 onClick={() => void handleBuildRequest()}
               >
-                Build and preview
+                {t("art.web.buildAndPreview", "Build and preview")}
               </button>
             )}
             <button type="button" onClick={() => setReloadToken((token) => token + 1)}>
-              Check again
+              {t("art.web.checkAgain", "Check again")}
             </button>
           </div>
         </div>
@@ -425,11 +433,12 @@ export function WebArtifactViewer({
     if (preview && !preview.canPreview) {
       return (
         <div className="web-artifact-state">
-          {preview.previewMessage || "No web preview available."}
+          {preview.previewMessage || t("art.web.noPreview", "No web preview available.")}
         </div>
       );
     }
-    if (!htmlContent) return <div className="web-artifact-state">No web preview available.</div>;
+    if (!htmlContent)
+      return <div className="web-artifact-state">{t("art.web.noPreview", "No web preview available.")}</div>;
     return (
       <iframe
         ref={previewFrameRef}
@@ -465,7 +474,7 @@ export function WebArtifactViewer({
           type="button"
           className="web-artifact-viewer-close"
           onClick={onClose}
-          title="Close web page"
+          title={t("art.web.close", "Close web page")}
         >
           <X size={17} />
         </button>
@@ -484,10 +493,10 @@ export function WebArtifactViewer({
             className={`web-artifact-viewer-tool-btn${picker.state !== "idle" ? " is-active" : ""}`}
             onClick={() => (picker.state === "idle" ? picker.start() : picker.reset())}
             aria-pressed={picker.state !== "idle"}
-            title="Click a part of the page and describe the change"
+            title={t("art.web.editHint", "Click a part of the page and describe the change")}
           >
             <MousePointerClick size={14} />
-            Edit
+            {t("art.web.edit", "Edit")}
           </button>
         )}
         <button
@@ -495,37 +504,37 @@ export function WebArtifactViewer({
           className="web-artifact-viewer-tool-btn"
           onClick={() => void handleCopyText()}
           disabled={!htmlContent}
-          title="Copy page text"
+          title={t("art.web.copyText", "Copy page text")}
         >
           <Copy size={14} />
-          Copy
+          {t("art.copy", "Copy")}
         </button>
         <button
           type="button"
           className="web-artifact-viewer-tool-btn"
           onClick={handleOpenExternal}
-          title="Open in browser"
+          title={t("art.web.openInBrowser", "Open in browser")}
         >
           <ExternalLink size={14} />
-          Open
+          {t("art.open", "Open")}
         </button>
         <button
           type="button"
           className="web-artifact-viewer-tool-btn"
           onClick={handleShowInFinder}
-          title="Open in folder"
+          title={t("art.openInFolder", "Open in folder")}
         >
           <FolderOpen size={14} />
-          Folder
+          {t("art.folder", "Folder")}
         </button>
         {copyMessage && <div className="web-artifact-viewer-message">{copyMessage}</div>}
       </div>
 
       {picker.state === "picking" && (
         <div className="web-element-pick-hint" role="status">
-          <span>Click the part of the page to change. Esc cancels.</span>
+          <span>{t("art.web.pickHint", "Click the part of the page to change. Esc cancels.")}</span>
           <button type="button" onClick={picker.reset}>
-            Cancel
+            {t("art.cancel", "Cancel")}
           </button>
         </div>
       )}
@@ -617,8 +626,8 @@ export function WebArtifactViewer({
                 <button
                   type="button"
                   className="attachment-btn attachment-btn-left"
-                  title="Attach files"
-                  aria-label="Attach files"
+                  title={t("art.attachFiles", "Attach files")}
+                  aria-label={t("art.attachFiles", "Attach files")}
                   onClick={() => void handleAttachFiles()}
                   disabled={fullscreenSending}
                 >
@@ -627,7 +636,7 @@ export function WebArtifactViewer({
                 <div className="mention-autocomplete-wrapper">
                   <textarea
                     className="input-field input-textarea"
-                    placeholder="Ask for follow-up changes"
+                    placeholder={t("art.doc.followUpPlaceholder", "Ask for follow-up changes")}
                     value={fullscreenMessage}
                     readOnly={fullscreenSending}
                     rows={1}
@@ -664,7 +673,7 @@ export function WebArtifactViewer({
                     className={`voice-input-btn ${voiceInput.state}`}
                     onClick={() => void voiceInput.toggleRecording()}
                     disabled={voiceInput.state === "processing" || fullscreenSending}
-                    title="Voice input"
+                    title={t("art.voiceInput", "Voice input")}
                   >
                     {voiceInput.state === "recording" ? (
                       <Square size={12} fill="currentColor" strokeWidth={0} aria-hidden="true" />
@@ -680,7 +689,7 @@ export function WebArtifactViewer({
                       (!fullscreenMessage.trim() && fullscreenAttachments.length === 0) ||
                       fullscreenSending
                     }
-                    title="Send message"
+                    title={t("art.sendMessage", "Send message")}
                   >
                     <ArrowUp size={16} aria-hidden="true" />
                   </button>
@@ -688,9 +697,11 @@ export function WebArtifactViewer({
               </div>
             </div>
             <div className="input-below-actions spreadsheet-viewer-composer-actions">
-              <span className="input-status-workspace">Work in a folder</span>
-              <span className="input-status-mode">Execute</span>
-              <span className="input-status-mode">Auto</span>
+              <span className="input-status-workspace">
+                {t("art.workInFolder", "Work in a folder")}
+              </span>
+              <span className="input-status-mode">{t("art.modeExecute", "Execute")}</span>
+              <span className="input-status-mode">{t("art.modeAuto", "Auto")}</span>
             </div>
           </div>
         </div>

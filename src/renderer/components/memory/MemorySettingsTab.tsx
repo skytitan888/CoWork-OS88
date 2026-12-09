@@ -38,6 +38,7 @@ import {
 } from "./useWorkspaceMemorySettings";
 import { WakeUpLayersPreview } from "./WakeUpLayersPreview";
 import { WorkspaceKitPanel } from "./WorkspaceKitPanel";
+import { tr, useI18n } from "../../i18n";
 
 /** The app Settings tabs the Memory Settings tab links to. */
 export type MemorySettingsLinkTab = "tools";
@@ -63,6 +64,7 @@ export interface WorkspaceMemorySectionProps {
 }
 
 function SessionMemoryClear(props: WorkspaceMemorySectionProps) {
+  const { t } = useI18n();
   const [selectedSession, setSelectedSession] = useState("");
   return (
     <SettingsRow
@@ -91,7 +93,7 @@ function SessionMemoryClear(props: WorkspaceMemorySectionProps) {
         disabled={!selectedSession || !props.canDelete || props.clearing || props.saving}
         onClick={() => props.onClearSession?.(selectedSession)}
       >
-        Clear session memory
+        {t("settingsx.memorytab.clearSession", "Clear session memory")}
       </button>
     </SettingsRow>
   );
@@ -99,23 +101,25 @@ function SessionMemoryClear(props: WorkspaceMemorySectionProps) {
 
 /** "This workspace": use memory, learn from chats, strict privacy, history, clear. */
 export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
+  const t = (key: string, fallback: string, params?: Record<string, string | number>) =>
+    tr(key, fallback, params);
   const { settings } = props;
   if (props.loadError) {
     return (
       <div role="alert" className="memory-settings-load-error">
         {props.loadError}{" "}
         <button type="button" className="settings-button" onClick={props.onRetry}>
-          Retry
+          {t("settingsx.memorytab.retry", "Retry")}
         </button>
       </div>
     );
   }
-  if (!settings) return <div className="settings-empty">Loading...</div>;
+  if (!settings) return <div className="settings-empty">{t("settingsx.memorytab.loading", "Loading...")}</div>;
   const inUse = isMemoryInUse(settings);
   const retentionKnown = RETENTION_OPTIONS.some((option) => option.days === settings.retentionDays);
   return (
     <>
-      <SettingsRow label="Use memory" hint="Let CoWork remember and recall context here.">
+      <SettingsRow label="Use memory" hint="Let ThWork remember and recall context here.">
         <SettingsSwitch
           label="Use memory"
           checked={inUse}
@@ -172,7 +176,7 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
       {props.sessions && props.onClearSession && <SessionMemoryClear {...props} />}
       <SettingsRow
         label="Clear this workspace's memory"
-        hint="Deletes this workspace's memories for good. Facts about you are cleared in What CoWork knows."
+        hint="Deletes this workspace's memories for good. Facts about you are cleared in What ThWork knows."
         below={
           props.clearSummary && (
             <div role="status" className="memory-settings-clear-summary">
@@ -203,7 +207,7 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
           disabled={props.saving || props.clearing || !props.canDelete}
           title={!props.canDelete ? "This workspace does not permit memory deletion." : undefined}
         >
-          {props.clearing ? "Clearing..." : "Clear memory"}
+          {props.clearing ? t("settingsx.memorytab.clearing", "Clearing...") : t("settingsx.memorytab.clear", "Clear memory")}
         </button>
       </SettingsRow>
     </>
@@ -216,6 +220,8 @@ export function ChronicleConnectionRow({
 }: {
   onOpenSettingsTab?: (tab: MemorySettingsLinkTab) => void;
 }) {
+  const t = (key: string, fallback: string, params?: Record<string, string | number>) =>
+    tr(key, fallback, params);
   return (
     <SettingsRow label="Chronicle" hint="Screen context · managed in Tools" testId="chronicle-link">
       {onOpenSettingsTab && (
@@ -225,7 +231,7 @@ export function ChronicleConnectionRow({
           aria-label="Open Chronicle in Tools"
           onClick={() => onOpenSettingsTab("tools")}
         >
-          Open
+          {t("settingsx.memorytab.open", "Open")}
         </button>
       )}
     </SettingsRow>
@@ -406,6 +412,7 @@ export interface MemorySettingsTabProps {
  * proactive features, and everything else under a collapsed Advanced.
  */
 export function MemorySettingsTab(props: MemorySettingsTabProps) {
+  const { t } = useI18n();
   const { workspace, features } = props;
   const workspaceId = workspace?.id ?? "";
   const [actionError, setActionError] = useState<string | null>(null);
@@ -573,7 +580,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
             className="settings-button small"
             onClick={() => setActionError(null)}
           >
-            Dismiss
+            {t("settingsx.memorytab.dismiss", "Dismiss")}
           </button>
         </div>
       )}
@@ -594,7 +601,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
             onRetry={memory.reload}
           />
         ) : (
-          <div className="settings-empty">Select a workspace above.</div>
+          <div className="settings-empty">{t("settingsx.memorytab.selectWorkspace", "Select a workspace above.")}</div>
         )}
       </SettingsSection>
 

@@ -31,6 +31,7 @@ import type { BotNotificationPolicy, BotWorkView, Task, TaskStatus } from "../..
 import type { BotConversationProjection } from "../../shared/bot-lifecycle";
 import type { AgentRoleData } from "../../electron/preload";
 import "./BotDetailsRail.css";
+import { tr, useI18n } from "../i18n";
 
 export interface BotDetailsRailProps {
   task: Task;
@@ -77,29 +78,29 @@ export function getBotStatusTone(status: TaskStatus | string): "busy" | "good" |
 export function getBotStatusLabel(status: TaskStatus | string): string {
   switch (status) {
     case "working":
-      return "Working with the team";
+      return tr("views.botsrail.statusWorkingTeam", "Working with the team");
     case "waiting":
-      return "Waiting on a teammate";
+      return tr("views.botsrail.statusWaitingTeammate", "Waiting on a teammate");
     case "needs_input":
-      return "Needs your input";
+      return tr("views.botsrail.statusNeedsInput", "Needs your input");
     case "pending":
     case "queued":
-      return "Ready to start";
+      return tr("views.botsrail.statusReady", "Ready to start");
     case "planning":
     case "executing":
-      return "Working";
+      return tr("views.botsrail.statusWorking", "Working");
     case "paused":
     case "blocked":
     case "interrupted":
-      return "Needs input";
+      return tr("views.botsrail.statusNeedsInput2", "Needs input");
     case "completed":
-      return "Finished";
+      return tr("views.botsrail.statusFinished", "Finished");
     case "failed":
-      return "Failed";
+      return tr("views.botsrail.statusFailed", "Failed");
     case "cancelled":
-      return "Cancelled";
+      return tr("views.botsrail.statusCancelled", "Cancelled");
     default:
-      return "Ready";
+      return tr("views.botsrail.statusIdle", "Ready");
   }
 }
 
@@ -131,6 +132,7 @@ export function BotDetailsRail({
   onClose,
   onSelectTask,
 }: BotDetailsRailProps) {
+  const { t } = useI18n();
   const [role, setRole] = useState<AgentRoleData | null>(null);
   const [policy, setPolicy] = useState<BotNotificationPolicy | null>(null);
   const [policyUnavailable, setPolicyUnavailable] = useState(false);
@@ -192,7 +194,7 @@ export function BotDetailsRail({
       })
       .catch((cause) => {
         if (!cancelled)
-          setError(cause instanceof Error ? cause.message : "Could not load bot details.");
+          setError(cause instanceof Error ? cause.message : t("views.botsrail.loadFailed", "Could not load bot details."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -290,7 +292,7 @@ export function BotDetailsRail({
         new CustomEvent(BOT_NOTIFICATION_POLICY_UPDATED_EVENT, { detail: updated }),
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save notification settings.");
+      setError(cause instanceof Error ? cause.message : t("views.botsrail.saveFailed", "Could not save notification settings."));
     } finally {
       setSavingPolicy(false);
     }
@@ -304,12 +306,12 @@ export function BotDetailsRail({
       if (copyResetRef.current) clearTimeout(copyResetRef.current);
       copyResetRef.current = setTimeout(() => setCopied(false), 1600);
     } catch {
-      setError("Could not copy the bot link.");
+      setError(t("views.botsrail.copyFailed", "Could not copy the bot link."));
     }
   };
 
   return (
-    <aside className="bot-details-rail" aria-label="Bot details">
+    <aside className="bot-details-rail" aria-label={t("views.botsrail.aria", "Bot details")}>
       <header className="bot-details-rail-header">
         <span
           className="bot-details-rail-icon bot-details-rail-icon-mascot"
@@ -320,7 +322,7 @@ export function BotDetailsRail({
           <BotMascot mascot={mascot} size={34} expression={mascotExpression} />
         </span>
         <div className="bot-details-rail-heading">
-          <span className="bot-details-eyebrow">Bot</span>
+          <span className="bot-details-eyebrow">{t("views.botsrail.eyebrow", "Bot")}</span>
           <h2 title={botName}>{botName}</h2>
         </div>
         <div className="bot-details-rail-header-actions">
@@ -328,8 +330,8 @@ export function BotDetailsRail({
             type="button"
             className="bot-details-icon-button"
             onClick={() => void copyBotLink()}
-            aria-label={copied ? "Bot link copied" : "Copy bot link"}
-            title={copied ? "Copied" : "Copy bot link"}
+            aria-label={copied ? t("views.botsrail.linkCopied", "Bot link copied") : t("views.botsrail.copyLink", "Copy bot link")}
+            title={copied ? t("views.botsrail.copied", "Copied") : t("views.botsrail.copyLink", "Copy bot link")}
             disabled={!roleId}
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -339,8 +341,8 @@ export function BotDetailsRail({
               type="button"
               className="bot-details-icon-button"
               onClick={onEdit}
-              aria-label="Edit bot"
-              title="Edit bot"
+              aria-label={t("views.botsrail.edit", "Edit bot")}
+              title={t("views.botsrail.edit", "Edit bot")}
             >
               <Settings2 size={14} />
             </button>
@@ -350,8 +352,8 @@ export function BotDetailsRail({
               type="button"
               className="bot-details-icon-button"
               onClick={onClose}
-              aria-label="Hide bot details"
-              title="Hide panel"
+              aria-label={t("views.botsrail.hide", "Hide bot details")}
+              title={t("views.botsrail.hidePanel", "Hide panel")}
             >
               <PanelRightClose size={15} />
             </button>
@@ -379,7 +381,7 @@ export function BotDetailsRail({
               aria-expanded={descriptionExpanded}
               onClick={() => setDescriptionExpanded((open) => !open)}
             >
-              {descriptionExpanded ? "Show less" : "Show more"}
+              {descriptionExpanded ? t("views.botsrail.showLess", "Show less") : t("views.botsrail.showMore", "Show more")}
             </button>
           )}
         </div>
@@ -397,14 +399,14 @@ export function BotDetailsRail({
         <section className="bot-details-section">
           <h3 className="bot-details-section-heading">
             <ClipboardList size={13} />
-            <span>Work</span>
+            <span>{t("views.botsrail.work", "Work")}</span>
           </h3>
           <div className="bot-details-work">
             {(
               [
-                ["needs_you", "Needs you"],
-                ["working", "Working"],
-                ["scheduled", "Scheduled"],
+                ["needs_you", t("views.botsrail.statNeedsYou", "Needs you")],
+                ["working", t("views.botsrail.statWorking", "Working")],
+                ["scheduled", t("views.botsrail.statScheduled", "Scheduled")],
               ] as const
             ).map(([view, label]) => (
               <button
@@ -421,13 +423,13 @@ export function BotDetailsRail({
           {usageLine ? (
             <p
               className="bot-details-usage"
-              title="Model calls by this bot's work in this workspace"
+              title={t("views.botsrail.usageTitle", "Model calls by this bot's work in this workspace")}
             >
-              Last {usage?.days} days: {usageLine}
+              {t("views.botsrail.usageLine", "Last {days} days: {usage}", { days: String(usage?.days ?? ""), usage: usageLine })}
             </p>
           ) : null}
           <button type="button" className="bot-details-link" onClick={() => setWorkTab("setup")}>
-            Responsibilities and setup
+            {t("views.botsrail.responsibilities", "Responsibilities and setup")}
           </button>
         </section>
       ) : null}
@@ -445,10 +447,10 @@ export function BotDetailsRail({
       <section className="bot-details-section">
         <h3 className="bot-details-section-heading">
           <MessagesSquare size={13} />
-          <span>Current conversation</span>
+          <span>{t("views.botsrail.conversation", "Current conversation")}</span>
         </h3>
         <div className="bot-details-conversation">
-          <strong title={task.title || "Conversation"}>{task.title || "Conversation"}</strong>
+          <strong title={task.title || t("views.botsrail.conversationFallback", "Conversation")}>{task.title || t("views.botsrail.conversationFallback", "Conversation")}</strong>
           <span
             className={`bot-details-status ${conversationStatusTone}`}
             title={conversationProjection?.stateDetail}
@@ -458,7 +460,7 @@ export function BotDetailsRail({
         </div>
         {onOpenHistory && (
           <button type="button" className="bot-details-link" onClick={onOpenHistory}>
-            View conversation history
+            {t("views.botsrail.history", "View conversation history")}
           </button>
         )}
       </section>
@@ -474,12 +476,12 @@ export function BotDetailsRail({
       <section className="bot-details-section">
         <h3 className="bot-details-section-heading">
           <Bell size={13} />
-          <span>Notifications</span>
+          <span>{t("views.botsrail.notifications", "Notifications")}</span>
         </h3>
         <label className="bot-details-toggle-row">
           <span className="bot-details-toggle-copy">
-            <strong>When finished</strong>
-            <small>Notify me when this bot completes a run.</small>
+            <strong>{t("views.botsrail.onFinish", "When finished")}</strong>
+            <small>{t("views.botsrail.onFinishDesc", "Notify me when this bot completes a run.")}</small>
           </span>
           <input
             type="checkbox"
@@ -492,8 +494,8 @@ export function BotDetailsRail({
         </label>
         <label className="bot-details-toggle-row">
           <span className="bot-details-toggle-copy">
-            <strong>Needs my input</strong>
-            <small>Notify me when the bot is blocked or awaiting approval.</small>
+            <strong>{t("views.botsrail.onInput", "Needs my input")}</strong>
+            <small>{t("views.botsrail.onInputDesc", "Notify me when the bot is blocked or awaiting approval.")}</small>
           </span>
           <input
             type="checkbox"
@@ -506,7 +508,7 @@ export function BotDetailsRail({
         </label>
         {policyUnavailable ? (
           <p className="bot-details-hint" role="status">
-            Notification settings could not be loaded.
+            {t("views.botsrail.policyLoadFailed", "Notification settings could not be loaded.")}
           </p>
         ) : null}
       </section>

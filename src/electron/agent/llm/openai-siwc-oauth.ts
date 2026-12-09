@@ -286,9 +286,9 @@ function writeCallbackPage(res: Any, ok: boolean, message: string): void {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.end(
-    `<!doctype html><html><head><meta charset="utf-8"><title>CoWork OS</title></head>` +
+    `<!doctype html><html><head><meta charset="utf-8"><title>ThWork OS</title></head>` +
       `<body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:32px">` +
-      `<h2>${ok ? "Signed in to CoWork OS" : "Sign-in failed"}</h2><p>${message}</p></body></html>`,
+      `<h2>${ok ? "Signed in to ThWork OS" : "Sign-in failed"}</h2><p>${message}</p></body></html>`,
   );
 }
 

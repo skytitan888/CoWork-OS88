@@ -16,6 +16,7 @@ import {
   rememberAccessProfileId,
   resolveNewTaskAccessProfileId,
 } from "../../utils/new-task-access-profile";
+import { useI18n } from "../../i18n";
 
 /**
  * Access profile for the next build, chosen the same way as on Home: the last pick is remembered
@@ -113,6 +114,7 @@ export function BuildAccessPicker({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const fullAccessConfirmation = useFullAccessConfirmation();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!open) return;
@@ -182,7 +184,9 @@ export function BuildAccessPicker({
         disabled={disabled}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Permission access mode: ${selected.label}`}
+        aria-label={t("build.access.ariaMode", "Permission access mode: {label}", {
+          label: selected.label,
+        })}
         title={selected.label}
       >
         {isFull ? (
@@ -197,11 +201,13 @@ export function BuildAccessPicker({
         <div
           className="permission-access-dropdown"
           role="menu"
-          aria-label="Permission access profiles"
+          aria-label={t("build.access.ariaProfiles", "Permission access profiles")}
         >
           {BUILTIN_ACCESS_PROFILES.map((profile) => renderOption(profile, false))}
           {customProfiles.length > 0 && (
-            <div className="permission-access-custom-label">Custom profiles</div>
+            <div className="permission-access-custom-label">
+              {t("build.access.customLabel", "Custom profiles")}
+            </div>
           )}
           {customProfiles.map((profile) => renderOption(profile, true))}
           {onOpenSettings && (
@@ -216,7 +222,9 @@ export function BuildAccessPicker({
             >
               <SlidersHorizontal size={16} aria-hidden="true" />
               <span className="permission-access-option-copy">
-                <span className="permission-access-option-title">Permission settings</span>
+                <span className="permission-access-option-title">
+                  {t("build.access.settingsEntry", "Permission settings")}
+                </span>
               </span>
             </button>
           )}

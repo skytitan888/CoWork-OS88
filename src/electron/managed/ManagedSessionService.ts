@@ -1560,7 +1560,7 @@ export class ManagedSessionService {
         icon: plan.icon,
         color: plan.color,
       },
-      subtitle: plan.subtitle || "Private in CoWork OS",
+      subtitle: plan.subtitle || "Private in ThWork OS",
       instructions: {
         operatingNotes: plan.operatingNotes,
       },

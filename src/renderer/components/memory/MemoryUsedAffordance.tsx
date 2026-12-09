@@ -18,6 +18,7 @@ import {
 import { SOURCE_LABELS, sourceTone, type SourceTone } from "./memory-knowledge-model";
 import { requestMemoryHubFocus } from "./memory-hub-focus";
 import { getMemoryUsedStore, type MemoryUsedStore } from "./memory-used-store";
+import { tr, useI18n } from "../../i18n";
 import "./memory-used.css";
 
 /** One remembered thing a reply used, resolved for display. */
@@ -99,7 +100,7 @@ const LANE_BADGES: Record<
 /** `repo:workspaces/x.md#L4` → `workspaces/x.md, line 4` (when the line text is unavailable). */
 function repoRefLabel(id: string): string {
   const match = /^(.*)#L(\d+)$/.exec(id);
-  return match ? `${match[1]}, line ${match[2]}` : id;
+  return match ? `${match[1]}, ${tr("mem.used.line", "line")} ${match[2]}` : id;
 }
 
 function snippet(text: string, max = 280): string {
@@ -154,7 +155,9 @@ export async function resolveMemoryUsedEntries(
             ref: ref.ref,
             lane: "memory",
             itemId: item.id,
-            text: unavailable ? "This memory was deleted." : snippet(item.content),
+            text: unavailable
+              ? tr("mem.used.memoryDeleted", "This memory was deleted.")
+              : snippet(item.content),
             badge: { label: SOURCE_LABELS[source] ?? source, tone: sourceTone(source) },
             ...(unavailable ? { unavailable } : {}),
           };
@@ -162,8 +165,8 @@ export async function resolveMemoryUsedEntries(
           return {
             ref: ref.ref,
             lane: "memory",
-            text: "This memory is no longer available.",
-            badge: { label: "Memory", tone: "neutral" },
+            text: tr("mem.used.memoryUnavailable", "This memory is no longer available."),
+            badge: { label: tr("mem.used.badgeMemory", "Memory"), tone: "neutral" },
             unavailable: true,
           };
         }
@@ -173,7 +176,9 @@ export async function resolveMemoryUsedEntries(
         return {
           ref: ref.ref,
           lane: "archive",
-          text: text ? snippet(text) : "An earlier task note that is no longer available.",
+          text: text
+            ? snippet(text)
+            : tr("mem.used.archiveUnavailable", "An earlier task note that is no longer available."),
           badge: LANE_BADGES.archive,
           ...(text ? {} : { unavailable: true }),
         };
@@ -184,8 +189,10 @@ export async function resolveMemoryUsedEntries(
         ref: ref.ref,
         lane: "repo",
         text: text
-          ? `${text}${line?.by === "agent" ? " (saved by the agent)" : ""}`
-          : `${repoRefLabel(ref.id)} in your memory folder.`,
+          ? `${text}${line?.by === "agent" ? tr("mem.used.savedByAgent", " (saved by the agent)") : ""}`
+          : tr("mem.used.repoInFolder", "{label} in your memory folder.", {
+              label: repoRefLabel(ref.id),
+            }),
         badge: LANE_BADGES.repo,
         ...(line?.text && line.hash
           ? {
@@ -353,20 +360,23 @@ function MemoryUsedEntryControls({
 
 /** "Memory used (N)" and, expanded, the list of what the reply used. */
 export function MemoryUsedView(props: MemoryUsedViewProps) {
+  const { t } = useI18n();
   return (
     <div className="memory-used">
       <button
         type="button"
         className="memory-used-toggle"
         aria-expanded={props.expanded}
-        title="Memories CoWork used for this reply"
+        title={t("mem.used.tooltip", "Memories ThWork used for this reply")}
         onClick={props.onToggle}
       >
-        Memory used ({props.count})
+        {t("mem.used.label", "Memory used ({count})", { count: props.count })}
       </button>
       {props.expanded && (
-        <div className="memory-used-panel" aria-label="Memory used for this reply">
-          {props.loading && <div className="memory-used-hint">Loading…</div>}
+        <div className="memory-used-panel" aria-label={t("mem.used.ariaLabel", "Memory used for this reply")}>
+          {props.loading && (
+            <div className="memory-used-hint">{t("mem.used.loading", "Loading…")}</div>
+          )}
           {props.error && (
             <div className="memory-used-hint" role="alert">
               {props.error}
@@ -392,7 +402,7 @@ export function MemoryUsedView(props: MemoryUsedViewProps) {
                         className="memory-used-open"
                         onClick={() => props.onOpen(entry)}
                       >
-                        Open in Memory Hub
+                        {t("mem.used.openHub", "Open in Memory Hub")}
                       </button>
                     )}
                   {!entry.unavailable &&
@@ -455,6 +465,7 @@ export function MemoryUsedAffordance({
   api,
   actionApi,
 }: MemoryUsedAffordanceProps) {
+  const { t } = useI18n();
   const reply = useMemoryUsedReply(store, taskId, workspaceId, eventId);
   const [expanded, setExpanded] = useState(false);
   const [entries, setEntries] = useState<MemoryUsedEntry[] | null>(null);
@@ -477,7 +488,8 @@ export function MemoryUsedAffordance({
         if (!cancelled) setEntries(resolved);
       })
       .catch(() => {
-        if (!cancelled) setError("Could not load the memories used.");
+        if (!cancelled)
+          setError(t("mem.used.loadError", "Could not load the memories used."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -485,7 +497,7 @@ export function MemoryUsedAffordance({
     return () => {
       cancelled = true;
     };
-  }, [expanded, entries, reply, workspaceId, api]);
+  }, [expanded, entries, reply, workspaceId, api, t]);
 
   if (!reply || reply.refs.length === 0) return null;
   const actionsApi = (actionApi ?? (window.electronAPI as unknown)) as

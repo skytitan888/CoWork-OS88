@@ -23,8 +23,8 @@ describe("Automation Library", () => {
   });
 
   it("pluralizes the summary counts", () => {
-    expect(studioSource).toContain('pluralize(libraryItems.length, "automation")');
-    expect(studioSource).toContain("<span>with triggers on</span>");
+    expect(studioSource).toContain('t("auto.studio.count"');
+    expect(studioSource).toContain('t("auto.studio.triggersOn", "with triggers on")');
     expect(studioSource).not.toContain("<span>automations</span>");
     expect(studioSource).not.toContain("<span>triggers on</span>");
   });

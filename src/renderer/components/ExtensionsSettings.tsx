@@ -2,11 +2,13 @@ import { useState, useEffect, type ReactNode } from "react";
 import { MessageCircle, Wrench, Plug, Package } from "lucide-react";
 import { BotGlyph } from "./BotGlyph";
 import { ExtensionData, TunnelStatusData } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 type ExtensionType = "channel" | "tool" | "provider" | "integration";
 type ExtensionState = "loading" | "loaded" | "registered" | "active" | "error" | "disabled";
 
 export function ExtensionsSettings() {
+  const { t } = useI18n();
   const [extensions, setExtensions] = useState<ExtensionData[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedExtension, setSelectedExtension] = useState<string | null>(null);
@@ -191,22 +193,22 @@ export function ExtensionsSettings() {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading extensions...</div>;
+    return <div className="settings-loading">{t("settingsx.extensions.loading", "Loading extensions...")}</div>;
   }
 
   return (
     <div className="extensions-settings">
       <div className="settings-section">
-        <h3>Extensions</h3>
+        <h3>{t("settingsx.extensions.title", "Extensions")}</h3>
         <p className="settings-description">
-          Manage installed extensions that add new channels, tools, and integrations.
+          {t("settingsx.extensions.desc", "Manage installed extensions that add new channels, tools, and integrations.")}
         </p>
 
         {message && <div className={`settings-callout ${message.type}`}>{message.text}</div>}
 
         <div className="settings-field">
           <button className="settings-button" onClick={handleDiscoverExtensions} disabled={saving}>
-            {saving ? "Scanning..." : "Scan for Extensions"}
+            {saving ? t("settingsx.extensions.scanning", "Scanning...") : t("settingsx.extensions.scan", "Scan for Extensions")}
           </button>
           <p className="settings-hint">Scan extension directories for new plugins</p>
         </div>
@@ -297,9 +299,9 @@ export function ExtensionsSettings() {
       </div>
 
       <div className="settings-section">
-        <h3>Webhook Tunnel</h3>
+        <h3>{t("settingsx.extensions.tunnel", "Webhook Tunnel")}</h3>
         <p className="settings-description">
-          Create a public URL for webhook-based channels (Telegram, Discord, Slack).
+          {t("settingsx.extensions.tunnelDesc", "Create a public URL for webhook-based channels (Telegram, Discord, Slack).")}
         </p>
 
         {tunnelStatus && tunnelStatus.status !== "stopped" && (
@@ -394,7 +396,7 @@ export function ExtensionsSettings() {
         <div className="settings-actions">
           {tunnelStatus?.status === "running" ? (
             <button className="settings-button danger" onClick={handleStopTunnel} disabled={saving}>
-              {saving ? "Stopping..." : "Stop Tunnel"}
+              {saving ? t("settingsx.extensions.stopping", "Stopping...") : t("settingsx.extensions.stop", "Stop Tunnel")}
             </button>
           ) : (
             <button
@@ -402,7 +404,7 @@ export function ExtensionsSettings() {
               onClick={handleStartTunnel}
               disabled={saving}
             >
-              {saving ? "Starting..." : "Start Tunnel"}
+              {saving ? t("settingsx.extensions.starting", "Starting...") : t("settingsx.extensions.start", "Start Tunnel")}
             </button>
           )}
         </div>

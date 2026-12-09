@@ -18,6 +18,7 @@ import { useLiveFrameSlot } from "../hooks/useLiveFrameSlot";
 import { toSurfaceActionRequest } from "../../shared/answer-surfaces/actions";
 import { useSurfaceActions } from "./AnswerSurface/SurfaceActions";
 import { HtmlSurfaceBridgeHost, createSurfaceNonce } from "../utils/html-surface-bridge";
+import { tr } from "../i18n";
 
 type InlineHtmlPreviewVariant = "default" | "frame";
 
@@ -458,8 +459,8 @@ function InlineHtmlHeader({
             className="inline-html-action-btn"
             type="button"
             onClick={onOpen}
-            title="Open preview"
-            aria-label="Open HTML preview"
+            title={tr("flow.htmlPreview.open", "Open preview")}
+            aria-label={tr("flow.htmlPreview.open", "Open preview")}
           >
             <ExternalLink size={16} strokeWidth={2.25} aria-hidden="true" />
           </button>

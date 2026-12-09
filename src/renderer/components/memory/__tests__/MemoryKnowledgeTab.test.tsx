@@ -229,7 +229,7 @@ describe("What CoWork knows view", () => {
     expect(readOnly).not.toContain('aria-label="New memory"');
     expect(readOnly).not.toContain("Clear global memories");
     const empty = render({ items: [], total: 0 });
-    expect(empty).toContain("CoWork does not know anything yet.");
+    expect(empty).toContain("ThWork does not know anything yet.");
     const filtered = render({ items: [], total: 0, query: "tea" });
     expect(filtered).toContain("No memories match these filters.");
   });
@@ -473,7 +473,7 @@ describe("What CoWork knows over the memory folder", () => {
       "Prefers TypeScript",
       "Deploys go through staging",
       "By you",
-      "By CoWork",
+      "By ThWork",
       "Imported",
       "Added 2026-10-05",
       "Source task",

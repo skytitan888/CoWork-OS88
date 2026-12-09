@@ -2267,7 +2267,7 @@ if (isMacSafeStorageMigrationWorker) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoWork OS - Installation Error</title>
+  <title>ThWork OS - Installation Error</title>
   <style>
     body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #111215; color: #f3f4f6; }
     .wrap { max-width: 760px; margin: 40px auto; padding: 0 20px; }

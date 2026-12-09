@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useI18n } from "../../i18n";
 import { X } from "lucide-react";
 import { MCTaskDetail } from "./MCTaskDetail";
 import { MCIssueDetail } from "./MCIssueDetail";
@@ -11,6 +12,7 @@ interface MCDetailPanelProps {
 
 export function MCDetailPanel({ data, onOpenTask }: MCDetailPanelProps) {
   const { detailPanel, setDetailPanel } = data;
+  const { t } = useI18n();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -22,7 +24,10 @@ export function MCDetailPanel({ data, onOpenTask }: MCDetailPanelProps) {
 
   if (!detailPanel) return null;
 
-  const typeLabel = detailPanel.kind === "task" ? "Task" : "Issue";
+  const typeLabel =
+    detailPanel.kind === "task"
+      ? t("mc.detail.typeTask", "Task")
+      : t("mc.detail.typeIssue", "Issue");
 
   return (
     <aside className="mc-v2-detail-panel">
@@ -33,7 +38,7 @@ export function MCDetailPanel({ data, onOpenTask }: MCDetailPanelProps) {
         <button
           className="mc-v2-detail-close"
           onClick={() => setDetailPanel(null)}
-          title="Close (Esc)"
+          title={t("mc.detail.closeTitle", "Close (Esc)")}
         >
           <X size={14} />
         </button>

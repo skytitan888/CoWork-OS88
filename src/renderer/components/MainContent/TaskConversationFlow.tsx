@@ -41,6 +41,7 @@ import {
 import { parseCodeBlockRunMessage } from "../../../shared/terminal-output-text";
 import { approvalReplyDisplayText } from "../../../shared/approval-reply-message";
 import { MESSAGE_FEEDBACK_REASON_OPTIONS } from "../../../shared/message-feedback-reasons";
+import { useI18n } from "../../i18n";
 import { type CodeBlockRunTarget } from "../../utils/code-block-runs";
 import type { ChatInlineFrame } from "../../../shared/mailbox";
 import { parseUserMessageAttachmentMetadata } from "../../../shared/user-message-attachments";
@@ -429,6 +430,7 @@ const TaskConversationRenderedRows = memo(
     newActivityCount?: number;
     onNewActivityCountChange?: React.Dispatch<React.SetStateAction<number>>;
   }) {
+    const { t } = useI18n();
     recordRendererRender(
       "MainContent.taskConversationFlow",
       taskId ? `task:${taskId}` : "task:none",
@@ -1072,9 +1074,9 @@ const TaskConversationRenderedRows = memo(
               gap: 12,
             }}
           >
-            <span>Inspecting the full transcript.</span>
+            <span>{t("flow.inspectingTranscript", "Inspecting the full transcript.")}</span>
             <button type="button" className="action-block-show-all-btn" onClick={onBackToLiveView}>
-              Back to live view
+              {t("flow.backToLiveView", "Back to live view")}
             </button>
           </div>
         )}
@@ -1088,8 +1090,10 @@ const TaskConversationRenderedRows = memo(
               scrollToBottom();
             }}
           >
-            {newActivityCount} new activit
-            {newActivityCount === 1 ? "y" : "ies"}
+            {t("flow.newActivities", "{count} new activity{plural}", {
+              count: newActivityCount,
+              plural: newActivityCount === 1 ? "y" : "ies",
+            })}
           </button>
         )}
         {showBootstrapProgress ? (
@@ -1274,6 +1278,7 @@ interface TaskConversationFlowProps {
 export const TaskConversationFlow = memo(function TaskConversationFlow(
   props: TaskConversationFlowProps,
 ) {
+  const { t } = useI18n();
   const rendererPerfLoggingEnabled = props.rendererPerfLoggingEnabled;
   const taskSwitchId = props.taskSwitchId;
   const hasMoreTimelineHistory = props.hasMoreTimelineHistory;
@@ -2279,7 +2284,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                               <span
                                 className="event-indicator-icon tone-success"
                                 aria-hidden="true"
-                                title="Done"
+                                title={t("flow.done", "Done")}
                               >
                                 <CheckIcon size={12} strokeWidth={2} />
                               </span>
@@ -2291,7 +2296,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                               )}
                             </div>
                             <div className="event-content completion-compact-content">
-                              <span className="completion-compact-label">Done</span>
+                              <span className="completion-compact-label">{t("flow.done", "Done")}</span>
                               <span className="event-time-muted">
                                 {formatTime(event.timestamp)}
                               </span>
@@ -2606,7 +2611,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                     <span
                                       className="event-indicator-icon tone-success"
                                       aria-hidden="true"
-                                      title="Done"
+                                      title={t("flow.done", "Done")}
                                     >
                                       <CheckIcon size={12} strokeWidth={2} />
                                     </span>
@@ -2618,7 +2623,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                     )}
                                   </div>
                                   <div className="event-content completion-compact-content">
-                                    <span className="completion-compact-label">Done</span>
+                                    <span className="completion-compact-label">{t("flow.done", "Done")}</span>
                                     <span className="event-time-muted">
                                       {formatTime(event.timestamp)}
                                     </span>
@@ -2914,17 +2919,23 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                           className={`agent-inbound-message-label${inboundSenderMascot ? " with-avatar" : ""}`}
                         >
                           {inboundSenderMascot && <BotMessageAvatar mascot={inboundSenderMascot} />}
-                          <span>Message from {senderLabel}</span>
+                          <span>
+                            {t("flow.messageFrom", "Message from {name}", { name: senderLabel })}
+                          </span>
                         </div>
                         <div
                           className={`agent-inbound-message-receipt agent-inbound-message-receipt-${inboundReceipt.status}`}
-                          aria-label={`Message ${inboundReceipt.label.toLowerCase()}`}
+                          aria-label={t("flow.messageReceipt", "Message {name}", {
+                            name: inboundReceipt.label.toLowerCase(),
+                          })}
                         >
                           <span>{inboundReceipt.label}</span>
                           {inboundReceipt.messageId ? (
                             <span
                               className="agent-message-receipt-id"
-                              title={`Message ID ${inboundReceipt.messageId}`}
+                              title={t("flow.messageId", "Message ID {id}", {
+                                id: inboundReceipt.messageId,
+                              })}
                             >
                               {` · ${inboundReceipt.shortMessageId}`}
                             </span>
@@ -2941,7 +2952,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                     </Fragment>
                   );
                 }
-                const rawMessage = event.payload?.message || "User message";
+                const rawMessage = event.payload?.message || t("flow.userMessage", "User message");
                 // A message sent from Retry shows as a short line, not a message.
                 if (event.id && replyVersions.retryMessages.has(event.id)) {
                   return (
@@ -2957,7 +2968,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                 const messageText =
                   typeof rawMessage === "string"
                     ? normalizeInitialPromptText(approvalReplyDisplayText(rawMessage))
-                    : "User message";
+                    : t("flow.userMessage", "User message");
                 const messageIntegrationMentions = Array.isArray(event.payload?.integrationMentions)
                   ? (event.payload.integrationMentions as IntegrationMentionSelection[])
                   : task?.agentConfig?.integrationMentions;
@@ -2984,10 +2995,14 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                     <Fragment key={event.id || `event-${item.eventIndex}`}>
                       <details className="code-block-run-sent">
                         <summary>
-                          <span>Sent the output of</span>
+                          <span>{t("flow.sentOutputOf", "Sent the output of")}</span>
                           <code>{codeBlockRun.command.split("\n")[0]}</code>
                           {codeBlockRun.exitCode !== null && codeBlockRun.exitCode !== 0 && (
-                            <span>· exit code {codeBlockRun.exitCode}</span>
+                            <span>
+                              · {t("flow.exitCode", "exit code {count}", {
+                                count: codeBlockRun.exitCode,
+                              })}
+                            </span>
                           )}
                         </summary>
                         <pre className="code-block-run-sent-text">{rawMessage}</pre>
@@ -3223,7 +3238,9 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                           className="agent-outbound-message-receipt"
                           data-message-id={agentMessageProtocolReceipt.messageId || undefined}
                           data-delivery-state={agentMessageProtocolReceipt.status}
-                          aria-label={`Agent message ${agentMessageProtocolReceipt.label.toLowerCase()}`}
+                          aria-label={t("flow.agentMessageReceipt", "Agent message {name}", {
+                            name: agentMessageProtocolReceipt.label.toLowerCase(),
+                          })}
                         >
                           <div className="bot-message-attribution">
                             <BotMessageAvatar mascot={senderMascot} />
@@ -3236,7 +3253,9 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                             {agentMessageProtocolReceipt.messageId ? (
                               <span
                                 className="agent-message-receipt-id"
-                                title={`Message ID ${agentMessageProtocolReceipt.messageId}`}
+                                title={t("flow.messageId", "Message ID {id}", {
+                                  id: agentMessageProtocolReceipt.messageId,
+                                })}
                               >
                                 {` · ${agentMessageProtocolReceipt.shortMessageId}`}
                               </span>
@@ -3336,8 +3355,8 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                   <button
                                     type="button"
                                     className={`message-action-btn message-feedback-btn${messageFeedbackMap.get(event.id) === "accepted" ? " active" : ""}`}
-                                    title="Helpful"
-                                    aria-label="Helpful"
+                                    title={t("flow.helpful", "Helpful")}
+                                    aria-label={t("flow.helpful", "Helpful")}
                                     aria-pressed={messageFeedbackMap.get(event.id) === "accepted"}
                                     onClick={() =>
                                       void handleMessageFeedback({
@@ -3355,8 +3374,8 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                     <button
                                       type="button"
                                       className={`message-action-btn message-feedback-btn${messageFeedbackMap.get(event.id) === "rejected" ? " active" : ""}`}
-                                      title="Not helpful"
-                                      aria-label="Not helpful"
+                                      title={t("flow.notHelpful", "Not helpful")}
+                                      aria-label={t("flow.notHelpful", "Not helpful")}
                                       aria-haspopup="menu"
                                       aria-expanded={rejectMenuOpenFor === event.id}
                                       onClick={() =>
@@ -3383,7 +3402,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                               })
                                             }
                                           >
-                                            {label}
+                                            {t(`flow.feedback.${reason}`, label)}
                                           </button>
                                         ))}
                                       </div>
@@ -3396,8 +3415,8 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                   type="button"
                                   className="message-action-btn bubble-feedback-toggle"
                                   onClick={() => setStepFeedbackOpen((o) => !o)}
-                                  title="Give feedback"
-                                  aria-label="Give feedback"
+                                  title={t("flow.giveFeedback", "Give feedback")}
+                                  aria-label={t("flow.giveFeedback", "Give feedback")}
                                 >
                                   <Ellipsis size={15} strokeWidth={1.75} aria-hidden="true" />
                                 </button>
@@ -3424,7 +3443,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                 <div className="bubble-feedback-step-label">
                                   {currentStep.description === "Thinking..." ? (
                                     <span className="thinking-title">
-                                      Thinking
+                                      {t("flow.thinking", "Thinking")}
                                       <span className="thinking-ellipsis">
                                         <span>.</span>
                                         <span>.</span>
@@ -3444,14 +3463,14 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                       disabled={stepFeedbackSending}
                                       onClick={() => handleStepFeedback("skip")}
                                     >
-                                      Skip
+                                      {t("flow.skip", "Skip")}
                                     </button>
                                     <button
                                       className="bubble-feedback-btn retry"
                                       disabled={stepFeedbackSending}
                                       onClick={() => handleStepFeedback("retry")}
                                     >
-                                      Retry
+                                      {t("flow.retry", "Retry")}
                                     </button>
                                   </>
                                 )}
@@ -3460,14 +3479,14 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                   disabled={stepFeedbackSending || !currentStep}
                                   onClick={() => handleStepFeedback("stop")}
                                 >
-                                  Stop
+                                  {t("flow.stop", "Stop")}
                                 </button>
                               </div>
                               <div className="bubble-feedback-input-row">
                                 <input
                                   className="bubble-feedback-input"
                                   type="text"
-                                  placeholder="Adjust direction…"
+                                  placeholder={t("flow.adjustDirection", "Adjust direction…")}
                                   value={stepFeedbackText}
                                   onChange={(e) => setStepFeedbackText(e.target.value)}
                                   onKeyDown={(e) => {
@@ -3484,7 +3503,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                     handleStepFeedback("drift", stepFeedbackText.trim())
                                   }
                                 >
-                                  Send
+                                  {t("flow.send", "Send")}
                                 </button>
                               </div>
                             </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ProactiveSuggestion, Workspace } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 interface SuggestionsPanelProps {
   workspaceId?: string;
@@ -47,6 +48,7 @@ export function SuggestionsPanel({
   workspaceId: _initialWorkspaceId,
   onCreateTask,
 }: SuggestionsPanelProps) {
+  const { t } = useI18n();
   const [list, setList] = useState<SuggestionList | null>(null);
   const requestId = useRef(0);
   const workspaceFieldId = useId();
@@ -206,7 +208,7 @@ export function SuggestionsPanel({
     <div>
       <div style={{ marginBottom: 16 }}>
         <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--color-text)" }}>
-          Workflow Intelligence Suggestions
+          {t("settingsx.suggestions.title", "Workflow Intelligence Suggestions")}
         </h3>
         <p
           style={{
@@ -216,18 +218,17 @@ export function SuggestionsPanel({
             lineHeight: 1.4,
           }}
         >
-          Reviewable next actions based on memory, heartbeat signals, and recent workflow patterns.
-          Acting, editing, snoozing, or dismissing them tunes what appears next.
+          {t("settingsx.suggestions.desc", "Reviewable next actions based on memory, heartbeat signals, and recent workflow patterns. Acting, editing, snoozing, or dismissing them tunes what appears next.")}
         </p>
       </div>
 
       {workspacesLoading ? (
         <div style={{ padding: 24, textAlign: "center", color: "var(--color-text-secondary)" }}>
-          Loading workspaces...
+          {t("settingsx.suggestions.loadingWorkspaces", "Loading workspaces...")}
         </div>
       ) : workspaces.length === 0 ? (
         <div style={{ padding: 24, color: "var(--color-text-secondary)" }}>
-          No workspaces found. Create a workspace first.
+          {t("settingsx.suggestions.noWorkspaces", "No workspaces found. Create a workspace first.")}
         </div>
       ) : (
         <>
@@ -275,13 +276,13 @@ export function SuggestionsPanel({
                 opacity: loading || refreshing ? 0.65 : 1,
               }}
             >
-              {refreshing ? "Refreshing..." : "Refresh"}
+              {refreshing ? t("settingsx.suggestions.refreshing", "Refreshing...") : t("settingsx.suggestions.refresh", "Refresh")}
             </button>
           </div>
 
           {loading && (
             <div style={{ padding: 24, textAlign: "center", color: "var(--color-text-secondary)" }}>
-              Loading suggestions...
+              {t("settingsx.suggestions.loading", "Loading suggestions...")}
             </div>
           )}
 
@@ -312,10 +313,10 @@ export function SuggestionsPanel({
               }}
             >
               <div style={{ fontWeight: 600, color: "var(--color-text)", marginBottom: 8 }}>
-                No active suggestions
+                {t("settingsx.suggestions.none", "No active suggestions")}
               </div>
               <div style={{ lineHeight: 1.6 }}>
-                Nothing is queued for this workspace scope right now.
+                {t("settingsx.suggestions.emptyNote", "Nothing is queued for this workspace scope right now.")}
               </div>
             </div>
           )}
@@ -423,7 +424,7 @@ export function SuggestionsPanel({
                           cursor: "pointer",
                         }}
                       >
-                        Do it
+                        {t("settingsx.suggestions.doIt", "Do it")}
                       </button>
                     )}
                     <button
@@ -438,7 +439,7 @@ export function SuggestionsPanel({
                         cursor: "pointer",
                       }}
                     >
-                      Snooze
+                      {t("settingsx.suggestions.snooze", "Snooze")}
                     </button>
                     <button
                       onClick={() => handleDismiss(s.id)}
@@ -452,7 +453,7 @@ export function SuggestionsPanel({
                         cursor: "pointer",
                       }}
                     >
-                      Dismiss
+                      {t("settingsx.suggestions.dismiss", "Dismiss")}
                     </button>
                   </div>
                 </div>

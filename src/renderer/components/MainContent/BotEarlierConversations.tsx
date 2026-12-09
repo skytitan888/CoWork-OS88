@@ -21,6 +21,7 @@ import { MessageCopyButton } from "./message-ui";
 import { cleanAssistantMessageForDisplay } from "./markdown-normalization";
 import { normalizeInitialPromptText } from "./task-event-presentation";
 import { formatBotHistoryDay, type BotMascotLookup } from "./bot-earlier-conversations";
+import { tr, useI18n } from "../../i18n";
 
 interface ScrollAnchor {
   markerTop: number;
@@ -76,6 +77,7 @@ export function BotEarlierConversations({
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const endMarkerRef = useRef<HTMLDivElement | null>(null);
   const agentRoleId = currentTask.assignedAgentRoleId;
+  const { t } = useI18n();
 
   useEffect(() => {
     mountedRef.current = true;
@@ -134,7 +136,7 @@ export function BotEarlierConversations({
         setHasMore(page.hasMore && page.nextCursor !== null);
       } catch (cause) {
         if (mountedRef.current) {
-          setError(cause instanceof Error ? cause.message : "Could not load earlier messages.");
+          setError(cause instanceof Error ? cause.message : tr("bots.earlier.loadFailed", "Could not load earlier messages."));
         }
       } finally {
         loadingRef.current = false;
@@ -206,7 +208,7 @@ export function BotEarlierConversations({
   const showStart = initialDone && !hasMore && !loading && !error;
 
   return (
-    <section className="bot-history" aria-label={`Earlier messages with ${botName}`}>
+    <section className="bot-history" aria-label={t("bots.earlier.aria", "Earlier messages with {name}", { name: botName })}>
       <div ref={sentinelRef} className="bot-history-sentinel" aria-hidden="true" />
       {showStart && (
         <div className="bot-history-start">
@@ -214,20 +216,20 @@ export function BotEarlierConversations({
             {botMascot ? <BotMascot mascot={botMascot} size={56} /> : <BotGlyph size={28} />}
           </span>
           <strong>{botName}</strong>
-          <span>This is the start of your conversation.</span>
+          <span>{t("bots.earlier.start", "This is the start of your conversation.")}</span>
         </div>
       )}
       {loading && (
         <div className="bot-history-status" role="status">
           <LoaderCircle size={14} className="spinning" aria-hidden="true" />
-          <span>Loading earlier messages…</span>
+          <span>{t("bots.earlier.loading", "Loading earlier messages…")}</span>
         </div>
       )}
       {error && (
         <div className="bot-history-status" role="alert">
-          <span>Couldn’t load earlier messages.</span>
+          <span>{t("bots.earlier.loadError", "Couldn’t load earlier messages.")}</span>
           <button type="button" onClick={() => void loadMore({ keepPosition: true })}>
-            Retry
+            {t("bots.earlier.retry", "Retry")}
           </button>
         </div>
       )}

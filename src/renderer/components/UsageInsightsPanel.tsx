@@ -27,6 +27,7 @@ import {
   getVisibleUsageInsightsPeriodPresets,
   type UsageInsightsPeriodPreset,
 } from "./usageInsightsPeriods";
+import { useI18n } from "../i18n";
 
 interface TaskMetrics {
   totalCreated: number;
@@ -312,6 +313,7 @@ export function UsageInsightsPanel({
   workspaceId: initialWorkspaceId,
   onOpenTask,
 }: UsageInsightsPanelProps) {
+  const { t } = useI18n();
   const [report, setReport] = useState<ReportLoadState | null>(null);
   const [overviewData, setOverviewData] = useState<OverviewLoadState | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
@@ -571,8 +573,8 @@ export function UsageInsightsPanel({
   if (workspacesLoading) {
     return (
       <div className="settings-panel insights-panel">
-        <h2>Usage Insights</h2>
-        <p className="settings-description">Loading workspaces\u2026</p>
+        <h2>{t("settingsx.insights.title", "Usage Insights")}</h2>
+        <p className="settings-description">{t("settingsx.insights.loadingWorkspaces", "Loading workspaces\u2026")}</p>
       </div>
     );
   }
@@ -580,8 +582,8 @@ export function UsageInsightsPanel({
   if (workspaces.length === 0) {
     return (
       <div className="settings-panel insights-panel">
-        <h2>Usage Insights</h2>
-        <p className="settings-description">No workspaces found. Create a workspace first.</p>
+        <h2>{t("settingsx.insights.title2", "Usage Insights")}</h2>
+        <p className="settings-description">{t("settingsx.insights.noWorkspaces", "No workspaces found. Create a workspace first.")}</p>
       </div>
     );
   }
@@ -589,8 +591,8 @@ export function UsageInsightsPanel({
   if (!isValidWorkspaceId(workspaceId)) {
     return (
       <div className="settings-panel insights-panel">
-        <h2>Usage Insights</h2>
-        <p className="settings-description">Select a workspace to view usage insights.</p>
+        <h2>{t("settingsx.insights.title3", "Usage Insights")}</h2>
+        <p className="settings-description">{t("settingsx.insights.selectWorkspace", "Select a workspace to view usage insights.")}</p>
       </div>
     );
   }
@@ -616,7 +618,10 @@ export function UsageInsightsPanel({
   const maxHourTasks = ap ? Math.max(...ap.tasksByHour, 1) : 1;
   const successRate =
     tm && tm.totalCreated > 0 ? Math.round((tm.completed / tm.totalCreated) * 100) : 0;
-  const awuLineMetricLabel = awuLineMetric === "tokens" ? "Tokens / AWU" : "Cost / verified unit";
+  const awuLineMetricLabel =
+    awuLineMetric === "tokens"
+      ? t("views.usageinsights.metric.tokensPerAwu", "Tokens / AWU")
+      : t("views.usageinsights.metric.costPerVerified", "Cost / verified unit");
   const awuDailyRows = (awu?.byDay || []).map((row) => ({
     ...row,
     label: formatDayLabel(row.dateKey),
@@ -638,7 +643,7 @@ export function UsageInsightsPanel({
         />
       )}
       {!overview && overviewLoading && (
-        <div className="insights-overview-status">Loading 12-month token activity...</div>
+        <div className="insights-overview-status">{t("settingsx.insights.loadingActivity", "Loading 12-month token activity...")}</div>
       )}
       {overviewError && !activeOverviewData && (
         <div className="insights-overview-status">
@@ -648,7 +653,7 @@ export function UsageInsightsPanel({
             className="insights-overview-status-btn"
             onClick={() => void loadOverview()}
           >
-            Retry
+            {t("settingsx.insights.retry", "Retry")}
           </button>
         </div>
       )}
@@ -656,7 +661,7 @@ export function UsageInsightsPanel({
       {/* Header with workspace and period inline */}
       <div className="insights-header">
         <div className="insights-header-left">
-          <h2>Usage Insights</h2>
+          <h2>{t("settingsx.insights.title4", "Usage Insights")}</h2>
           <div className="insights-header-controls">
             <select
               value={selectedWorkspaceId}
@@ -666,9 +671,9 @@ export function UsageInsightsPanel({
                 })
               }
               className="insights-workspace-select"
-              aria-label="Workspace"
+              aria-label={t("views.usageinsights.aria.workspace", "Workspace")}
             >
-              <option value={ALL_WORKSPACES}>All Workspaces</option>
+              <option value={ALL_WORKSPACES}>{t("views.usageinsights.allWorkspaces", "All Workspaces")}</option>
               {workspaces.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.name}
@@ -755,7 +760,7 @@ export function UsageInsightsPanel({
 
       {reportKey !== null && (!activeReport || activeReport.status === "loading") && (
         <p className="settings-description" role="status">
-          Loading usage report…
+          {t("settingsx.insights.loadingReport", "Loading usage report…")}
         </p>
       )}
       {activeReport?.status === "error" && (
@@ -768,13 +773,13 @@ export function UsageInsightsPanel({
             {activeReport.message}
           </p>
           <button type="button" className="button-secondary" onClick={load}>
-            Retry
+            {t("settingsx.insights.retry2", "Retry")}
           </button>
         </div>
       )}
       {invalidCustomRange && !showCustomPicker && (
         <p className="settings-description" role="alert">
-          Choose valid dates covering at most 365 days.
+          {t("settingsx.insights.validDates", "Choose valid dates covering at most 365 days.")}
         </p>
       )}
 
@@ -783,8 +788,10 @@ export function UsageInsightsPanel({
         <div className="insights-hero">
           <div className="insights-hero-card">
             <div className="insights-hero-value">{tm.completed}</div>
-            <div className="insights-hero-label">Completed</div>
-            <div className="insights-hero-sub">of {tm.totalCreated} created</div>
+            <div className="insights-hero-label">{t("views.usageinsights.completed", "Completed")}</div>
+            <div className="insights-hero-sub">
+              {t("views.usageinsights.hero.ofCreated", "of {count} created", { count: tm.totalCreated })}
+            </div>
           </div>
           <div className="insights-hero-card">
             <div
@@ -818,15 +825,15 @@ export function UsageInsightsPanel({
           </div>
           <div className="insights-hero-card">
             <div className="insights-hero-value">{tm.failed}</div>
-            <div className="insights-hero-label">Failed</div>
+            <div className="insights-hero-label">{t("views.usageinsights.failed", "Failed")}</div>
             <div className="insights-hero-sub">
-              {tm.cancelled > 0 ? `${tm.cancelled} cancelled` : "\u00A0"}
+              {tm.cancelled > 0 ? t("views.usageinsights.hero.cancelled", "{count} cancelled", { count: tm.cancelled }) : "\u00A0"}
             </div>
           </div>
           <div className="insights-hero-card">
             <div className="insights-hero-value">{formatDuration(tm.avgCompletionTimeMs)}</div>
-            <div className="insights-hero-label">Avg Time</div>
-            <div className="insights-hero-sub">per task</div>
+            <div className="insights-hero-label">{t("views.usageinsights.avgTime", "Avg Time")}</div>
+            <div className="insights-hero-sub">{t("views.usageinsights.perTask", "per task")}</div>
           </div>
         </div>
       )}
@@ -835,7 +842,7 @@ export function UsageInsightsPanel({
         <div className="insights-two-col">
           {personaMetrics.length > 0 && (
             <div className="insights-card">
-              <div className="insights-card-header">Persona Performance</div>
+              <div className="insights-card-header">{t("views.usageinsights.personaPerformance", "Persona Performance")}</div>
               <div>
                 {personaMetrics.slice(0, 5).map((persona) => (
                   <div key={persona.personaId} className="insights-bar-row">
@@ -853,14 +860,16 @@ export function UsageInsightsPanel({
                 ))}
               </div>
               <div className="insights-runtime-note">
-                {personaMetrics[0]?.total ?? 0} tasks for top persona
+                {t("views.usageinsights.persona.topNote", "{count} tasks for top persona", {
+                  count: personaMetrics[0]?.total ?? 0,
+                })}
               </div>
             </div>
           )}
 
           {(feedbackMetrics || retryMetrics) && (
             <div className="insights-card">
-              <div className="insights-card-header">Feedback & Quality</div>
+              <div className="insights-card-header">{t("views.usageinsights.feedbackTitle", "Feedback & Quality")}</div>
               <div className="insights-runtime-grid">
                 <div className="insights-runtime-metric">
                   <span className="insights-runtime-value">
@@ -869,17 +878,17 @@ export function UsageInsightsPanel({
                       ? `${feedbackMetrics.satisfactionRate.toFixed(0)}%`
                       : "\u2014"}
                   </span>
-                  <span className="insights-runtime-label">Satisfaction</span>
+                  <span className="insights-runtime-label">{t("views.usageinsights.satisfaction", "Satisfaction")}</span>
                 </div>
                 <div className="insights-runtime-metric">
                   <span className="insights-runtime-value">
                     {feedbackMetrics?.totalFeedback ?? 0}
                   </span>
-                  <span className="insights-runtime-label">Feedback events</span>
+                  <span className="insights-runtime-label">{t("views.usageinsights.runtime.feedbackEvents", "Feedback events")}</span>
                 </div>
                 <div className="insights-runtime-metric">
                   <span className="insights-runtime-value">{retryMetrics?.retriedTasks ?? 0}</span>
-                  <span className="insights-runtime-label">Retried tasks</span>
+                  <span className="insights-runtime-label">{t("views.usageinsights.runtime.retriedTasks", "Retried tasks")}</span>
                 </div>
                 <div className="insights-runtime-metric">
                   <span className="insights-runtime-value">
@@ -887,12 +896,12 @@ export function UsageInsightsPanel({
                       ? retryMetrics.avgAttempts.toFixed(1)
                       : "\u2014"}
                   </span>
-                  <span className="insights-runtime-label">Avg attempts</span>
+                  <span className="insights-runtime-label">{t("views.usageinsights.runtime.avgAttempts", "Avg attempts")}</span>
                 </div>
               </div>
               {feedbackMetrics && feedbackMetrics.topRejectionReasons.length > 0 && (
                 <>
-                  <div className="insights-runtime-section-label">Top rejection reasons</div>
+                  <div className="insights-runtime-section-label">{t("views.usageinsights.runtime.topRejectionReasons", "Top rejection reasons")}</div>
                   <div>
                     {feedbackMetrics.topRejectionReasons.map((item) => (
                       <div key={item.reason} className="insights-bar-row">
@@ -956,26 +965,26 @@ export function UsageInsightsPanel({
         <div className={`insights-two-col${hasAwuCard ? "" : " single"}`}>
           {em && cm && (em.totalTokens > 0 || em.totalToolCalls > 0 || em.totalLlmCalls > 0) && (
             <div className="insights-card">
-              <div className="insights-card-header">Token & Runtime</div>
+              <div className="insights-card-header">{t("views.usageinsights.tokenRuntime", "Token & Runtime")}</div>
               <div className="insights-cost-hero">
                 <span className="insights-cost-amount">{formatTokens(em.totalTokens)}</span>
-                <span className="insights-cost-tokens">total tokens (prompt + completion)</span>
+                <span className="insights-cost-tokens">{t("views.usageinsights.tokensTotal", "total tokens (prompt + completion)")}</span>
               </div>
               <div className="insights-cost-split">
                 <div className="insights-cost-split-item">
-                  <span className="insights-cost-split-label">Prompt</span>
+                  <span className="insights-cost-split-label">{t("views.usageinsights.costPrompt", "Prompt")}</span>
                   <span className="insights-cost-split-value">
                     {formatTokens(em.totalPromptTokens)}
                   </span>
                 </div>
                 <div className="insights-cost-split-item">
-                  <span className="insights-cost-split-label">Completion</span>
+                  <span className="insights-cost-split-label">{t("views.usageinsights.costCompletion", "Completion")}</span>
                   <span className="insights-cost-split-value">
                     {formatTokens(em.totalCompletionTokens)}
                   </span>
                 </div>
                 <div className="insights-cost-split-item">
-                  <span className="insights-cost-split-label">Cost</span>
+                  <span className="insights-cost-split-label">{t("views.usageinsights.costCost", "Cost")}</span>
                   <span className="insights-cost-split-value">${cm.totalCost.toFixed(4)}</span>
                 </div>
               </div>
@@ -983,7 +992,7 @@ export function UsageInsightsPanel({
               <div className="insights-runtime-grid">
                 <div className="insights-runtime-metric">
                   <span className="insights-runtime-value">{em.totalLlmCalls}</span>
-                  <span className="insights-runtime-label">LLM calls</span>
+                  <span className="insights-runtime-label">{t("views.usageinsights.runtime.llmCalls", "LLM calls")}</span>
                 </div>
                 <div className="insights-runtime-metric">
                   <span className="insights-runtime-value">
@@ -991,19 +1000,19 @@ export function UsageInsightsPanel({
                       ? formatTokens(em.avgTokensPerLlmCall)
                       : "\u2014"}
                   </span>
-                  <span className="insights-runtime-label">Tok / call</span>
+                  <span className="insights-runtime-label">{t("views.usageinsights.runtime.tokPerCall", "Tok / call")}</span>
                 </div>
                 <div className="insights-runtime-metric">
                   <span className="insights-runtime-value">
                     {em.avgTokensPerTask !== null ? formatTokens(em.avgTokensPerTask) : "\u2014"}
                   </span>
-                  <span className="insights-runtime-label">Tok / task</span>
+                  <span className="insights-runtime-label">{t("views.usageinsights.runtime.tokPerTask", "Tok / task")}</span>
                 </div>
                 <div className="insights-runtime-metric">
                   <span className="insights-runtime-value">
                     {em.outputInputRatio !== null ? `${em.outputInputRatio.toFixed(2)}x` : "\u2014"}
                   </span>
-                  <span className="insights-runtime-label">Out / In</span>
+                  <span className="insights-runtime-label">{t("views.usageinsights.runtime.outIn", "Out / In")}</span>
                 </div>
               </div>
 
@@ -1012,35 +1021,37 @@ export function UsageInsightsPanel({
                   <div className="insights-runtime-grid">
                     <div className="insights-runtime-metric">
                       <span className="insights-runtime-value">{em.totalToolCalls}</span>
-                      <span className="insights-runtime-label">Tool calls</span>
+                      <span className="insights-runtime-label">{t("views.usageinsights.runtime.toolCalls", "Tool calls")}</span>
                     </div>
                     <div className="insights-runtime-metric">
                       <span className="insights-runtime-value">{em.totalToolResults}</span>
-                      <span className="insights-runtime-label">Tool results</span>
+                      <span className="insights-runtime-label">{t("views.usageinsights.runtime.toolResults", "Tool results")}</span>
                     </div>
                     <div className="insights-runtime-metric">
                       <span className="insights-runtime-value">{em.toolErrors}</span>
-                      <span className="insights-runtime-label">Tool errors</span>
+                      <span className="insights-runtime-label">{t("views.usageinsights.runtime.toolErrors", "Tool errors")}</span>
                     </div>
                     <div className="insights-runtime-metric">
                       <span className="insights-runtime-value">{em.uniqueTools}</span>
-                      <span className="insights-runtime-label">Unique tools</span>
+                      <span className="insights-runtime-label">{t("views.usageinsights.runtime.uniqueTools", "Unique tools")}</span>
                     </div>
                   </div>
 
                   <div className="insights-runtime-note">
                     {em.toolCompletionRate !== null
-                      ? `${em.toolCompletionRate.toFixed(0)}% completion`
+                      ? t("views.usageinsights.runtime.completionRate", "{rate}% completion", {
+                          rate: em.toolCompletionRate.toFixed(0),
+                        })
                       : "\u2014"}
                     {" \u00B7 "}
-                    {em.toolBlocked} blocked
+                    {t("views.usageinsights.runtime.blocked", "{count} blocked", { count: em.toolBlocked })}
                     {" \u00B7 "}
-                    {em.toolWarnings} warnings
+                    {t("views.usageinsights.runtime.warnings", "{count} warnings", { count: em.toolWarnings })}
                   </div>
 
                   {em.topTools.length > 0 && (
                     <>
-                      <div className="insights-runtime-section-label">Top tools</div>
+                      <div className="insights-runtime-section-label">{t("views.usageinsights.runtime.topTools", "Top tools")}</div>
                       <div className="insights-model-list">
                         {em.topTools.slice(0, 4).map((tool) => (
                           <div key={tool.tool} className="insights-model-row">
@@ -1092,20 +1103,21 @@ export function UsageInsightsPanel({
             <div className="insights-card insights-chart-card">
               <div className="insights-card-header-row">
                 <div className="insights-card-header-group">
-                  <div className="insights-card-header">Agent Efficiency (AWU)</div>
+                  <div className="insights-card-header">{t("views.usageinsights.awu.title", "Agent Efficiency (AWU)")}</div>
                   <div className="insights-awu-chart-subtitle">
-                    Bars show completed work units by day. The line shows same-day{" "}
-                    {awuLineMetricLabel.toLowerCase()}.
+                    {t("views.usageinsights.awu.chartSub", "Bars show completed work units by day. The line shows same-day {metric}.", {
+                      metric: awuLineMetricLabel.toLowerCase(),
+                    })}
                   </div>
                 </div>
-                <div className="insights-awu-toggle" role="tablist" aria-label="AWU line metric">
+                <div className="insights-awu-toggle" role="tablist" aria-label={t("views.usageinsights.aria.awuMetric", "AWU line metric")}>
                   <button
                     type="button"
                     className={`insights-awu-toggle-btn${awuLineMetric === "tokens" ? " active" : ""}`}
                     onClick={() => setAwuLineMetric("tokens")}
                     aria-pressed={awuLineMetric === "tokens"}
                   >
-                    Tokens/AWU
+                    {t("views.usageinsights.awu.tokensBtn", "Tokens/AWU")}
                   </button>
                   <button
                     type="button"
@@ -1113,20 +1125,23 @@ export function UsageInsightsPanel({
                     onClick={() => setAwuLineMetric("cost")}
                     aria-pressed={awuLineMetric === "cost"}
                   >
-                    Cost/verified
+                    {t("views.usageinsights.awu.costBtn", "Cost/verified")}
                   </button>
                 </div>
               </div>
               <div className="insights-awu-hero">
                 <span className="insights-awu-count">{awu.verifiedCount ?? awu.awuCount}</span>
                 <span className="insights-awu-label">
-                  {awu.verifiedCount !== undefined ? "verified work units" : "work units"}
+                  {awu.verifiedCount !== undefined ? t("views.usageinsights.awu.verifiedUnits", "verified work units") : t("views.usageinsights.awu.units", "work units")}
                 </span>
               </div>
               {awu.verifiedCount !== undefined && (
                 <div className="insights-awu-comparison">
-                  {awu.partialCount ?? 0} partial · {awu.needsUserActionCount ?? 0} needed action ·{" "}
-                  {awu.awuCount} completed in any status
+                  {t("views.usageinsights.awu.comparison", "{partial} partial · {action} needed action · {total} completed in any status", {
+                    partial: awu.partialCount ?? 0,
+                    action: awu.needsUserActionCount ?? 0,
+                    total: awu.awuCount,
+                  })}
                 </div>
               )}
               <div className="insights-awu-grid">
@@ -1134,14 +1149,14 @@ export function UsageInsightsPanel({
                   <div className="insights-awu-metric-value">
                     {awu.tokensPerAwu !== null ? formatTokens(awu.tokensPerAwu) : "\u2014"}
                   </div>
-                  <div className="insights-awu-metric-label">Tokens / AWU</div>
+                  <div className="insights-awu-metric-label">{t("views.usageinsights.metric.tokensPerAwu", "Tokens / AWU")}</div>
                   <TrendIndicator change={awu.trend.tokensPerAwuChange} invertColor />
                 </div>
                 <div
                   className="insights-awu-metric"
                   title={
                     awu.costPerAwu !== null
-                      ? `Per completed unit, any status: $${awu.costPerAwu.toFixed(4)}`
+                      ? t("views.usageinsights.awu.costPerAnyStatus", "Per completed unit, any status: ${cost}", { cost: awu.costPerAwu.toFixed(4) })
                       : undefined
                   }
                 >
@@ -1151,7 +1166,10 @@ export function UsageInsightsPanel({
                       : "\u2014"}
                   </div>
                   <div className="insights-awu-metric-label">
-                    Cost per verified unit (incl. escalations)
+                    {t(
+                      "views.usageinsights.awu.costPerVerifiedLabel",
+                      "Cost per verified unit (incl. escalations)",
+                    )}
                   </div>
                   <TrendIndicator change={awu.trend.costPerVerifiedAwuChange ?? null} invertColor />
                 </div>
@@ -1159,7 +1177,13 @@ export function UsageInsightsPanel({
                   className="insights-awu-metric"
                   title={
                     awu.interventions
-                      ? `${awu.interventions.approvalDecisions} approvals, ${awu.interventions.inputAnswers} answers, ${awu.interventions.steeringMessages} follow-up messages; ${awu.interventions.providerEscalations} provider escalations, ${awu.interventions.reworkRuns} re-runs`
+                      ? t("views.usageinsights.awu.interventionsTip", "{approvals} approvals, {answers} answers, {followups} follow-up messages; {escalations} provider escalations, {reruns} re-runs", {
+                          approvals: awu.interventions.approvalDecisions,
+                          answers: awu.interventions.inputAnswers,
+                          followups: awu.interventions.steeringMessages,
+                          escalations: awu.interventions.providerEscalations,
+                          reruns: awu.interventions.reworkRuns,
+                        })
                       : undefined
                   }
                 >
@@ -1169,7 +1193,7 @@ export function UsageInsightsPanel({
                       ? awu.interventions.perCompletedUnit.toFixed(2)
                       : "\u2014"}
                   </div>
-                  <div className="insights-awu-metric-label">Human interventions per task</div>
+                  <div className="insights-awu-metric-label">{t("views.usageinsights.awu.interventionsPerTask", "Human interventions per task")}</div>
                 </div>
                 <div className="insights-awu-metric">
                   <div
@@ -1178,14 +1202,17 @@ export function UsageInsightsPanel({
                   >
                     {awu.awuPerDollar !== null ? awu.awuPerDollar.toFixed(1) : "\u2014"}
                   </div>
-                  <div className="insights-awu-metric-label">AWUs / $1</div>
+                  <div className="insights-awu-metric-label">{t("views.usageinsights.awu.awusPerDollar", "AWUs / $1")}</div>
                 </div>
               </div>
               {awu.trend.previousAwuCount > 0 && (
                 <div className="insights-awu-comparison">
-                  vs prev {periodDays}d: {awu.trend.previousAwuCount} AWU
+                  {t("views.usageinsights.awu.vsPrev", "vs prev {days}d: {count} AWU", {
+                    days: periodDays,
+                    count: awu.trend.previousAwuCount,
+                  })}
                   {awu.trend.previousTokensPerAwu !== null && (
-                    <> at {formatTokens(awu.trend.previousTokensPerAwu)} tok/AWU</>
+                    <> {t("views.usageinsights.awu.atTokPerAwu", "at {tokens} tok/AWU", { tokens: formatTokens(awu.trend.previousTokensPerAwu) })}</>
                   )}
                 </div>
               )}
@@ -1225,7 +1252,7 @@ export function UsageInsightsPanel({
                         const numericValue = Number(value ?? 0);
                         const label = String(name ?? "");
                         if (label === "AWUs") return [String(numericValue), label];
-                        if (label === "Tokens / AWU") return [formatTokens(numericValue), label];
+                        if (label === awuLineMetricLabel) return [formatTokens(numericValue), label];
                         if (label === "Cost / AWU") {
                           return [formatChartCurrency(numericValue), label];
                         }
@@ -1263,13 +1290,15 @@ export function UsageInsightsPanel({
         <div className="insights-two-col">
           <div className="insights-card">
             <div className="insights-card-header">
-              Activity by Day
-              <span className="insights-card-header-sub">Peak: {ap.mostActiveDay}</span>
+              {t("views.usageinsights.activity.byDay", "Activity by Day")}
+              <span className="insights-card-header-sub">
+                {t("views.usageinsights.activity.peak", "Peak: {value}", { value: ap.mostActiveDay })}
+              </span>
             </div>
             <div className="insights-day-chart">
               {DAY_NAMES.map((day, i) => (
                 <div key={day} className="insights-bar-row">
-                  <span className="insights-bar-label">{day}</span>
+                  <span className="insights-bar-label">{t(`views.usageinsights.day.${day.toLowerCase()}`, day)}</span>
                   <MiniBar value={ap.tasksByDayOfWeek[i]} max={maxDayTasks} />
                   <span className="insights-bar-value">{ap.tasksByDayOfWeek[i]}</span>
                 </div>
@@ -1279,15 +1308,17 @@ export function UsageInsightsPanel({
 
           <div className="insights-card">
             <div className="insights-card-header">
-              Activity by Hour
-              <span className="insights-card-header-sub">Peak: {ap.mostActiveHour}:00</span>
+              {t("views.usageinsights.activity.byHour", "Activity by Hour")}
+              <span className="insights-card-header-sub">
+                {t("views.usageinsights.activity.peak", "Peak: {value}", { value: `${ap.mostActiveHour}:00` })}
+              </span>
             </div>
             <div className="insights-hour-chart">
               {ap.tasksByHour.map((count, h) => (
                 <div
                   key={h}
                   className={`insights-hour-bar ${count > 0 ? "has-data" : "no-data"}`}
-                  title={`${h}:00 \u2014 ${count} task${count !== 1 ? "s" : ""}`}
+                  title={t("views.usageinsights.activity.hourTitle", "{hour}:00 \u2014 {count} task{plural}", { hour: h, count, plural: count !== 1 ? "s" : "" })}
                   style={{
                     height: `${maxHourTasks > 0 ? Math.max((count / maxHourTasks) * 100, count > 0 ? 10 : 3) : 3}%`,
                   }}
@@ -1295,11 +1326,11 @@ export function UsageInsightsPanel({
               ))}
             </div>
             <div className="insights-hour-labels">
-              <span>12am</span>
-              <span>6am</span>
-              <span>12pm</span>
-              <span>6pm</span>
-              <span>12am</span>
+              <span>{t("views.usageinsights.hour.0", "12am")}</span>
+              <span>{t("views.usageinsights.hour.6", "6am")}</span>
+              <span>{t("views.usageinsights.hour.12", "12pm")}</span>
+              <span>{t("views.usageinsights.hour.18", "6pm")}</span>
+              <span>{t("views.usageinsights.hour.24", "12am")}</span>
             </div>
           </div>
         </div>
@@ -1309,7 +1340,7 @@ export function UsageInsightsPanel({
       {data && data.topSkills.length > 0 && (
         <div className={packAnalytics.length > 0 ? "insights-two-col" : ""}>
           <div className="insights-card">
-            <div className="insights-card-header">Top Skills</div>
+            <div className="insights-card-header">{t("views.usageinsights.skills.top", "Top Skills")}</div>
             <div>
               {data.topSkills.slice(0, 5).map((s) => (
                 <div key={s.skill} className="insights-bar-row">
@@ -1327,7 +1358,7 @@ export function UsageInsightsPanel({
 
           {packAnalytics.length > 0 && (
             <div className="insights-card">
-              <div className="insights-card-header">By Pack</div>
+              <div className="insights-card-header">{t("views.usageinsights.skills.byPack", "By Pack")}</div>
               <div>
                 {packAnalytics.map((pa) => (
                   <div key={pa.packName} style={{ marginBottom: 10 }}>

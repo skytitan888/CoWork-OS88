@@ -21,6 +21,7 @@ import { ManagedAccountsPanel } from "./ManagedAccountsPanel";
 import { invokeMcpApi } from "../host/browser-mcp-bridge";
 import { MCPLaunchPlanReview } from "./MCPLaunchPlanReview";
 import type { MCPLaunchPlanPreview } from "./MCPLaunchPlanReview";
+import { useI18n } from "../i18n";
 
 // Types (matching preload types)
 type MCPConnectionStatus = "disconnected" | "connecting" | "connected" | "reconnecting" | "error";
@@ -943,6 +944,7 @@ export function ConnectorsSettings({
   initialSelection,
   onSetupClosed,
 }: ConnectorsSettingsProps = {}) {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<MCPSettingsData | null>(null);
   const [serverStatuses, setServerStatuses] = useState<MCPServerStatus[]>([]);
   const [registryConnectorIds, setRegistryConnectorIds] = useState<Set<string> | null>(null);
@@ -1177,7 +1179,7 @@ export function ConnectorsSettings({
   }, [connectorRows, initialSelection, settings]);
 
   if (loading) {
-    return <div className="settings-loading">Loading connector settings...</div>;
+    return <div className="settings-loading">{t("settingsx.connectors.loading", "Loading connector settings...")}</div>;
   }
 
   const connectedCount = connectorRows.filter((r) => r.status?.status === "connected").length;
@@ -1220,7 +1222,7 @@ export function ConnectorsSettings({
   return (
     <div className="settings-section connector-marketplace">
       <div className="settings-section-header">
-        <h3>Connectors</h3>
+        <h3>{t("settingsx.connectors.title", "Connectors")}</h3>
       </div>
 
       <ManagedAccountsPanel />
@@ -1282,7 +1284,7 @@ export function ConnectorsSettings({
             <option value="devtools">Dev Tools</option>
           </select>
           <button className="button-primary button-small" onClick={() => setShowCustomForm(true)}>
-            + Custom connector
+            {t("settingsx.connectors.custom", "+ Custom connector")}
           </button>
         </div>
       </div>
@@ -1449,7 +1451,7 @@ export function ConnectorsSettings({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="cm-custom-modal-header">
-              <h3>Custom connector</h3>
+              <h3>{t("settingsx.connectors.customTitle", "Custom connector")}</h3>
               <button className="mcp-modal-close" onClick={() => setShowCustomForm(false)}>
                 ×
               </button>
@@ -1491,14 +1493,14 @@ export function ConnectorsSettings({
                 className="button-secondary button-small"
                 onClick={() => setShowCustomForm(false)}
               >
-                Cancel
+                {t("settingsx.connectors.cancel", "Cancel")}
               </button>
               <button
                 className="button-primary button-small"
                 onClick={handleSaveCustom}
                 disabled={customSaving || !customName.trim() || !customCommand.trim()}
               >
-                {customSaving ? "Adding..." : "Add connector"}
+                {customSaving ? t("settingsx.connectors.adding", "Adding...") : t("settingsx.connectors.add", "Add connector")}
               </button>
             </div>
           </ModalDialog>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ProtectedCredentialSummary } from "../../../shared/types";
 import { hasHostMethods } from "../../host/browser-capabilities";
 import "./secrets-settings.css";
+import { useI18n } from "../../i18n";
 
 /** Hosts typed as a list: commas, spaces or new lines between them; addresses are reduced. */
 export function parseHostList(text: string): string[] {
@@ -28,6 +29,7 @@ function when(value?: number): string {
  * only to the hosts listed for it. Values are written once and never shown again.
  */
 export function SecretsSettingsPanel() {
+  const { t } = useI18n();
   const available = hasHostMethods(
     "listProtectedCredentials",
     "addProtectedCredential",
@@ -72,8 +74,8 @@ export function SecretsSettingsPanel() {
   if (!available) {
     return (
       <div className="settings-section">
-        <h3>Secrets</h3>
-        <p className="settings-description">Secrets are kept by the CoWork desktop app.</p>
+        <h3>{t("settingsx.secrets.title", "Secrets")}</h3>
+        <p className="settings-description">{t("settingsx.secrets.stored", "Secrets are kept by the CoWork desktop app.")}</p>
       </div>
     );
   }
@@ -83,16 +85,14 @@ export function SecretsSettingsPanel() {
   return (
     <div className="secrets-settings">
       <div className="settings-section">
-        <h3>Secrets</h3>
+        <h3>{t("settingsx.secrets.title2", "Secrets")}</h3>
         <p className="settings-description">
-          API keys and tokens the agent can use without ever seeing them. Each one is only sent to
-          the sites you list for it, and CoWork asks you before each use. A task that needs one you
-          haven't added asks for it in the session.
+          {t("settingsx.secrets.desc", "API keys and tokens the agent can use without ever seeing them. Each one is only sent to the sites you list for it, and CoWork asks you before each use. A task that needs one you haven't added asks for it in the session.")}
         </p>
       </div>
 
       <div className="settings-section">
-        <h3>Add a secret</h3>
+        <h3>{t("settingsx.secrets.add", "Add a secret")}</h3>
         <form
           className="secrets-add"
           onSubmit={(event) => {
@@ -148,7 +148,7 @@ export function SecretsSettingsPanel() {
             className="settings-button settings-button-primary"
             disabled={busy || !name.trim() || !value || addHosts.length === 0}
           >
-            Save secret
+            {t("settingsx.secrets.save", "Save secret")}
           </button>
         </form>
       </div>
@@ -158,9 +158,9 @@ export function SecretsSettingsPanel() {
       )}
 
       <div className="settings-section">
-        <h3>Saved secrets</h3>
+        <h3>{t("settingsx.secrets.saved", "Saved secrets")}</h3>
         {secrets === null ? (
-          <div className="settings-loading">Loading secrets…</div>
+          <div className="settings-loading">{t("settingsx.secrets.loading", "Loading secrets…")}</div>
         ) : secrets.length === 0 ? (
           <p className="settings-hint">No secrets yet.</p>
         ) : (
@@ -195,7 +195,7 @@ export function SecretsSettingsPanel() {
                         className="settings-button"
                         onClick={() => setEditing(null)}
                       >
-                        Cancel
+                        {t("settingsx.secrets.cancel", "Cancel")}
                       </button>
                       <button
                         type="button"
@@ -211,7 +211,7 @@ export function SecretsSettingsPanel() {
                           })
                         }
                       >
-                        Save sites
+                        {t("settingsx.secrets.saveSites", "Save sites")}
                       </button>
                     </>
                   ) : (
@@ -223,7 +223,7 @@ export function SecretsSettingsPanel() {
                         setEditing({ id: secret.id, hosts: secret.destinationAllowlist.join(", ") })
                       }
                     >
-                      Change sites
+                      {t("settingsx.secrets.changeSites", "Change sites")}
                     </button>
                   )}
                   <button

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Workspace } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 import { TruncatedText } from "../TruncatedText";
 
 const FolderIcon = () => (
@@ -96,6 +97,7 @@ export function WorkspaceDropdownMenu({
   const isPlaced = fit !== null;
   const showFilter = workspaces.length > FILTER_THRESHOLD;
   const shown = showFilter ? filterWorkspaces(workspaces, query) : workspaces;
+  const { t } = useI18n();
 
   const updateFade = useCallback(() => {
     const list = listRef.current;
@@ -250,7 +252,11 @@ export function WorkspaceDropdownMenu({
       returnToFolderId.current = workspace.id;
       setConfirmingId(null);
     } catch (removeError) {
-      setError(removeError instanceof Error ? removeError.message : "Could not remove the folder.");
+      setError(
+        removeError instanceof Error
+          ? removeError.message
+          : t("flow.workspace.removeFailed", "Could not remove the folder."),
+      );
     } finally {
       setRemovingId(null);
     }
@@ -265,7 +271,7 @@ export function WorkspaceDropdownMenu({
           className={`workspace-dropdown workspace-dropdown-floating workspace-dropdown-${fit?.placement ?? "up"}`}
           style={menuStyle}
           role="dialog"
-          aria-label="Choose a folder"
+          aria-label={t("flow.workspace.choose", "Choose a folder")}
         >
           {workspaces.length > 0 && (
             <>
@@ -281,13 +287,17 @@ export function WorkspaceDropdownMenu({
                         onSelect(shown[0]);
                       }
                     }}
-                    placeholder={`Filter ${workspaces.length} folders`}
-                    aria-label="Filter folders"
+                    placeholder={t("flow.workspace.filter", "Filter {count} folders", {
+                      count: workspaces.length,
+                    })}
+                    aria-label={t("flow.workspace.filterAria", "Filter folders")}
                     ref={filterRef}
                   />
                 </div>
               ) : (
-                <div className="workspace-dropdown-header">Recent Folders</div>
+                <div className="workspace-dropdown-header">
+                  {t("flow.workspace.recent", "Recent Folders")}
+                </div>
               )}
               <div
                 ref={listRef}
@@ -295,7 +305,11 @@ export function WorkspaceDropdownMenu({
                 onScroll={updateFade}
               >
                 {shown.length === 0 && (
-                  <div className="workspace-dropdown-empty">No folders match “{query.trim()}”</div>
+                  <div className="workspace-dropdown-empty">
+                    {t("flow.workspace.noMatch", "No folders match “{query}”", {
+                      query: query.trim(),
+                    })}
+                  </div>
                 )}
                 {shown.map((w) => {
                   const active = currentWorkspaceId === w.id;
@@ -303,10 +317,16 @@ export function WorkspaceDropdownMenu({
                     return (
                       <div key={w.id} className="workspace-dropdown-confirm" role="group">
                         <div className="workspace-dropdown-confirm-text">
-                          <strong>Remove “{w.name}” from CoWork?</strong>
+                          <strong>
+                            {t("flow.workspace.removeConfirm", "Remove “{name}” from ThWork?", {
+                              name: w.name,
+                            })}
+                          </strong>
                           <span>
-                            Removing this workspace deletes its sessions, memory, personal apps and
-                            app records. Files in the folder stay.
+                            {t(
+                              "flow.workspace.removeConfirmNote",
+                              "Removing this workspace deletes its sessions, memory, personal apps and app records. Files in the folder stay.",
+                            )}
                           </span>
                           {error && (
                             <span className="workspace-dropdown-confirm-error">{error}</span>
@@ -320,7 +340,7 @@ export function WorkspaceDropdownMenu({
                             onClick={cancelRemoval}
                             disabled={removingId === w.id}
                           >
-                            Cancel
+                            {t("art.cancel", "Cancel")}
                           </button>
                           <button
                             type="button"
@@ -328,7 +348,9 @@ export function WorkspaceDropdownMenu({
                             onClick={() => void remove(w)}
                             disabled={removingId === w.id}
                           >
-                            {removingId === w.id ? "Removing…" : "Remove"}
+                            {removingId === w.id
+                              ? t("flow.workspace.removing", "Removing…")
+                              : t("flow.workspace.remove", "Remove")}
                           </button>
                         </div>
                       </div>
@@ -370,8 +392,10 @@ export function WorkspaceDropdownMenu({
                           className="workspace-dropdown-remove"
                           data-workspace-id={w.id}
                           disabled={removingId !== null}
-                          aria-label={`Remove ${w.name} from CoWork`}
-                          title="Remove from CoWork"
+                          aria-label={t("flow.workspace.removeAria", "Remove {name} from ThWork", {
+                            name: w.name,
+                          })}
+                          title={t("flow.workspace.removeTitle", "Remove from ThWork")}
                           onClick={() => {
                             setConfirmingId(w.id);
                             setError(null);
@@ -411,7 +435,7 @@ export function WorkspaceDropdownMenu({
             >
               <path d="M12 5v14M5 12h14" />
             </svg>
-            <span>Work in another folder...</span>
+            <span>{t("flow.workspace.anotherFolder", "Work in another folder...")}</span>
           </button>
           {onUseTempWorkspace && (
             <button
@@ -429,7 +453,7 @@ export function WorkspaceDropdownMenu({
               >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
-              <span>Work without a folder</span>
+              <span>{t("flow.workspace.noFolder", "Work without a folder")}</span>
             </button>
           )}
         </div>,

@@ -17,7 +17,7 @@ const logger = createLogger("OpenRouter OAuth");
  */
 export const OPENROUTER_AUTHORIZE_URL = "https://openrouter.ai/auth";
 export const OPENROUTER_KEY_EXCHANGE_URL = "https://openrouter.ai/api/v1/auth/keys";
-const OPENROUTER_KEY_LABEL = "CoWork OS";
+const OPENROUTER_KEY_LABEL = "ThWork OS";
 /** The callback server only ever listens on loopback. */
 const CALLBACK_BIND_HOST = "127.0.0.1";
 /** OpenRouter documents localhost callbacks on any port; the name resolves to the bound loopback. */

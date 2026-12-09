@@ -16,6 +16,7 @@ import {
   type AccessProfileDefinition,
   type AccessProfileId,
 } from "../../shared/access-profiles";
+import { useI18n } from "../i18n";
 import { endOfLocalDay, formatLocalDateInput } from "../utils/schedule-end-date";
 
 const logger = createRendererLogger("ScheduledTasks");
@@ -896,6 +897,7 @@ interface ScheduledTasksSettingsProps {
 }
 
 export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTasksSettingsProps) {
+  const { t } = useI18n();
   const [status, setStatus] = useState<CronStatusSummary | null>(null);
   const [jobs, setJobs] = useState<CronJob[]>([]);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
@@ -1092,7 +1094,7 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading scheduled tasks...</div>;
+    return <div className="settings-loading">{t("settingsx.scheduledtasks.loading", "Loading scheduled tasks...")}</div>;
   }
 
   const lastRunJob = jobs.reduce<CronJob | null>((latest, job) => {
@@ -1122,11 +1124,10 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
     <div style={styles.container}>
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Scheduled Tasks</h3>
+          <h3>{t("settingsx.scheduledtasks.title", "Scheduled Tasks")}</h3>
         </div>
         <p className="settings-description">
-          Schedules are stored in this CoWork profile and can run while a desktop app or daemon
-          process is available. Results appear in your workspace.
+          {t("settingsx.scheduledtasks.desc", "Schedules are stored in this CoWork profile and can run while a desktop app or daemon process is available. Results appear in your workspace.")}
         </p>
         <div
           role="note"
@@ -1256,7 +1257,7 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
         }}
       >
         {Icons.plus}
-        <span>New Scheduled Task</span>
+        <span>{t("settingsx.scheduledtasks.new", "New Scheduled Task")}</span>
       </button>
 
       {/* Jobs List */}
@@ -1268,7 +1269,7 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
               <polyline points="12 6 12 12 16 14" />
             </svg>
           </div>
-          <div style={styles.emptyTitle}>No scheduled tasks yet</div>
+          <div style={styles.emptyTitle}>{t("settingsx.scheduledtasks.empty", "No scheduled tasks yet")}</div>
           <div style={styles.emptyDesc}>
             Create a scheduled task to automatically run prompts on a schedule. Great for daily
             reports, periodic checks, and automated workflows.
@@ -1906,6 +1907,7 @@ interface JobModalProps {
 }
 
 function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
+  const { t } = useI18n();
   const isEditing = job !== null;
   const agentContext = useAgentContext();
 
@@ -2846,10 +2848,10 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
         {/* Actions */}
         <div style={modalStyles.actions}>
           <button style={modalStyles.cancelBtn} onClick={onClose} disabled={saving}>
-            Cancel
+            {t("settingsx.scheduledtasks.cancel", "Cancel")}
           </button>
           <button style={modalStyles.saveBtn} onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : isEditing ? "Save Changes" : "Create Task"}
+            {saving ? t("settingsx.scheduledtasks.saving", "Saving...") : isEditing ? t("settingsx.scheduledtasks.save", "Save Changes") : t("settingsx.scheduledtasks.create", "Create Task")}
           </button>
         </div>
       </div>

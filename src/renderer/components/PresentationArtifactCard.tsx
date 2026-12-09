@@ -2,8 +2,9 @@ import { usePositionUpdates } from "../hooks/usePositionUpdates";
 import { getFloatingPosition, type FloatingPosition } from "../utils/floating-position";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FileTypeIcon } from "./FileTypeIcon";
+import { useI18n } from "../i18n";
 import { ArrowUpRight, FolderOpen } from "lucide-react";
+import { FileTypeIcon } from "./FileTypeIcon";
 import {
   canPreviewPresentationInApp,
   getPresentationFormatLabel,
@@ -28,9 +29,10 @@ export function PresentationArtifactCard({
   const [menuPosition, setMenuPosition] = useState<FloatingPosition | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const fileName = getFileName(filePath);
+  const { t } = useI18n();
   const formatLabel = getPresentationFormatLabel(filePath);
   const canOpenInViewer = canPreviewPresentationInApp(filePath);
+  const fileName = getFileName(filePath);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -109,24 +111,26 @@ export function PresentationArtifactCard({
         title={fileName}
       >
         <span className="presentation-artifact-name">{fileName}</span>
-        <span className="presentation-artifact-meta">Presentation · {formatLabel}</span>
+        <span className="presentation-artifact-meta">
+          {t("art.pres.meta", "Presentation · {name}", { name: formatLabel })}
+        </span>
       </button>
       <div className="presentation-artifact-actions" ref={actionsRef}>
         <button
           type="button"
           className="presentation-artifact-open"
           onClick={handleOpenViewer}
-          title="Open presentation preview"
+          title={t("art.pres.openPreview", "Open presentation preview")}
         >
           <ArrowUpRight size={18} strokeWidth={2} />
-          <span>Open</span>
+          <span>{t("art.open", "Open")}</span>
         </button>
         <button
           type="button"
           className="presentation-artifact-menu-btn"
           onClick={() => setMenuOpen((current) => !current)}
-          title="Open options"
-          aria-label="Open options"
+          title={t("art.options", "Open options")}
+          aria-label={t("art.options", "Open options")}
           aria-expanded={menuOpen}
           aria-haspopup="menu"
         >
@@ -190,7 +194,7 @@ export function PresentationArtifactCard({
               <span className="presentation-artifact-app-icon finder">
                 <FolderOpen size={14} />
               </span>
-              Open in folder
+              {t("art.openInFolder", "Open in folder")}
             </button>
           </div>,
           document.body,

@@ -1,5 +1,6 @@
 import type { Task, UnifiedRecallResult } from "../../../shared/types";
 import type { WorkspaceFileSearchResult } from "../../../shared/workspace-file-search";
+import { tr } from "../../i18n";
 
 /** What the menu searches. "all" shows a short list from every scope. */
 export type CommandMenuScope =
@@ -443,35 +444,35 @@ export function buildCommandMenuSections(sources: CommandMenuSources): CommandMe
   if (wants("actions")) {
     sections.push({
       id: "actions",
-      label: "Actions",
+      label: tr("cmd.scope.actions", "Actions"),
       items: buildActionItems(sources.actions, query, limitFor("actions")),
     });
   }
   if (wants("settings") && (hasQuery || scope === "settings")) {
     sections.push({
       id: "settings",
-      label: "Settings",
+      label: tr("cmd.scope.settings", "Settings"),
       items: buildSettingItems(sources.settings, query, limitFor("settings")),
     });
   }
   if (wants("sessions")) {
     sections.push({
       id: "sessions",
-      label: hasQuery ? "Sessions" : "Recent sessions",
+      label: hasQuery ? tr("cmd.scope.sessions", "Sessions") : tr("cmd.recentSessions", "Recent sessions"),
       items: buildSessionItems(sources.tasks, query, limitFor("sessions")),
     });
   }
   if (wants("files") && hasQuery) {
     sections.push({
       id: "files",
-      label: "Files",
+      label: tr("cmd.scope.files", "Files"),
       items: buildFileItems(sources.files, limitFor("files")),
     });
   }
   if (wants("shortcuts") && (hasQuery || scope === "shortcuts")) {
     sections.push({
       id: "shortcuts",
-      label: "Shortcuts",
+      label: tr("cmd.scope.shortcuts", "Shortcuts"),
       items: buildShortcutItems(
         sources.shortcuts ?? [],
         query,
@@ -482,7 +483,7 @@ export function buildCommandMenuSections(sources: CommandMenuSources): CommandMe
   if (wants("messages") && hasQuery) {
     sections.push({
       id: "messages",
-      label: "Messages",
+      label: tr("cmd.scope.messages", "Messages"),
       items: buildMessageItems(
         sources.messages,
         limitFor("messages"),

@@ -20,6 +20,7 @@ import {
   loadAgentMailPods,
 } from "./agentmail-settings-model";
 import "./agentmail-settings.css";
+import { useI18n } from "../i18n";
 
 const DEFAULT_TIMEOUT_MS = 20000;
 
@@ -29,6 +30,7 @@ function formatTimestamp(value?: number): string {
 }
 
 export function AgentMailSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<AgentMailSettingsData | null>(null);
   const [status, setStatus] = useState<AgentMailStatus | null>(null);
   const [pods, setPods] = useState<AgentMailPod[]>([]);
@@ -368,30 +370,29 @@ export function AgentMailSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">Loading AgentMail settings...</div>;
+    return <div className="settings-loading">{t("intg.agentmail.loading", "Loading AgentMail settings...")}</div>;
   }
 
   return (
     <div className="agentmail-settings">
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Connect AgentMail</h3>
+          <h3>{t("intg.agentmail.connectTitle", "Connect AgentMail")}</h3>
           <div className="agentmail-header-actions">
             <button
               className="btn-secondary btn-sm"
               onClick={testConnection}
               disabled={busy !== null}
             >
-              {busy === "test-connection" ? "Testing..." : "Test Connection"}
+              {busy === "test-connection" ? t("intg.agentmail.testing", "Testing...") : t("intg.agentmail.testConn", "Test Connection")}
             </button>
             <button className="btn-primary btn-sm" onClick={saveSettings} disabled={busy !== null}>
-              {busy === "save-settings" ? "Saving..." : "Save"}
+              {busy === "save-settings" ? t("intg.agentmail.saving", "Saving...") : t("intg.agentmail.save", "Save")}
             </button>
           </div>
         </div>
         <p className="settings-description">
-          Native AgentMail support for workspace pods, inbox provisioning, domains, lists,
-          inbox-scoped API keys, REST sync, and realtime event streaming.
+          {t("intg.agentmail.desc", "Native AgentMail support for workspace pods, inbox provisioning, domains, lists, inbox-scoped API keys, REST sync, and realtime event streaming.")}
         </p>
         {error && (
           <p className="agentmail-message agentmail-message-error" role="alert">
@@ -423,7 +424,7 @@ export function AgentMailSettings() {
         )}
         <div className="agentmail-toggles">
           <label className="agentmail-toggle-row">
-            <span>Enable AgentMail</span>
+            <span>{t("intg.agentmail.enable", "Enable AgentMail")}</span>
             <span className="settings-toggle">
               <input
                 type="checkbox"
@@ -434,7 +435,7 @@ export function AgentMailSettings() {
             </span>
           </label>
           <label className="agentmail-toggle-row">
-            <span>Enable realtime WebSocket sync</span>
+            <span>{t("intg.agentmail.realtimeSync", "Enable realtime WebSocket sync")}</span>
             <span className="settings-toggle">
               <input
                 type="checkbox"
@@ -449,7 +450,7 @@ export function AgentMailSettings() {
         </div>
         <div className="settings-form-grid two-columns agentmail-fields">
           <label className="settings-field agentmail-field-full">
-            <span>Org API key</span>
+            <span>{t("intg.agentmail.lblOrgApiKey", "Org API key")}</span>
             <input
               className="settings-input"
               type="password"
@@ -459,7 +460,7 @@ export function AgentMailSettings() {
             />
           </label>
           <label className="settings-field">
-            <span>Base URL</span>
+            <span>{t("intg.agentmail.lblBaseUrl", "Base URL")}</span>
             <input
               className="settings-input"
               type="text"
@@ -469,7 +470,7 @@ export function AgentMailSettings() {
             />
           </label>
           <label className="settings-field">
-            <span>WebSocket URL</span>
+            <span>{t("intg.agentmail.lblWsUrl", "WebSocket URL")}</span>
             <input
               className="settings-input"
               type="text"
@@ -479,7 +480,7 @@ export function AgentMailSettings() {
             />
           </label>
           <label className="settings-field">
-            <span>Timeout (ms)</span>
+            <span>{t("intg.agentmail.lblTimeout", "Timeout (ms)")}</span>
             <input
               className="settings-input"
               type="number"
@@ -502,18 +503,18 @@ export function AgentMailSettings() {
 
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Workspace pod</h3>
+          <h3>{t("intg.agentmail.workspacePod", "Workspace pod")}</h3>
           <button
             className="btn-secondary btn-sm"
             onClick={refreshWorkspace}
             disabled={!selectedWorkspaceId || busy !== null}
           >
-            {busy === "refresh-workspace" ? "Refreshing..." : "Refresh Workspace"}
+            {busy === "refresh-workspace" ? t("intg.agentmail.refreshing", "Refreshing...") : t("intg.agentmail.refreshWs", "Refresh Workspace")}
           </button>
         </div>
         <div className="settings-form-grid two-columns agentmail-fields">
           <label className="settings-field">
-            <span>Workspace</span>
+            <span>{t("intg.agentmail.lblWorkspace", "Workspace")}</span>
             <select
               className="settings-select"
               value={selectedWorkspaceId}
@@ -527,13 +528,13 @@ export function AgentMailSettings() {
             </select>
           </label>
           <div className="settings-field">
-            <span>Bound pod</span>
+            <span>{t("intg.agentmail.lblBoundPod", "Bound pod")}</span>
             <div className={`agentmail-readonly${binding ? "" : " is-empty"}`}>
               {binding ? `${binding.podName || binding.podId} (${binding.podId})` : "Not bound"}
             </div>
           </div>
           <label className="settings-field">
-            <span>Bind existing pod</span>
+            <span>{t("intg.agentmail.lblBindPod", "Bind existing pod")}</span>
             <select
               className="settings-select"
               value={workspacePodChoice}
@@ -550,7 +551,7 @@ export function AgentMailSettings() {
             </select>
           </label>
           <label className="settings-field">
-            <span>New pod name</span>
+            <span>{t("intg.agentmail.lblNewPodName", "New pod name")}</span>
             <input
               className="settings-input"
               type="text"
@@ -566,28 +567,28 @@ export function AgentMailSettings() {
             onClick={bindWorkspacePod}
             disabled={!workspacePodChoice || busy !== null}
           >
-            {busy === "bind-pod" ? "Binding..." : "Bind Pod"}
+            {busy === "bind-pod" ? t("intg.agentmail.binding", "Binding...") : t("intg.agentmail.bindPod", "Bind Pod")}
           </button>
           <button
             className="btn-primary btn-sm"
             onClick={createWorkspacePod}
             disabled={!selectedWorkspaceId || busy !== null}
           >
-            {busy === "create-pod" ? "Creating..." : "Create Pod"}
+            {busy === "create-pod" ? t("intg.agentmail.creating", "Creating...") : t("intg.agentmail.createPod", "Create Pod")}
           </button>
         </div>
       </div>
 
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Inboxes</h3>
+          <h3>{t("intg.agentmail.inboxes", "Inboxes")}</h3>
         </div>
         <p className="settings-description">
           Inbox Agent shows the <code>agentmail</code> provider badge on threads from these inboxes.
         </p>
         <div className="settings-form-grid two-columns agentmail-fields">
           <label className="settings-field">
-            <span>Username</span>
+            <span>{t("intg.agentmail.lblUsername", "Username")}</span>
             <input
               className="settings-input"
               type="text"
@@ -597,7 +598,7 @@ export function AgentMailSettings() {
             />
           </label>
           <label className="settings-field">
-            <span>Domain</span>
+            <span>{t("intg.agentmail.lblDomain", "Domain")}</span>
             <input
               className="settings-input"
               type="text"
@@ -607,7 +608,7 @@ export function AgentMailSettings() {
             />
           </label>
           <label className="settings-field">
-            <span>Display name</span>
+            <span>{t("intg.agentmail.lblDisplayName", "Display name")}</span>
             <input
               className="settings-input"
               type="text"
@@ -623,7 +624,7 @@ export function AgentMailSettings() {
             onClick={createInbox}
             disabled={!binding || busy !== null}
           >
-            {busy === "create-inbox" ? "Creating..." : "Create Inbox"}
+            {busy === "create-inbox" ? t("intg.agentmail.creating2", "Creating...") : t("intg.agentmail.createInbox", "Create Inbox")}
           </button>
         </div>
         <div className="agentmail-item-list">
@@ -670,11 +671,11 @@ export function AgentMailSettings() {
 
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Domains</h3>
+          <h3>{t("intg.agentmail.domains", "Domains")}</h3>
         </div>
         <div className="settings-form-grid two-columns agentmail-fields">
           <label className="settings-field">
-            <span>Domain</span>
+            <span>{t("intg.agentmail.lblDomain", "Domain")}</span>
             <input
               className="settings-input"
               type="text"
@@ -684,7 +685,7 @@ export function AgentMailSettings() {
             />
           </label>
           <label className="agentmail-toggle-row agentmail-toggle-inline">
-            <span>Feedback enabled</span>
+            <span>{t("intg.agentmail.feedbackEnabled", "Feedback enabled")}</span>
             <span className="settings-toggle">
               <input
                 type="checkbox"
@@ -703,7 +704,7 @@ export function AgentMailSettings() {
             onClick={createDomain}
             disabled={!binding || busy !== null}
           >
-            {busy === "create-domain" ? "Creating..." : "Create Domain"}
+            {busy === "create-domain" ? t("intg.agentmail.creating3", "Creating...") : t("intg.agentmail.createDomain", "Create Domain")}
           </button>
         </div>
         <div className="agentmail-item-list">
@@ -718,7 +719,7 @@ export function AgentMailSettings() {
                   <div className="agentmail-records">
                     {domain.records.map((record, index) => (
                       <div key={`${domain.domainId}-${index}`} className="agentmail-item-meta">
-                        {record.type} {record.name} → {record.value}{" "}
+                        {record.type} {record.name} →{record.value}{" "}
                         {record.status ? `(${record.status})` : ""}
                       </div>
                     ))}
@@ -749,17 +750,17 @@ export function AgentMailSettings() {
 
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Lists and inbox keys</h3>
+          <h3>{t("intg.agentmail.listsKeys", "Lists and inbox keys")}</h3>
         </div>
         <div className="settings-form-grid two-columns agentmail-fields">
           <label className="settings-field">
-            <span>Inbox scope</span>
+            <span>{t("intg.agentmail.lblInboxScope", "Inbox scope")}</span>
             <select
               className="settings-select"
               value={selectedInboxId}
               onChange={(event) => setSelectedInboxId(event.target.value)}
             >
-              <option value="">Organization scope</option>
+              <option value="">{t("intg.agentmail.optOrgScope", "Organization scope")}</option>
               {inboxes.map((inbox) => (
                 <option key={inbox.inboxId} value={inbox.inboxId}>
                   {inbox.email || inbox.inboxId}
@@ -768,7 +769,7 @@ export function AgentMailSettings() {
             </select>
           </label>
           <label className="settings-field">
-            <span>Direction</span>
+            <span>{t("intg.agentmail.lblDirection", "Direction")}</span>
             <select
               className="settings-select"
               value={listForm.direction}
@@ -779,13 +780,13 @@ export function AgentMailSettings() {
                 })
               }
             >
-              <option value="receive">Receive</option>
-              <option value="reply">Reply</option>
-              <option value="send">Send</option>
+              <option value="receive">{t("intg.agentmail.optReceive", "Receive")}</option>
+              <option value="reply">{t("intg.agentmail.optReply", "Reply")}</option>
+              <option value="send">{t("intg.agentmail.optSend", "Send")}</option>
             </select>
           </label>
           <label className="settings-field">
-            <span>Type</span>
+            <span>{t("intg.agentmail.lblType", "Type")}</span>
             <select
               className="settings-select"
               value={listForm.listType}
@@ -796,12 +797,12 @@ export function AgentMailSettings() {
                 })
               }
             >
-              <option value="allow">Allow</option>
-              <option value="block">Block</option>
+              <option value="allow">{t("intg.agentmail.optAllow", "Allow")}</option>
+              <option value="block">{t("intg.agentmail.optBlock", "Block")}</option>
             </select>
           </label>
           <label className="settings-field">
-            <span>Entry</span>
+            <span>{t("intg.agentmail.lblEntry", "Entry")}</span>
             <input
               className="settings-input"
               type="text"
@@ -811,7 +812,7 @@ export function AgentMailSettings() {
             />
           </label>
           <label className="settings-field">
-            <span>Reason</span>
+            <span>{t("intg.agentmail.lblReason", "Reason")}</span>
             <input
               className="settings-input"
               type="text"
@@ -823,7 +824,7 @@ export function AgentMailSettings() {
         </div>
         <div className="settings-actions">
           <button className="btn-primary btn-sm" onClick={createListEntry} disabled={busy !== null}>
-            {busy === "create-list-entry" ? "Saving..." : "Add List Entry"}
+            {busy === "create-list-entry" ? t("intg.agentmail.saving2", "Saving...") : t("intg.agentmail.addListEntry", "Add List Entry")}
           </button>
         </div>
         <div className="agentmail-item-list">
@@ -864,7 +865,7 @@ export function AgentMailSettings() {
         <div className="agentmail-subsection">
           <div className="settings-form-grid two-columns agentmail-fields">
             <label className="settings-field">
-              <span>New inbox API key name</span>
+              <span>{t("intg.agentmail.lblNewApiKey", "New inbox API key name")}</span>
               <input
                 className="settings-input"
                 type="text"
@@ -880,7 +881,7 @@ export function AgentMailSettings() {
               onClick={createApiKey}
               disabled={!selectedInboxId || busy !== null}
             >
-              {busy === "create-api-key" ? "Creating..." : "Create Inbox API Key"}
+              {busy === "create-api-key" ? t("intg.agentmail.creating4", "Creating...") : t("intg.agentmail.createInboxKey", "Create Inbox API Key")}
             </button>
           </div>
           <div className="agentmail-item-list">

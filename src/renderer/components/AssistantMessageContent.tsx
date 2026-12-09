@@ -17,6 +17,7 @@ import { NextActions } from "./NextAction/NextActionButton";
 import { splitNextAction } from "../../shared/answer-surfaces/next-action";
 import { CodeBlockRunScopeContext, type CodeBlockRunTarget } from "../utils/code-block-runs";
 import { isMeshyTaskId } from "../../shared/meshy";
+import { tr } from "../i18n";
 
 // three.js is large: load the 3D card only when a reply has one.
 const ModelCard = lazy(() =>
@@ -177,7 +178,7 @@ export function OsascriptCommandExcerpt({
     <div className="assistant-command-excerpt" role="region" aria-label={label}>
       <div className="assistant-command-excerpt-header">
         <span>{label}</span>
-        <span className="assistant-command-excerpt-hint">Scrollable preview</span>
+        <span className="assistant-command-excerpt-hint">{tr("flow.excerpt.scrollable", "Scrollable preview")}</span>
       </div>
       <div className="assistant-command-excerpt-scroll">
         <pre>

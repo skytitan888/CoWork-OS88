@@ -39,6 +39,7 @@ import { UseCasesGallery } from "../UseCasesGallery";
 import { OPEN_USE_CASES_EVENT } from "../use-cases-events";
 import { AttachmentTile } from "../AttachmentTile";
 import { BuildMergeReview } from "./BuildMergeReview";
+import { tr, useI18n } from "../../i18n";
 
 /** Where a build runs: its checkout, and for Build Compare the shared commit and check. */
 export type BuildCheckoutOptions = Pick<
@@ -88,41 +89,53 @@ const RUNNING_STATUSES: ReadonlySet<TaskStatus> = new Set([
 ]);
 
 function getRecentBuildState(status: TaskStatus): { label: string; tone: string } {
-  if (RUNNING_STATUSES.has(status)) return { label: "building", tone: "running" };
-  if (status === "completed") return { label: "ready", tone: "done" };
-  if (status === "failed") return { label: "failed", tone: "error" };
+  if (RUNNING_STATUSES.has(status))
+    return { label: tr("build.recent.stateBuilding", "building"), tone: "running" };
+  if (status === "completed")
+    return { label: tr("build.recent.stateReady", "ready"), tone: "done" };
+  if (status === "failed")
+    return { label: tr("build.recent.stateFailed", "failed"), tone: "error" };
   if (status === "cancelled" || status === "interrupted")
-    return { label: "stopped", tone: "error" };
+    return { label: tr("build.recent.stateStopped", "stopped"), tone: "error" };
   return { label: status, tone: "idle" };
 }
 
 function formatAgo(timestamp: number, now = Date.now()): string {
   const minutes = Math.max(0, Math.round((now - timestamp) / 60_000));
-  if (minutes < 1) return "now";
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1) return tr("build.time.now", "now");
+  if (minutes < 60) return `${minutes}${tr("build.time.minutes", "m")}`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h`;
-  return `${Math.round(hours / 24)}d`;
+  if (hours < 24) return `${hours}${tr("build.time.hours", "h")}`;
+  return `${Math.round(hours / 24)}${tr("build.time.days", "d")}`;
 }
 
 const BUILD_STARTERS = [
   {
     id: "dashboard",
     icon: LayoutDashboard,
-    title: "Dashboard from a spreadsheet",
-    prompt: "Turn a spreadsheet I'll share into an interactive dashboard with filters and KPIs.",
+    title: tr("build.starter.dashboard.title", "Dashboard from a spreadsheet"),
+    prompt: tr(
+      "build.starter.dashboard.prompt",
+      "Turn a spreadsheet I'll share into an interactive dashboard with filters and KPIs.",
+    ),
   },
   {
     id: "tool",
     icon: AppWindow,
-    title: "Small internal tool",
-    prompt: "Build a small internal tool for my team. I'll describe what it should do.",
+    title: tr("build.starter.tool.title", "Small internal tool"),
+    prompt: tr(
+      "build.starter.tool.prompt",
+      "Build a small internal tool for my team. I'll describe what it should do.",
+    ),
   },
   {
     id: "tracker",
     icon: Gauge,
-    title: "Live status tracker",
-    prompt: "Build a live status tracker that shows what is on track, at risk and blocked.",
+    title: tr("build.starter.tracker.title", "Live status tracker"),
+    prompt: tr(
+      "build.starter.tracker.prompt",
+      "Build a live status tracker that shows what is on track, at risk and blocked.",
+    ),
   },
 ];
 
@@ -239,7 +252,10 @@ export async function submitBuildTask(
   options?: { accessProfileId?: AccessProfileId } & BuildCheckoutOptions,
 ): Promise<boolean> {
   const trimmed =
-    text.trim() || (attachments.length > 0 ? "Build something from the attached files." : "");
+    text.trim() ||
+    (attachments.length > 0
+      ? tr("build.submit.attachments", "Build something from the attached files.")
+      : "");
   if (!trimmed) return false;
   const instructions = options?.executionEnvironment
     ? GUEST_BUILD_INSTRUCTIONS
@@ -267,6 +283,7 @@ export function BuildPanel({
   onOpenBuild,
 }: BuildPanelProps) {
   const access = useBuildAccessProfile();
+  const { t } = useI18n();
   const [value, setValue] = useState(() => buildDraft.value);
   const [computer, setComputer] = useState<"host" | "bot-desktop" | "cua">("host");
   const [computerInputs, setComputerInputs] = useState("");
@@ -294,14 +311,21 @@ export function BuildPanel({
       setCheckoutMode("local");
     }
     if (!workspace || workspace.isTemp || isTempWorkspaceId(workspace.id)) {
-      setWorktreeError("Choose a Git project folder to use a worktree.");
+      setWorktreeError(
+        t("build.worktree.needGit", "Choose a Git project folder to use a worktree."),
+      );
       return;
     }
     if (
       !hasHostMethod("getWorktreeWorkspaceInfo") ||
       !window.electronAPI?.getWorktreeWorkspaceInfo
     ) {
-      setWorktreeError("Worktree selection is unavailable on this host. Use the desktop app.");
+      setWorktreeError(
+        t(
+          "build.worktree.unavailable",
+          "Worktree selection is unavailable on this host. Use the desktop app.",
+        ),
+      );
       return;
     }
     void window.electronAPI
@@ -309,14 +333,18 @@ export function BuildPanel({
       .then((info) => {
         if (!current) return;
         if (info.workspaceId !== workspace.id)
-          throw new Error("The host returned another workspace.");
+          throw new Error(
+            t("build.worktree.otherWorkspace", "The host returned another workspace."),
+          );
         setWorktreeWorkspace(info);
         setStartingBranch((branch) => (info.branches.includes(branch) ? branch : ""));
       })
       .catch((error: unknown) => {
         if (current)
           setWorktreeError(
-            error instanceof Error ? error.message : "Could not check the Git repository.",
+            error instanceof Error
+              ? error.message
+              : t("build.worktree.checkFailed", "Could not check the Git repository."),
           );
       });
     return () => {
@@ -330,7 +358,10 @@ export function BuildPanel({
   }, [workspace?.id, checkoutMode, startingBranch]);
   const worktreeAvailable =
     worktreeWorkspace?.workspaceId === workspace?.id && worktreeWorkspace?.available === true;
-  const worktreeReason = worktreeError || worktreeWorkspace?.reason || "Checking Git repository…";
+  const worktreeReason =
+    worktreeError ||
+    worktreeWorkspace?.reason ||
+    t("build.worktree.checking", "Checking Git repository…");
   const [useCasesOpen, setUseCasesOpen] = useState(false);
 
   useEffect(() => {
@@ -490,21 +521,23 @@ export function BuildPanel({
       <div className="calm-view-inner calm-build-inner">
         <div className="calm-build-kicker">
           <Code2 size={16} aria-hidden="true" />
-          <span>Build</span>
+          <span>{t("build.kicker", "Build")}</span>
           {onOpenPersonalApps && (
             <button
               className="calm-topbar-button"
               type="button"
               onClick={() => onOpenPersonalApps(value.trim())}
             >
-              Build a personal app
+              {t("build.personalApp", "Build a personal app")}
             </button>
           )}
         </div>
-        <h1 className="calm-greeting calm-build-title">What should we build?</h1>
+        <h1 className="calm-greeting calm-build-title">{t("build.title", "What should we build?")}</h1>
         <p className="calm-view-subtitle">
-          Describe a dashboard, tool or small app. CoWork writes the code and shows you a live
-          preview.
+          {t(
+            "build.subtitle",
+            "Describe a dashboard, tool or small app. ThWork writes the code and shows you a live preview.",
+          )}
         </p>
 
         <form
@@ -533,8 +566,12 @@ export function BuildPanel({
             className="attachment-btn calm-build-attach"
             onClick={() => void attachFiles()}
             disabled={submitting || !canAttach}
-            title={canAttach ? "Add files" : "File uploads are unavailable on this host"}
-            aria-label="Add files"
+            title={
+              canAttach
+                ? t("build.attach.files", "Add files")
+                : t("build.attach.unavailable", "File uploads are unavailable on this host")
+            }
+            aria-label={t("build.attach.files", "Add files")}
           >
             <Plus size={20} aria-hidden="true" />
           </button>
@@ -548,17 +585,20 @@ export function BuildPanel({
                 void submit(value);
               }
             }}
-            placeholder="Turn my supplier report into a live app for the team…"
+            placeholder={t(
+              "build.composer.placeholder",
+              "Turn my supplier report into a live app for the team…",
+            )}
             rows={1}
-            aria-label="Describe what to build"
+            aria-label={t("build.composer.ariaLabel", "Describe what to build")}
           />
           <ModelDropdown {...model} variant="label" align="right" />
           <button
             type="submit"
             className="calm-send-button"
             disabled={!canSubmit}
-            aria-label="Start building"
-            title="Start building"
+            aria-label={t("build.composer.start", "Start building")}
+            title={t("build.composer.start", "Start building")}
           >
             <ArrowUp size={18} aria-hidden="true" />
           </button>
@@ -580,64 +620,74 @@ export function BuildPanel({
             />
             <BuildSelect
               icon={GitBranch}
-              label="Build location"
+              label={t("build.location.label", "Build location")}
               title={
                 checkoutMode === "compare"
-                  ? "Build the same request in several checkouts and compare them"
+                  ? t(
+                      "build.location.titleCompare",
+                      "Build the same request in several checkouts and compare them",
+                    )
                   : checkoutMode === "worktree"
-                    ? "Build in a separate Git checkout"
-                    : "Build directly in the selected folder"
+                    ? t("build.location.titleWorktree", "Build in a separate Git checkout")
+                    : t("build.location.titleLocal", "Build directly in the selected folder")
               }
               value={checkoutMode}
               disabled={submitting}
               onChange={(next) => setCheckoutMode(next as CheckoutMode)}
             >
-              <option value="local">Local</option>
+              <option value="local">{t("build.location.optionLocal", "Local")}</option>
               <option value="worktree" disabled={!worktreeAvailable}>
-                Worktree
+                {t("build.location.optionWorktree", "Worktree")}
               </option>
               <option value="compare" disabled={!worktreeAvailable || computer !== "host"}>
-                Compare
+                {t("build.location.optionCompare", "Compare")}
               </option>
             </BuildSelect>
             <BuildSelect
               icon={Monitor}
-              label="Task computer"
+              label={t("build.computer.label", "Task computer")}
               title={
                 checkoutMode === "compare"
-                  ? "Compare builds run on this computer"
+                  ? t("build.computer.titleCompare", "Compare builds run on this computer")
                   : computer === "host"
-                    ? "Computer: build on this computer"
-                    : "Computer: build on a fresh computer that is deleted when the task ends"
+                    ? t("build.computer.titleHost", "Computer: build on this computer")
+                    : t(
+                        "build.computer.titleFresh",
+                        "Computer: build on a fresh computer that is deleted when the task ends",
+                      )
               }
               value={computer}
               disabled={submitting || checkoutMode === "compare"}
               onChange={(next) => setComputer(next as typeof computer)}
             >
-              <option value="host">This computer</option>
-              <option value="bot-desktop">Fresh Linux computer</option>
-              <option value="cua">Fresh Cua Space</option>
+              <option value="host">{t("build.computer.optionHost", "This computer")}</option>
+              <option value="bot-desktop">
+                {t("build.computer.optionLinux", "Fresh Linux computer")}
+              </option>
+              <option value="cua">{t("build.computer.optionCua", "Fresh Cua Space")}</option>
             </BuildSelect>
             {checkoutMode === "compare" && worktreeAvailable && (
               <BuildSelect
-                label="Number of variants"
+                label={t("build.variants.label", "Number of variants")}
                 value={compareCount}
                 disabled={submitting}
                 onChange={(next) => setCompareCount(Number(next))}
               >
-                <option value={2}>2 variants</option>
-                <option value={3}>3 variants</option>
+                <option value={2}>{t("build.variants.option2", "2 variants")}</option>
+                <option value={3}>{t("build.variants.option3", "3 variants")}</option>
               </BuildSelect>
             )}
             {checkoutMode !== "local" && worktreeAvailable && (
               <BuildSelect
-                label="Starting branch"
+                label={t("build.branch.label", "Starting branch")}
                 value={startingBranch}
                 disabled={submitting}
                 onChange={setStartingBranch}
               >
                 <option value="">
-                  Current checkout ({worktreeWorkspace?.currentBranch || "HEAD"})
+                  {t("build.branch.current", "Current checkout ({branch})", {
+                    branch: worktreeWorkspace?.currentBranch || "HEAD",
+                  })}
                 </option>
                 {worktreeWorkspace?.branches.map((branch) => (
                   <option key={branch} value={branch}>
@@ -666,18 +716,21 @@ export function BuildPanel({
           <details className="calm-build-transfers">
             <summary>
               <ChevronRight className="calm-build-transfers-chevron" size={14} aria-hidden="true" />
-              <span>Files for this computer</span>
+              <span>{t("build.files.summary", "Files for this computer")}</span>
               <span className="calm-build-transfers-count">
                 {transferInputCount || transferOutputCount
-                  ? `${transferInputCount} in · ${transferOutputCount} out`
-                  : "None selected"}
+                  ? t("build.files.count", "{inCount} in · {outCount} out", {
+                      inCount: transferInputCount,
+                      outCount: transferOutputCount,
+                    })
+                  : t("build.files.none", "None selected")}
               </span>
             </summary>
             <div className="calm-build-transfer-fields">
               <label>
-                <span className="calm-build-transfer-label">Input files</span>
+                <span className="calm-build-transfer-label">{t("build.files.inputLabel", "Input files")}</span>
                 <span className="calm-build-transfer-hint">
-                  From this folder, one path per line
+                  {t("build.files.inputHint", "From this folder, one path per line")}
                 </span>
                 <textarea
                   value={computerInputs}
@@ -688,9 +741,9 @@ export function BuildPanel({
                 />
               </label>
               <label>
-                <span className="calm-build-transfer-label">Result files</span>
+                <span className="calm-build-transfer-label">{t("build.files.resultLabel", "Result files")}</span>
                 <span className="calm-build-transfer-hint">
-                  From its work folder, one path per line
+                  {t("build.files.resultHint", "From its work folder, one path per line")}
                 </span>
                 <textarea
                   value={computerOutputs}
@@ -702,8 +755,10 @@ export function BuildPanel({
               </label>
             </div>
             <p className="calm-build-transfer-note">
-              Only listed files are copied in. Results are saved before the fresh computer is
-              deleted. Needs Docker, Podman or Cua Spaces.
+              {t(
+                "build.files.note",
+                "Only listed files are copied in. Results are saved before the fresh computer is deleted. Needs Docker, Podman or Cua Spaces.",
+              )}
             </p>
           </details>
         ) : null}
@@ -715,22 +770,32 @@ export function BuildPanel({
             maxLength={500}
             disabled={submitting}
             onChange={(event) => setCompareCheck(event.target.value)}
-            placeholder="Check each variant runs before it finishes, e.g. npm test (optional)"
-            aria-label="Check command for every variant"
+            placeholder={t(
+              "build.compareCheck.placeholder",
+              "Check each variant runs before it finishes, e.g. npm test (optional)",
+            )}
+            aria-label={t("build.compareCheck.ariaLabel", "Check command for every variant")}
           />
         )}
         <div className="calm-build-footnote">
           <p className="calm-build-location-help" aria-live="polite">
             {checkoutMode === "compare" && worktreeAvailable
-              ? "Builds the same request in separate checkouts from one commit. Compare them below and merge one."
+              ? t(
+                  "build.help.compare",
+                  "Builds the same request in separate checkouts from one commit. Compare them below and merge one.",
+                )
               : checkoutMode === "worktree" && worktreeAvailable
-                ? "Starts from committed code in a separate checkout. Local uncommitted changes stay in your folder."
+                ? t(
+                    "build.help.worktree",
+                    "Starts from committed code in a separate checkout. Local uncommitted changes stay in your folder.",
+                  )
                 : !worktreeAvailable
                   ? worktreeReason
-                  : "Local builds edit this folder. Choose Worktree to keep changes isolated."}
+                  : t("build.help.local", "Local builds edit this folder. Choose Worktree to keep changes isolated.")}
           </p>
           <span className="calm-build-hints" aria-hidden="true">
-            <kbd>↵</kbd> to build · <kbd>⇧↵</kbd> new line
+            <kbd>↵</kbd> {t("build.hints.build", "to build")} · <kbd>⇧↵</kbd>{" "}
+            {t("build.hints.newLine", "new line")}
           </span>
         </div>
 
@@ -759,9 +824,12 @@ export function BuildPanel({
         )}
 
         {recentBuilds.length > 0 && onOpenBuild && (
-          <section className="calm-build-recent" aria-label="Recent builds">
+          <section
+            className="calm-build-recent"
+            aria-label={t("build.recent.sectionLabel", "Recent builds")}
+          >
             <div className="calm-build-recent-head">
-              <span>recent builds</span>
+              <span>{t("build.recent.heading", "recent builds")}</span>
             </div>
             <ul>
               {recentBuilds.map((build) => {
@@ -795,7 +863,7 @@ export function BuildPanel({
           className="use-cases-link use-cases-welcome-link"
           onClick={() => setUseCasesOpen(true)}
         >
-          See what people build with CoWork OS
+          {t("build.useCases.link", "See what people build with ThWork OS")}
         </button>
       </div>
     </main>

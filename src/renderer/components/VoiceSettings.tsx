@@ -11,6 +11,7 @@ import {
   VOICE_LANGUAGES,
   DEFAULT_VOICE_SETTINGS,
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 import { MicrophonePicker } from "./MicrophonePicker/MicrophonePicker";
 import { VOCABULARY_MAX_ENTRIES } from "../../shared/dictation-vocabulary";
 import { VocabularyField } from "./VoiceSettings/VocabularyField";
@@ -103,6 +104,7 @@ export function createVoiceSettingsAutosave(
 }
 
 export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<VoiceSettingsType>(DEFAULT_VOICE_SETTINGS);
   const [voiceState, setVoiceState] = useState<VoiceState>({
     isActive: false,
@@ -428,21 +430,21 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading voice settings...</div>;
+    return <div className="settings-loading">{t("settingsx.voice.loading", "Loading voice settings...")}</div>;
   }
 
   return (
     <div className="voice-settings">
       {saveFailed && (
         <div className="test-result error" role="alert">
-          Could not save voice settings.
+          {t("intg.voice.saveFailed", "Could not save voice settings.")}
           <button
             type="button"
             className="button-secondary"
             onClick={() => void autosaveRef.current?.flush()}
             disabled={saving}
           >
-            Retry save
+            {t("settingsx.voice.retrySave", "Retry save")}
           </button>
         </div>
       )}
@@ -451,9 +453,9 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
       <div className="settings-section">
         <div className="settings-header-row">
           <div>
-            <h3>Voice Mode</h3>
+            <h3>{t("settingsx.voice.title", "Voice Mode")}</h3>
             <p className="settings-description">
-              Enable hands-free interaction with text-to-speech and speech-to-text.
+              {t("settingsx.voice.desc", "Enable hands-free interaction with text-to-speech and speech-to-text.")}
             </p>
           </div>
           <label className="toggle-switch">
@@ -473,14 +475,14 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             <span className="status-dot" />
             <span className="status-text">
               {voiceState.isSpeaking
-                ? "Speaking..."
+                ? t("intg.voice.st.speaking", "Speaking...")
                 : voiceState.isListening
-                  ? "Listening..."
+                  ? t("intg.voice.st.listening", "Listening...")
                   : voiceState.isProcessing
-                    ? "Processing..."
+                    ? t("intg.voice.st.processing", "Processing...")
                     : voiceState.isActive
-                      ? "Ready"
-                      : "Inactive"}
+                      ? t("intg.voice.st.ready", "Ready")
+                      : t("intg.voice.st.inactive", "Inactive")}
             </span>
           </div>
         )}
@@ -488,8 +490,8 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* TTS Provider */}
       <div className="settings-section">
-        <h4>Text-to-Speech Provider</h4>
-        <p className="settings-description">Choose the voice synthesis provider.</p>
+        <h4>{t("intg.voice.ttsProvider", "Text-to-Speech Provider")}</h4>
+        <p className="settings-description">{t("settingsx.voice.ttsDesc", "Choose the voice synthesis provider.")}</p>
         <div className="llm-provider-tabs">
           <button
             className={`llm-provider-tab ${settings.ttsProvider === "elevenlabs" ? "active" : ""}`}
@@ -535,7 +537,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
       {/* ElevenLabs Configuration */}
       {settings.ttsProvider === "elevenlabs" && (
         <div className="settings-section">
-          <h4>ElevenLabs Configuration</h4>
+          <h4>{t("intg.voice.elevenLabsConfig", "ElevenLabs Configuration")}</h4>
 
           <div className="settings-field">
             <label>API Key</label>
@@ -606,10 +608,9 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* Phone Calls Configuration (ElevenLabs Agents) */}
       <div className="settings-section">
-        <h4>Phone Calls (ElevenLabs Agents)</h4>
+        <h4>{t("intg.voice.phoneCalls", "Phone Calls (ElevenLabs Agents)")}</h4>
         <p className="settings-description">
-          Configure outbound phone calls initiated by the agent. Calls require an ElevenLabs agent
-          and an outbound phone number configured in your ElevenLabs account.
+          {t("settingsx.voice.outboundDesc", "Configure outbound phone calls initiated by the agent. Calls require an ElevenLabs agent and an outbound phone number configured in your ElevenLabs account.")}
         </p>
 
         <div className="settings-field">
@@ -671,7 +672,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
       {/* OpenAI Configuration - show when TTS or STT uses OpenAI */}
       {(settings.ttsProvider === "openai" || settings.sttProvider === "openai") && (
         <div className="settings-section">
-          <h4>OpenAI Configuration</h4>
+          <h4>{t("intg.voice.openaiConfig", "OpenAI Configuration")}</h4>
 
           <div className="settings-field">
             <label>API Key</label>
@@ -732,7 +733,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
       {/* Azure OpenAI Configuration - show when TTS or STT uses Azure */}
       {(settings.ttsProvider === "azure" || settings.sttProvider === "azure") && (
         <div className="settings-section">
-          <h4>Azure OpenAI Configuration</h4>
+          <h4>{t("intg.voice.azureConfig", "Azure OpenAI Configuration")}</h4>
 
           <div className="settings-field">
             <label>Endpoint URL</label>
@@ -771,7 +772,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
               <a href="https://portal.azure.com" target="_blank" rel="noopener noreferrer">
                 Azure Portal
               </a>{" "}
-              under your OpenAI resource → Keys and Endpoint.
+              under your OpenAI resource �?Keys and Endpoint.
             </p>
             {azureTestResult && (
               <div className={`test-result ${azureTestResult.success ? "success" : "error"}`}>
@@ -838,8 +839,8 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* Speech-to-Text Provider */}
       <div className="settings-section">
-        <h4>Speech-to-Text Provider</h4>
-        <p className="settings-description">Choose the speech recognition provider.</p>
+        <h4>{t("intg.voice.sttProvider", "Speech-to-Text Provider")}</h4>
+        <p className="settings-description">{t("settingsx.voice.sttDesc", "Choose the speech recognition provider.")}</p>
         <div className="llm-provider-tabs">
           <button
             className={`llm-provider-tab ${settings.sttProvider === "openai" ? "active" : ""}`}
@@ -881,7 +882,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* Voice Input Mode */}
       <div className="settings-section">
-        <h4>Voice Input Mode</h4>
+        <h4>{t("intg.voice.inputMode", "Voice Input Mode")}</h4>
         <div className="llm-provider-tabs">
           <button
             className={`llm-provider-tab ${settings.inputMode === "push_to_talk" ? "active" : ""}`}
@@ -916,8 +917,8 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* Response Mode */}
       <div className="settings-section">
-        <h4>Response Mode</h4>
-        <p className="settings-description">When should responses be spoken aloud?</p>
+        <h4>{t("intg.voice.responseMode", "Response Mode")}</h4>
+        <p className="settings-description">{t("settingsx.voice.speakAloud", "When should responses be spoken aloud?")}</p>
         <select
           className="settings-select"
           value={settings.responseMode}
@@ -932,7 +933,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* Volume and Speech Rate */}
       <div className="settings-section">
-        <h4>Voice Settings</h4>
+        <h4>{t("intg.voice.voiceSettings", "Voice Settings")}</h4>
 
         <div className="settings-field">
           <label>Volume: {settings.volume}%</label>
@@ -962,7 +963,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* Language */}
       <div className="settings-section">
-        <h4>Language</h4>
+        <h4>{t("intg.voice.language", "Language")}</h4>
         <select
           className="settings-select"
           value={settings.language}
@@ -994,19 +995,19 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* Test Speech */}
       <div className="settings-section">
-        <h4>Test Voice</h4>
-        <p className="settings-description">Test the current voice configuration.</p>
+        <h4>{t("intg.voice.testVoice", "Test Voice")}</h4>
+        <p className="settings-description">{t("settingsx.voice.testDesc", "Test the current voice configuration.")}</p>
         <div className="button-group">
           <button
             className="button-primary"
             onClick={handleTestSpeech}
             disabled={testingSpeech || !settings.enabled}
           >
-            {testingSpeech ? "Speaking..." : "Test Speech"}
+            {testingSpeech ? t("settingsx.voice.speaking", "Speaking...") : t("settingsx.voice.testSpeech", "Test Speech")}
           </button>
           {(testingSpeech || voiceState.isSpeaking) && (
             <button className="button-secondary" onClick={handleStopSpeaking}>
-              Stop
+              {t("settingsx.voice.stop", "Stop")}
             </button>
           )}
         </div>

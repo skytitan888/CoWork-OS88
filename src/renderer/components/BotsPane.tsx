@@ -30,6 +30,7 @@ import type {
   BotConversationProjection,
   BotConversationRosterProjection,
 } from "../../shared/bot-lifecycle";
+import { tr, useI18n } from "../i18n";
 
 export interface BotRole {
   id: string;
@@ -147,7 +148,7 @@ function hasPendingTeammateReply(task: Pick<Task, "status" | "error"> | undefine
 function getPendingTeammateReplyPreview(task: Pick<Task, "status" | "error">): string | null {
   if (!hasPendingTeammateReply(task) || typeof task.error !== "string") return null;
   const match = flattenTaskText(task.error).match(BOT_WAITING_FOR_REPLY_RE);
-  return match?.[1] ? `Waiting for ${match[1]} to reply` : "Waiting for a teammate to reply";
+  return match?.[1] ? tr("views.botspane.waitingFor", "Waiting for {name} to reply", { name: match[1] }) : tr("views.botspane.waitingForTeammate", "Waiting for a teammate to reply");
 }
 
 function getProjectionPreview(
@@ -159,13 +160,13 @@ function getProjectionPreview(
   const activityLabel = projection?.activityLabel?.trim();
   switch (projection?.state) {
     case "working":
-      return activityLabel || "Working on latest message";
+      return activityLabel || tr("views.botspane.workingOnLatest", "Working on latest message");
     case "waiting":
-      return activityLabel || "Waiting on a teammate";
+      return activityLabel || tr("views.botspane.waitingTeammate", "Waiting on a teammate");
     case "needs_input":
-      return activityLabel || "Needs your input";
+      return activityLabel || tr("views.botspane.needsInput", "Needs your input");
     case "failed":
-      return activityLabel || "Unavailable — reopen to retry";
+      return activityLabel || tr("views.botspane.unavailable", "Unavailable — reopen to retry");
     default:
       return null;
   }
@@ -194,15 +195,15 @@ export function getBotConversationReadiness(
 export function getBotConversationReadinessLabel(readiness: BotConversationReadiness): string {
   switch (readiness) {
     case "working":
-      return "Working on latest message";
+      return tr("views.botspane.workingOnLatest", "Working on latest message");
     case "waiting":
-      return "Waiting on a teammate";
+      return tr("views.botspane.waitingTeammate", "Waiting on a teammate");
     case "attention":
-      return "Needs attention";
+      return tr("views.botspane.needsAttention", "Needs attention");
     case "unavailable":
-      return "Unavailable — reopen to retry";
+      return tr("views.botspane.unavailable", "Unavailable — reopen to retry");
     default:
-      return "Ready for another message";
+      return tr("views.botspane.ready", "Ready for another message");
   }
 }
 
@@ -213,12 +214,12 @@ export function getBotPreview(
         Partial<Pick<BotConversationProjection, "activityLabel">>)
     | null,
 ): string {
-  if (!task) return getProjectionPreview(projection) || "No messages yet";
+  if (!task) return getProjectionPreview(projection) || tr("views.botspane.noMessages", "No messages yet");
   if (task.status === "failed" || task.status === "cancelled") {
     const failurePreview = getHumanBotPreview(task.error || undefined);
     const preview = failurePreview
-      ? `Failed: ${failurePreview}`
-      : "Conversation unavailable — reopen to retry";
+      ? tr("views.botspane.failed", "Failed: {preview}", { preview: failurePreview })
+      : tr("views.botspane.convUnavailable", "Conversation unavailable — reopen to retry");
     return preview.length > MAX_BOT_PREVIEW_LENGTH
       ? `${preview.slice(0, MAX_BOT_PREVIEW_LENGTH - 1).trimEnd()}…`
       : preview;
@@ -234,7 +235,7 @@ export function getBotPreview(
     (!isBotConversationSeedPrompt(resultPreview) ? resultPreview : "") ||
     (!isBotConversationSeedPrompt(sidebarPreview) ? sidebarPreview : "") ||
     (!isBotConversationSeedPrompt(promptPreview) ? promptPreview : "") ||
-    "No messages yet";
+    tr("views.botspane.noMessages", "No messages yet");
   return preview.length > MAX_BOT_PREVIEW_LENGTH
     ? `${preview.slice(0, MAX_BOT_PREVIEW_LENGTH - 1).trimEnd()}…`
     : preview;
@@ -334,7 +335,7 @@ export function getBotRosterSummary(
 ): { latestTask: Task | undefined; preview: string; timestamp: number } {
   const latestTask = getBotLatestTask(tasks, bot.id);
   const latestPreview = getBotPreview(latestTask, projection);
-  if (latestPreview === "No messages yet") {
+  if (latestPreview === tr("views.botspane.noMessages", "No messages yet")) {
     const messagedTask = selectLatestMessagedBotConversation(tasks, bot.id);
     if (messagedTask && messagedTask.id !== latestTask?.id) {
       return {
@@ -399,6 +400,7 @@ function BotRow({
   onEditBot?: () => void;
   onViewWork?: () => void;
 }) {
+  const { t } = useI18n();
   const [isReopening, setIsReopening] = useState(false);
   const mascot = resolveBotMascot(bot.icon);
   const readiness = getBotConversationReadiness(latestTask, conversationProjection);
@@ -406,7 +408,7 @@ function BotRow({
   const isAwaiting =
     readiness === "waiting" || readiness === "attention" || readiness === "unavailable";
   const readinessLabel = getBotConversationReadinessLabel(readiness);
-  const displayName = flattenTaskText(bot.displayName) || "Unnamed bot";
+  const displayName = flattenTaskText(bot.displayName) || t("views.botspane.unnamed", "Unnamed bot");
   const age = getBotRelativeTime(timestamp);
 
   return (
@@ -422,8 +424,8 @@ function BotRow({
           .join(" ")}
         onClick={onOpenBot || (latestTask ? onSelect : onOpenAgents)}
         aria-current={selected ? "page" : undefined}
-        aria-label={`${displayName}, ${readinessLabel}, ${preview}`}
-        title={latestTask ? preview : "Open bot chat"}
+        aria-label={t("views.botspane.rowAria", "{name}, {status}, {preview}", { name: displayName, status: readinessLabel, preview })}
+        title={latestTask ? preview : t("views.botspane.openChat", "Open bot chat")}
       >
         <span className="sidebar-bot-avatar sidebar-bot-avatar-mascot" aria-hidden="true">
           <BotMascot
@@ -458,8 +460,8 @@ function BotRow({
           type="button"
           className="sidebar-bot-work-button"
           onClick={onViewWork}
-          aria-label={`View work for ${displayName}`}
-          title="View bot work"
+          aria-label={t("views.botspane.viewWorkAria", "View work for {name}", { name: displayName })}
+          title={t("views.botspane.viewWork", "View bot work")}
         >
           <ClipboardList size={16} />
         </button>
@@ -469,8 +471,8 @@ function BotRow({
           type="button"
           className="sidebar-bot-edit-button"
           onClick={onEditBot}
-          aria-label={`Edit ${displayName}`}
-          title="Edit bot"
+          aria-label={t("views.botspane.editAria", "Edit {name}", { name: displayName })}
+          title={t("views.botspane.edit", "Edit bot")}
         >
           <span aria-hidden="true">⋯</span>
         </button>
@@ -489,8 +491,8 @@ function BotRow({
               setIsReopening(false);
             }
           }}
-          aria-label={`Reopen ${displayName} conversation`}
-          title="Reopen conversation"
+          aria-label={t("views.botspane.reopenAria", "Reopen {name} conversation", { name: displayName })}
+          title={t("views.botspane.reopen", "Reopen conversation")}
           disabled={isReopening}
         >
           <RefreshCw size={13} className={isReopening ? "spinning" : undefined} />
@@ -519,6 +521,7 @@ export function CreateBotDialog({
   onClose: () => void;
   onCreated: (bot: BotRole) => void | Promise<void>;
 }) {
+  const { t } = useI18n();
   const [values, setValues] = useState<BotFormValues>(() => ({
     displayName: prefill?.displayName ?? "",
     description: prefill?.description ?? "",
@@ -539,17 +542,17 @@ export function CreateBotDialog({
   const create = async () => {
     const cleanName = normalizeBotDisplayName(values.displayName);
     if (!cleanName) {
-      setError("Enter a name for this bot.");
+      setError(t("views.botspane.errName", "Enter a name for this bot."));
       return;
     }
 
     if (values.providerType && !values.modelKey) {
-      setError("Choose a model, or switch back to the default model.");
+      setError(t("views.botspane.errModel", "Choose a model, or switch back to the default model."));
       return;
     }
     const api = window.electronAPI;
     if (!api?.createAgentRole) {
-      setError("Bot creation is unavailable in this session.");
+      setError(t("views.botspane.errUnavailable", "Bot creation is unavailable in this session."));
       return;
     }
     const desktopHostError = describeDesktopHostError(values);
@@ -619,7 +622,7 @@ export function CreateBotDialog({
       window.dispatchEvent(new CustomEvent(BOT_PROFILE_UPDATED_EVENT, { detail: created }));
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not create this bot.");
+      setError(cause instanceof Error ? cause.message : t("views.botspane.errCreate", "Could not create this bot."));
     } finally {
       setIsCreating(false);
     }
@@ -627,16 +630,16 @@ export function CreateBotDialog({
 
   return (
     <BotFormDialog
-      title="New bot"
-      subtitle="Pick a character and tell it what to help with."
+      title={t("views.botspane.newBot", "New bot")}
+      subtitle={t("views.botspane.newBotSubtitle", "Pick a character and tell it what to help with.")}
       values={values}
       onChange={setValues}
       onSubmit={() => void create()}
       onClose={onClose}
-      submitLabel="Create bot"
-      busyLabel="Creating…"
+      submitLabel={t("views.botspane.createBot", "Create bot")}
+      busyLabel={t("views.botspane.creating", "Creating…")}
       submitIcon={<Plus size={14} />}
-      footnote="You can change all of this later."
+      footnote={t("views.botspane.laterNote", "You can change all of this later.")}
       busy={isCreating}
       error={error}
       examples={examples}
@@ -666,6 +669,7 @@ export function BotsPane({
   createOpen: createOpenProp,
   onCreateOpenChange,
 }: BotsPaneProps) {
+  const { t } = useI18n();
   const [workBotId, setWorkBotId] = useState<string | null>(null);
   const workBot = roles.find((bot) => bot.id === workBotId);
   const [query, setQuery] = useState("");
@@ -696,7 +700,7 @@ export function BotsPane({
       <div className="sidebar-bots-header">
         <div className="sidebar-bots-title-group">
           <BotGlyph size={16} weight="regular" />
-          <h2>Bots</h2>
+          <h2>{t("views.botspane.title", "Bots")}</h2>
           {!isLoading && roles.length > 0 && (
             <span className="sidebar-bots-count">{roles.length}</span>
           )}
@@ -709,8 +713,8 @@ export function BotsPane({
               type="button"
               className="sidebar-session-action sidebar-bot-add"
               onClick={() => setCreateOpen(true)}
-              title="Create bot"
-              aria-label="Create bot"
+              title={t("views.botspane.createBot", "Create bot")}
+              aria-label={t("views.botspane.createBot", "Create bot")}
             >
               <Plus size={17} strokeWidth={2} />
             </button>
@@ -736,22 +740,22 @@ export function BotsPane({
         <Search size={15} strokeWidth={2} aria-hidden="true" />
         <input
           type="search"
-          aria-label="Search bots"
-          placeholder="Search bots..."
+          aria-label={t("views.botspane.searchAria", "Search bots")}
+          placeholder={t("views.botspane.searchPlaceholder", "Search bots...")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         {query && (
-          <button type="button" onClick={() => setQuery("")} aria-label="Clear bot search">
+          <button type="button" onClick={() => setQuery("")} aria-label={t("views.botspane.clearSearch", "Clear bot search")}>
             <X size={14} />
           </button>
         )}
       </label>
 
       {isLoading ? (
-        <div className="sidebar-bots-state" aria-label="Loading bots" aria-busy="true">
+        <div className="sidebar-bots-state" aria-label={t("views.botspane.loadingAria", "Loading bots")} aria-busy="true">
           <LoaderCircle className="spinning" size={22} />
-          <span>Loading bots...</span>
+          <span>{t("views.botspane.loading", "Loading bots...")}</span>
         </div>
       ) : error ? (
         <div className="sidebar-bots-state sidebar-bots-error" role="alert">
@@ -759,17 +763,17 @@ export function BotsPane({
           <span>{error}</span>
           {onRetry && (
             <button type="button" onClick={onRetry}>
-              Retry
+              {t("views.botspane.retry", "Retry")}
             </button>
           )}
         </div>
       ) : roles.length === 0 ? (
         <div className="sidebar-bots-state">
           <BotGlyph size={26} />
-          <strong>No bots yet</strong>
-          <span>Create a bot to give recurring work a stable identity.</span>
+          <strong>{t("views.botspane.none", "No bots yet")}</strong>
+          <span>{t("views.botspane.noneHint", "Create a bot to give recurring work a stable identity.")}</span>
           <button type="button" className="use-cases-link" onClick={() => setUseCasesOpen(true)}>
-            See how people use bots
+            {t("views.botspane.seeUseCases", "See how people use bots")}
           </button>
           <button
             type="button"
@@ -777,17 +781,17 @@ export function BotsPane({
             onClick={() => setCreateOpen(true)}
           >
             <Plus size={14} />
-            Create bot
+            {t("views.botspane.createBot", "Create bot")}
           </button>
         </div>
       ) : visibleBots.length === 0 ? (
         <div className="sidebar-bots-state">
           <Search size={22} />
-          <strong>No matching bots</strong>
-          <span>Try a different name or recent task.</span>
+          <strong>{t("views.botspane.noMatch", "No matching bots")}</strong>
+          <span>{t("views.botspane.noMatchHint", "Try a different name or recent task.")}</span>
         </div>
       ) : (
-        <div className="sidebar-bots-list" role="list" aria-label="Bots">
+        <div className="sidebar-bots-list" role="list" aria-label={t("views.botspane.ariaList", "Bots")}>
           {visibleBots.map((bot) => {
             const selected = tasks.some(
               (task) =>

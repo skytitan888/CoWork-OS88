@@ -11,6 +11,7 @@ import {
   type GoogleWorkspaceConnectionMode,
 } from "../../shared/google-workspace";
 import { createRendererLogger } from "../utils/logger";
+import { useI18n } from "../i18n";
 
 const DEFAULT_TIMEOUT_MS = 20000;
 const logger = createRendererLogger("GoogleWorkspaceSettings");
@@ -25,6 +26,7 @@ const modeLabel = (mode: GoogleWorkspaceConnectionMode) =>
   mode === "workspace" ? "Google Workspace" : "Gmail";
 
 export function GoogleWorkspaceSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<GoogleWorkspaceSettingsData | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -237,7 +239,7 @@ export function GoogleWorkspaceSettings() {
   const ensureOAuthClient = (action: string) => {
     if (hasOAuthClient()) return true;
     setOauthError(
-      `${action} needs the official CoWork Google OAuth client or a custom Google OAuth client ID in Advanced setup.`,
+      `${action} needs the official ThWork Google OAuth client or a custom Google OAuth client ID in Advanced setup.`,
     );
     return false;
   };
@@ -342,7 +344,7 @@ export function GoogleWorkspaceSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">Loading Google settings...</div>;
+    return <div className="settings-loading">{t("intg.gws.loading", "Loading Google settings...")}</div>;
   }
 
   const connectedLabel = status?.connected
@@ -354,10 +356,10 @@ export function GoogleWorkspaceSettings() {
   const hasConnectedAccount = accounts.length > 0 || Boolean(legacyConnectedEmail);
   const hasOfficialOAuthClient = Boolean(settings.builtinOAuthClientAvailable);
   const statusLabel = !status?.configured
-    ? "Not Connected"
+    ? t("intg.gws.st.notConnected", "Not Connected")
     : status.connected
-      ? "Connected"
-      : "Configured";
+      ? t("intg.gws.st.connected", "Connected")
+      : t("intg.gws.st.configured", "Configured");
 
   const statusClass = !status?.configured
     ? "missing"
@@ -370,7 +372,7 @@ export function GoogleWorkspaceSettings() {
       <div className="settings-section">
         <div className="settings-section-header">
           <div className="settings-title-with-badge">
-            <h3>Connect Gmail</h3>
+            <h3>{t("intg.gws.connectTitle", "Connect Gmail")}</h3>
             {status && (
               <span
                 className={`google-workspace-status-badge ${statusClass}`}
@@ -390,7 +392,7 @@ export function GoogleWorkspaceSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? "Checking..." : "Refresh Status"}
+            {statusLoading ? t("intg.gws.checking", "Checking...") : t("intg.gws.refreshStatus", "Refresh Status")}
           </button>
         </div>
 
@@ -402,7 +404,7 @@ export function GoogleWorkspaceSettings() {
 
         {hasConnectedAccount && (
           <div className="settings-field">
-            <label>Gmail Accounts</label>
+            <label>{t("intg.gws.lblGmailAccounts", "Gmail Accounts")}</label>
             <div className="google-workspace-account-list">
               {legacyConnectedEmail && (
                 <div className="google-workspace-account-row">
@@ -449,7 +451,7 @@ export function GoogleWorkspaceSettings() {
         )}
 
         <div className="settings-field">
-          <label>Connection Type</label>
+          <label>{t("intg.gws.lblConnType", "Connection Type")}</label>
           <div className="settings-actions">
             <button
               className={currentMode === "gmail" ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
@@ -517,13 +519,13 @@ export function GoogleWorkspaceSettings() {
 
       <details className="settings-section" open={!hasOAuthClient()}>
         <summary>
-          <h4>Advanced OAuth Setup</h4>
+          <h4>{t("intg.gws.advancedOAuth", "Advanced OAuth Setup")}</h4>
         </summary>
 
         <p className="settings-description">
           {hasOfficialOAuthClient
-            ? "This build uses CoWork's official Google OAuth client automatically. Use this section only for self-hosted builds or a custom Google Cloud project."
-            : "This build does not include CoWork's official Google OAuth client. Add a custom Google OAuth client ID for development or self-hosted use."}
+            ? "This build uses ThWork's official Google OAuth client automatically. Use this section only for self-hosted builds or a custom Google Cloud project."
+            : "This build does not include ThWork's official Google OAuth client. Add a custom Google OAuth client ID for development or self-hosted use."}
         </p>
 
         <div className="settings-actions">
@@ -560,7 +562,7 @@ export function GoogleWorkspaceSettings() {
         </ol>
 
         <div className="settings-field">
-          <label>Enable Integration</label>
+          <label>{t("intg.gws.enableLabel", "Enable Integration")}</label>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -572,7 +574,7 @@ export function GoogleWorkspaceSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Client ID</label>
+          <label>{t("intg.gws.lblClientId", "Client ID")}</label>
           <input
             type="text"
             className="settings-input"
@@ -583,7 +585,7 @@ export function GoogleWorkspaceSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Client Secret (optional)</label>
+          <label>{t("intg.gws.lblClientSecret", "Client Secret (optional)")}</label>
           <input
             type="password"
             className="settings-input"
@@ -594,7 +596,7 @@ export function GoogleWorkspaceSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Google Account Email</label>
+          <label>{t("intg.gws.lblAccountEmail", "Google Account Email")}</label>
           <input
             type="email"
             className="settings-input"
@@ -608,7 +610,7 @@ export function GoogleWorkspaceSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Scopes</label>
+          <label>{t("intg.gws.lblScopes", "Scopes")}</label>
           <textarea
             className="settings-input"
             rows={4}
@@ -619,7 +621,7 @@ export function GoogleWorkspaceSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Access Token</label>
+          <label>{t("intg.gws.lblAccessToken", "Access Token")}</label>
           <input
             type="password"
             className="settings-input"
@@ -630,7 +632,7 @@ export function GoogleWorkspaceSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Refresh Token</label>
+          <label>{t("intg.gws.lblRefreshToken", "Refresh Token")}</label>
           <input
             type="password"
             className="settings-input"
@@ -641,7 +643,7 @@ export function GoogleWorkspaceSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Token Expires At (ms)</label>
+          <label>{t("intg.gws.lblTokenExpiry", "Token Expires At (ms)")}</label>
           <input
             type="number"
             className="settings-input"
@@ -654,7 +656,7 @@ export function GoogleWorkspaceSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Timeout (ms)</label>
+          <label>{t("intg.gws.lblTimeout", "Timeout (ms)")}</label>
           <input
             type="number"
             className="settings-input"
@@ -671,10 +673,10 @@ export function GoogleWorkspaceSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? "Testing..." : "Test Connection"}
+            {testing ? t("intg.gws.testing", "Testing...") : t("intg.gws.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : "Save Settings"}
+            {saving ? t("intg.gws.saving", "Saving...") : t("intg.gws.saveSettings", "Save Settings")}
           </button>
         </div>
 
@@ -690,7 +692,7 @@ export function GoogleWorkspaceSettings() {
       </details>
 
       <div className="settings-section">
-        <h4>Quick Usage</h4>
+        <h4>{t("intg.gws.quickUsage", "Quick Usage")}</h4>
         <pre className="settings-info-box">{`// Find the latest received Gmail message
 gmail_search_emails({
   query: "in:inbox -in:trash",

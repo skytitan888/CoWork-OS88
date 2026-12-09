@@ -14,6 +14,7 @@ import type {
   MemoryRepoKeepTarget,
 } from "../../../shared/memory-repo-types";
 import { hasHostMethod } from "../../host/browser-capabilities";
+import { useI18n } from "../../i18n";
 import { takeMemoryHubFocus } from "./memory-hub-focus";
 import "./memory-knowledge.css";
 import { MemoryFolderKnowledge, type MemoryFolderKnowledgeProps } from "./MemoryFolderKnowledge";
@@ -114,32 +115,42 @@ export interface MemoryKnowledgeViewProps {
 }
 
 function WhyPanel({ why }: { why: KnowledgeWhyState }) {
-  if (why.loading) return <div className="memory-knowledge-why">Loading provenance...</div>;
+  const { t } = useI18n();
+  if (why.loading)
+    return (
+      <div className="memory-knowledge-why">
+        {t("mem.knowledge.whyLoading", "Loading provenance...")}
+      </div>
+    );
   if (why.error || !why.data) {
     return (
       <div className="memory-knowledge-why" role="alert">
-        {why.error || "Provenance is unavailable."}
+        {why.error || t("mem.knowledge.whyUnavailable", "Provenance is unavailable.")}
       </div>
     );
   }
   const data = why.data;
   const details = Object.entries(data.details).filter(([key]) => key !== "editedVia");
   return (
-    <div className="memory-knowledge-why" role="note" aria-label="Why CoWork knows this">
+    <div
+      className="memory-knowledge-why"
+      role="note"
+      aria-label={t("mem.knowledge.whyAria", "Why ThWork knows this")}
+    >
       <div className="memory-knowledge-why-summary">{data.summary}</div>
       <dl>
-        <dt>Source</dt>
+        <dt>{t("mem.knowledge.src", "Source")}</dt>
         <dd>
-          {SOURCE_LABELS[data.source]}
+          {t(`mem.knowledge.source.${data.source}`, SOURCE_LABELS[data.source])}
           {data.store ? ` (${data.store})` : ""}
         </dd>
         {data.task && (
           <>
-            <dt>Learned in task</dt>
+            <dt>{t("mem.knowledge.learnedInTask", "Learned in task")}</dt>
             <dd>
               {data.task.available && data.task.title
                 ? data.task.title
-                : "A task outside this workspace or one that was deleted"}
+                : t("mem.knowledge.taskUnavailable", "A task outside this workspace or one that was deleted")}
             </dd>
           </>
         )}
@@ -149,18 +160,26 @@ function WhyPanel({ why }: { why: KnowledgeWhyState }) {
             <dd>{String(value)}</dd>
           </div>
         ))}
-        <dt>Trust / confidence</dt>
+        <dt>{t("mem.knowledge.trust", "Trust / confidence")}</dt>
         <dd>
           {formatPercent(data.trust)} / {formatPercent(data.confidence)}
         </dd>
-        <dt>Seen again</dt>
+        <dt>{t("mem.knowledge.seenAgain", "Seen again")}</dt>
         <dd>
-          {data.reinforcedCount} time{data.reinforcedCount === 1 ? "" : "s"}
-          {data.mergedRecords > 0 ? `, merged from ${data.mergedRecords + 1} records` : ""}
+          {data.reinforcedCount === 1
+            ? t("mem.knowledge.seenOnce", "1 time")
+            : t("mem.knowledge.seenTimes", "{count} times", {
+                count: data.reinforcedCount,
+              })}
+          {data.mergedRecords > 0
+            ? t("mem.knowledge.mergedFrom", ", merged from {count} records", {
+                count: data.mergedRecords + 1,
+              })
+            : ""}
         </dd>
-        <dt>Earlier versions</dt>
+        <dt>{t("mem.knowledge.earlierVersions", "Earlier versions")}</dt>
         <dd>{data.revisionCount}</dd>
-        <dt>First learned</dt>
+        <dt>{t("mem.knowledge.firstLearned", "First learned")}</dt>
         <dd>{new Date(data.createdAt).toLocaleString()}</dd>
       </dl>
     </div>
@@ -174,6 +193,7 @@ function KnowledgeItemRow({
   item: MemoryHubItem;
   props: MemoryKnowledgeViewProps;
 }) {
+  const { t } = useI18n();
   const editing = props.editing?.id === item.id ? props.editing : null;
   const busy = props.busyId === item.id;
   const whyOpen = props.why?.id === item.id;
@@ -183,7 +203,7 @@ function KnowledgeItemRow({
         <div className="memory-knowledge-edit">
           <textarea
             className="settings-input"
-            aria-label="Edit memory"
+            aria-label={t("mem.knowledge.editMemoryAria", "Edit memory")}
             value={editing.draft}
             maxLength={1000}
             onChange={(event) => props.onEditDraftChange(event.target.value)}
@@ -196,7 +216,7 @@ function KnowledgeItemRow({
               onClick={props.onSaveEdit}
               disabled={busy || !editing.draft.trim()}
             >
-              {busy ? "Saving..." : "Save"}
+              {busy ? t("mem.knowledge.saving", "Saving...") : t("mem.knowledge.save", "Save")}
             </button>
             <button
               type="button"
@@ -204,7 +224,7 @@ function KnowledgeItemRow({
               onClick={props.onCancelEdit}
               disabled={busy}
             >
-              Cancel
+              {t("mem.knowledge.cancel", "Cancel")}
             </button>
           </div>
         </div>
@@ -213,23 +233,43 @@ function KnowledgeItemRow({
       )}
       <div className="memory-knowledge-meta">
         <span className={`settings-badge settings-badge--${sourceTone(item.source)}`}>
-          {SOURCE_LABELS[item.source]}
+          {t(`mem.knowledge.source.${item.source}`, SOURCE_LABELS[item.source])}
         </span>
         <span className="settings-badge settings-badge--outline">{scopeLabel(item)}</span>
         {item.kind !== "identity" && item.kind !== "preference" && (
-          <span className="memory-knowledge-kind">{KIND_LABELS[item.kind]}</span>
+          <span className="memory-knowledge-kind">
+            {t(`mem.knowledge.kind.${item.kind}`, KIND_LABELS[item.kind])}
+          </span>
         )}
-        {item.private && <span className="settings-badge settings-badge--neutral">Private</span>}
-        <span>{formatPercent(item.confidence)} confidence</span>
-        <span>Last used {formatRelative(item.lastUsedAt)}</span>
+        {item.private && (
+          <span className="settings-badge settings-badge--neutral">
+            {t("mem.knowledge.private", "Private")}
+          </span>
+        )}
+        <span>
+          {t("mem.knowledge.confidence", "{percent} confidence", {
+            percent: formatPercent(item.confidence),
+          })}
+        </span>
+        <span>
+          {t("mem.knowledge.lastUsed", "Last used {time}", {
+            time: formatRelative(item.lastUsedAt),
+          })}
+        </span>
         <span title={item.originBotId ?? undefined}>
           {item.originBotId
-            ? `Bot source: ${item.originBotName ?? item.originBotId}`
+            ? t("mem.knowledge.botSource", "Bot source: {name}", {
+                name: item.originBotName ?? item.originBotId,
+              })
             : item.private
-              ? "Private context"
-              : "Shared workspace context"}
+              ? t("mem.knowledge.privateContext", "Private context")
+              : t("mem.knowledge.sharedContext", "Shared workspace context")}
         </span>
-        <span>Recorded {new Date(item.createdAt).toLocaleDateString()}</span>
+        <span>
+          {t("mem.knowledge.recorded", "Recorded {date}", {
+            date: new Date(item.createdAt).toLocaleDateString(),
+          })}
+        </span>
       </div>
       {!editing && (
         <div className="memory-knowledge-actions">
@@ -240,7 +280,9 @@ function KnowledgeItemRow({
             onClick={() => props.onTogglePin(item)}
             disabled={busy || !props.canWrite}
           >
-            {item.pinned ? "Pinned" : "Pin"}
+            {item.pinned
+              ? t("mem.knowledge.pinned", "Pinned")
+              : t("mem.knowledge.pin", "Pin")}
           </button>
           <button
             type="button"
@@ -248,7 +290,7 @@ function KnowledgeItemRow({
             onClick={() => props.onStartEdit(item)}
             disabled={busy || !props.canWrite}
           >
-            Edit
+            {t("mem.knowledge.edit", "Edit")}
           </button>
           <button
             type="button"
@@ -256,7 +298,7 @@ function KnowledgeItemRow({
             aria-expanded={whyOpen}
             onClick={() => props.onToggleWhy(item)}
           >
-            Why?
+            {t("mem.knowledge.why", "Why?")}
           </button>
           <button
             type="button"
@@ -264,7 +306,7 @@ function KnowledgeItemRow({
             onClick={() => props.onDelete(item)}
             disabled={busy || !props.canDelete}
           >
-            Delete
+            {t("mem.knowledge.del", "Delete")}
           </button>
         </div>
       )}
@@ -275,6 +317,7 @@ function KnowledgeItemRow({
 
 /** Presentational view of the tab; MemoryKnowledgeTab owns the state and IPC. */
 export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
+  const { t } = useI18n();
   const folder = props.folderView?.report.available ? props.folderView : null;
   const { groups: allGroups, fromOthers } = useMemo(
     () => groupKnowledge(props.items),
@@ -306,8 +349,8 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
     <div className="memory-knowledge">
       <p className="settings-form-hint">
         {folder
-          ? "Facts CoWork uses about you and this workspace, from your memory folder. Edits and deletes take effect on the next reply."
-          : "Facts CoWork uses about you and this workspace. Edits and deletes take effect on the next reply."}
+          ? t("mem.knowledge.folderHint", "Facts ThWork uses about you and this workspace, from your memory folder. Edits and deletes take effect on the next reply.")
+          : t("mem.knowledge.hint", "Facts ThWork uses about you and this workspace. Edits and deletes take effect on the next reply.")}
       </p>
       {props.notice && (
         <div role="status" className="memory-knowledge-notice">
@@ -318,7 +361,7 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
         <div role="alert" className="memory-knowledge-error">
           {props.error}
           <button type="button" className="memory-inline-btn" onClick={props.onDismissMessage}>
-            Dismiss
+            {t("mem.knowledge.dismiss", "Dismiss")}
           </button>
         </div>
       )}
@@ -327,27 +370,29 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
         <input
           className="settings-input"
           type="search"
-          aria-label="Search memories"
-          placeholder="Search what CoWork knows"
+          aria-label={t("mem.knowledge.searchAria", "Search memories")}
+          placeholder={t("mem.knowledge.searchPlaceholder", "Search what ThWork knows")}
           value={props.query}
           maxLength={500}
           onChange={(event) => props.onQueryChange(event.target.value)}
         />
         <select
           className="settings-select"
-          aria-label="Filter by kind"
+          aria-label={t("mem.knowledge.filterKindAria", "Filter by kind")}
           value={props.kindFilter}
           onChange={(event) => props.onKindFilterChange(event.target.value as MemoryHubKind | "")}
         >
           {KIND_FILTERS.map((option) => (
             <option key={option.value || "all"} value={option.value}>
-              {option.label}
+              {option.value === ""
+                ? t("mem.knowledge.allKinds", "All kinds")
+                : t(`mem.knowledge.kind.${option.value}`, option.label)}
             </option>
           ))}
         </select>
         <select
           className="settings-select"
-          aria-label="Filter by source"
+          aria-label={t("mem.knowledge.filterSourceAria", "Filter by source")}
           value={props.sourceFilter}
           onChange={(event) =>
             props.onSourceFilterChange(event.target.value as MemoryHubSource | "")
@@ -355,7 +400,9 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
         >
           {SOURCE_FILTERS.map((option) => (
             <option key={option.value || "any"} value={option.value}>
-              {option.label}
+              {option.value === ""
+                ? t("mem.knowledge.anySource", "Any source")
+                : t(`mem.knowledge.source.${option.value}`, option.label)}
             </option>
           ))}
         </select>
@@ -365,7 +412,7 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
             checked={props.pinnedOnly}
             onChange={(event) => props.onPinnedOnlyChange(event.target.checked)}
           />
-          Pinned only
+          {t("mem.knowledge.pinnedOnly", "Pinned only")}
         </label>
       </div>
 
@@ -373,8 +420,8 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
         <div className="memory-knowledge-add">
           <input
             className="settings-input"
-            aria-label="New memory"
-            placeholder="Tell CoWork something to remember"
+            aria-label={t("mem.knowledge.newMemoryAria", "New memory")}
+            placeholder={t("mem.knowledge.newMemoryPlaceholder", "Tell ThWork something to remember")}
             value={props.addDraft.content}
             maxLength={1000}
             onChange={(event) =>
@@ -389,7 +436,7 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
           />
           <select
             className="settings-select"
-            aria-label="Kind of memory"
+            aria-label={t("mem.knowledge.kindAria", "Kind of memory")}
             value={props.addDraft.kind}
             onChange={(event) =>
               props.onAddDraftChange({
@@ -400,13 +447,13 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
           >
             {MEMORY_HUB_ADDABLE_KINDS.map((kind) => (
               <option key={kind} value={kind}>
-                {KIND_LABELS[kind]}
+                {t(`mem.knowledge.kind.${kind}`, KIND_LABELS[kind])}
               </option>
             ))}
           </select>
           <select
             className="settings-select"
-            aria-label="Where it applies"
+            aria-label={t("mem.knowledge.scopeAria", "Where it applies")}
             value={props.addDraft.scope}
             onChange={(event) =>
               props.onAddDraftChange({
@@ -415,8 +462,8 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
               })
             }
           >
-            <option value="global">Everywhere</option>
-            <option value="workspace">This workspace</option>
+            <option value="global">{t("mem.knowledge.scopeGlobal", "Everywhere")}</option>
+            <option value="workspace">{t("mem.knowledge.scopeWorkspace", "This workspace")}</option>
           </select>
           <button
             type="button"
@@ -424,7 +471,9 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
             onClick={props.onAdd}
             disabled={!props.addDraft.content.trim() || props.busyId === "add"}
           >
-            {props.busyId === "add" ? "Adding..." : "Add"}
+            {props.busyId === "add"
+              ? t("mem.knowledge.adding", "Adding...")
+              : t("mem.knowledge.add", "Add")}
           </button>
         </div>
       )}
@@ -440,13 +489,16 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
 
       {props.loading && props.items.length === 0 && folderCount === 0 ? (
         <div className="settings-loading" role="status">
-          Loading memories...
+          {t("mem.knowledge.loading", "Loading memories...")}
         </div>
       ) : !props.error && groups.length === 0 && fromOthers.length === 0 && folderCount === 0 ? (
         <div className="settings-empty">
           {filtered
-            ? "No memories match these filters."
-            : "CoWork does not know anything yet. Add a fact above, or tell CoWork in a task."}
+            ? t("mem.knowledge.noMatches", "No memories match these filters.")
+            : t(
+                "mem.knowledge.emptyHint",
+                "ThWork does not know anything yet. Add a fact above, or tell ThWork in a task.",
+              )}
         </div>
       ) : null}
 
@@ -454,11 +506,12 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
         <section
           key={group.id}
           className="memory-knowledge-group"
-          aria-label={group.title}
+          aria-label={t(`mem.knowledge.group.${group.id}`, group.title)}
           data-group={group.id}
         >
           <h4>
-            {group.title} <span className="memory-knowledge-count">{group.items.length}</span>
+            {t(`mem.knowledge.group.${group.id}`, group.title)}{" "}
+            <span className="memory-knowledge-count">{group.items.length}</span>
           </h4>
           <ul className="memory-knowledge-list">
             {group.items.map((item) => (
@@ -471,11 +524,14 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
       {fromOthers.length > 0 && (
         <details className="memory-knowledge-group memory-knowledge-others" data-group="others">
           <summary>
-            From other people <span className="memory-knowledge-count">{fromOthers.length}</span>
+            {t("mem.knowledge.fromOthers", "From other people")}{" "}
+            <span className="memory-knowledge-count">{fromOthers.length}</span>
           </summary>
           <p className="settings-form-hint">
-            Text from messages others sent you. It is kept per contact and never treated as a fact
-            about you.
+            {t(
+              "mem.knowledge.fromOthersHint",
+              "Text from messages others sent you. It is kept per contact and never treated as a fact about you.",
+            )}
           </p>
           <ul className="memory-knowledge-list">
             {fromOthers.map((item) => (
@@ -488,8 +544,15 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
       <div className="memory-knowledge-footer">
         <span className="settings-form-hint">
           {folder
-            ? `${folderCount} in the memory folder, ${props.items.length} of ${props.total} commitments and messages`
-            : `Showing ${props.items.length} of ${props.total}`}
+            ? t("mem.knowledge.footerFolder", "{folderCount} in the memory folder, {items} of {total} commitments and messages", {
+                folderCount,
+                items: props.items.length,
+                total: props.total,
+              })
+            : t("mem.knowledge.footerShowing", "Showing {items} of {total}", {
+                items: props.items.length,
+                total: props.total,
+              })}
         </span>
         {props.hasMore && (
           <button
@@ -498,7 +561,9 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
             onClick={props.onLoadMore}
             disabled={props.loading}
           >
-            {props.loading ? "Loading..." : "Load more"}
+            {props.loading
+              ? t("mem.knowledge.loadingMore", "Loading...")
+              : t("mem.knowledge.loadMore", "Load more")}
           </button>
         )}
         {props.canDelete && (
@@ -507,9 +572,15 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
             className="memory-inline-btn danger"
             onClick={props.onClearGlobal}
             disabled={!hasGlobal || props.busyId === "clear-global"}
-            title={hasGlobal ? undefined : "No global memories to clear."}
+            title={
+              hasGlobal
+                ? undefined
+                : t("mem.knowledge.noGlobalToClear", "No global memories to clear.")
+            }
           >
-            {props.busyId === "clear-global" ? "Clearing..." : "Clear global memories"}
+            {props.busyId === "clear-global"
+              ? t("mem.knowledge.clearing", "Clearing...")
+              : t("mem.knowledge.clearGlobal", "Clear global memories")}
           </button>
         )}
       </div>
@@ -562,6 +633,7 @@ export function MemoryKnowledgeTab({
   /** Bring this bot's own memory into view (opened from the bot's "What this bot knows"). */
   focusBotId?: string;
 }) {
+  const { t } = useI18n();
   const [list, setList] = useState<KnowledgeList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -619,7 +691,9 @@ export function MemoryKnowledgeTab({
     } catch (folderError) {
       setFolderReport(null);
       setError(
-        folderError instanceof Error ? folderError.message : "Failed to load the memory folder.",
+        folderError instanceof Error
+          ? folderError.message
+          : t("mem.knowledge.loadFolderError", "Failed to load the memory folder."),
       );
     }
   }, [folderApi, workspaceId, folderAvailable]);
@@ -679,7 +753,10 @@ export function MemoryKnowledgeTab({
             ? {
                 ...previous,
                 loading: false,
-                error: loadError instanceof Error ? loadError.message : "Failed to load memories.",
+                error:
+                  loadError instanceof Error
+                    ? loadError.message
+                    : t("mem.knowledge.loadError", "Failed to load memories."),
               }
             : previous,
         );
@@ -736,7 +813,7 @@ export function MemoryKnowledgeTab({
   if (!available) {
     return (
       <p className="settings-form-hint">
-        What CoWork knows is not connected to this browser host yet.
+        {t("mem.knowledge.notConnected", "What ThWork knows is not connected to this browser host yet.")}
       </p>
     );
   }
@@ -818,7 +895,9 @@ export function MemoryKnowledgeTab({
                     loading: false,
                     data: null,
                     error:
-                      whyError instanceof Error ? whyError.message : "Provenance is unavailable.",
+                      whyError instanceof Error
+                        ? whyError.message
+                        : t("mem.knowledge.whyUnavailable", "Provenance is unavailable."),
                   }
                 : value,
             ),
@@ -884,7 +963,9 @@ export function MemoryKnowledgeTab({
                 if (!open) return;
                 open({ workspaceId, path }).catch((openError: unknown) =>
                   setError(
-                    openError instanceof Error ? openError.message : "Could not open the file.",
+                    openError instanceof Error
+                      ? openError.message
+                      : t("mem.knowledge.openFileError", "Could not open the file."),
                   ),
                 );
               },

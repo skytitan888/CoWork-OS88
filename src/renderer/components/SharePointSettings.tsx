@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { SharePointSettingsData } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 export function SharePointSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<SharePointSettingsData | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -81,14 +83,14 @@ export function SharePointSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">Loading SharePoint settings...</div>;
+    return <div className="settings-loading">{t("intg.sharepoint.loading", "Loading SharePoint settings...")}</div>;
   }
 
   const statusLabel = !status?.configured
-    ? "Missing Token"
+    ? t("intg.sharepoint.st.missing", "Missing Token")
     : status.connected
-      ? "Connected"
-      : "Configured";
+      ? t("intg.sharepoint.st.connected", "Connected")
+      : t("intg.sharepoint.st.configured", "Configured");
 
   const statusClass = !status?.configured
     ? "missing"
@@ -101,7 +103,7 @@ export function SharePointSettings() {
       <div className="settings-section">
         <div className="settings-section-header">
           <div className="settings-title-with-badge">
-            <h3>Connect SharePoint</h3>
+            <h3>{t("intg.sharepoint.connectTitle", "Connect SharePoint")}</h3>
             {status && (
               <span
                 className={`sharepoint-status-badge ${statusClass}`}
@@ -121,7 +123,7 @@ export function SharePointSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? "Checking..." : "Refresh Status"}
+            {statusLoading ? t("intg.sharepoint.checking", "Checking...") : t("intg.sharepoint.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
@@ -141,7 +143,7 @@ export function SharePointSettings() {
 
       <div className="settings-section">
         <div className="settings-field">
-          <label>Enable Integration</label>
+          <label>{t("intg.sharepoint.enableLabel", "Enable Integration")}</label>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -153,7 +155,7 @@ export function SharePointSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Access Token</label>
+          <label>{t("intg.sharepoint.lblAccessToken", "Access Token")}</label>
           <input
             type="password"
             className="settings-input"
@@ -167,7 +169,7 @@ export function SharePointSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Site ID (optional)</label>
+          <label>{t("intg.sharepoint.lblSiteId", "Site ID (optional)")}</label>
           <input
             type="text"
             className="settings-input"
@@ -178,7 +180,7 @@ export function SharePointSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Drive ID (optional)</label>
+          <label>{t("intg.sharepoint.lblDriveId", "Drive ID (optional)")}</label>
           <input
             type="text"
             className="settings-input"
@@ -190,7 +192,7 @@ export function SharePointSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Timeout (ms)</label>
+          <label>{t("intg.sharepoint.lblTimeout", "Timeout (ms)")}</label>
           <input
             type="number"
             className="settings-input"
@@ -207,10 +209,10 @@ export function SharePointSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? "Testing..." : "Test Connection"}
+            {testing ? t("intg.sharepoint.testing", "Testing...") : t("intg.sharepoint.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : "Save Settings"}
+            {saving ? t("intg.sharepoint.saving", "Saving...") : t("intg.sharepoint.saveSettings", "Save Settings")}
           </button>
         </div>
 
@@ -226,7 +228,7 @@ export function SharePointSettings() {
       </div>
 
       <div className="settings-section">
-        <h4>Quick Usage</h4>
+        <h4>{t("intg.sharepoint.quickUsage", "Quick Usage")}</h4>
         <pre className="settings-info-box">{`// Search sites
 sharepoint_action({
   action: "search_sites",

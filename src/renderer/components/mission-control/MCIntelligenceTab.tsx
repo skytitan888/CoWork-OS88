@@ -1,5 +1,6 @@
 import type { MissionControlCategory, MissionControlItem } from "../../../shared/types";
 import type { MissionControlData } from "./useMissionControlData";
+import { useI18n } from "../../i18n";
 
 interface MCIntelligenceTabProps {
   data: MissionControlData;
@@ -7,12 +8,32 @@ interface MCIntelligenceTabProps {
 
 const INTELLIGENCE_GROUPS: Array<{
   category: MissionControlCategory;
+  titleKey: string;
   title: string;
+  emptyKey: string;
   empty: string;
 }> = [
-  { category: "learnings", title: "Learnings", empty: "No grouped learnings yet." },
-  { category: "awareness", title: "Awareness", empty: "No awareness clusters yet." },
-  { category: "reviews", title: "Reviews", empty: "No review decisions yet." },
+  {
+    category: "learnings",
+    titleKey: "mc.intel.learnings",
+    title: "Learnings",
+    emptyKey: "mc.intel.noLearnings",
+    empty: "No grouped learnings yet.",
+  },
+  {
+    category: "awareness",
+    titleKey: "mc.intel.awareness",
+    title: "Awareness",
+    emptyKey: "mc.intel.noAwareness",
+    empty: "No awareness clusters yet.",
+  },
+  {
+    category: "reviews",
+    titleKey: "mc.intel.reviews",
+    title: "Reviews",
+    emptyKey: "mc.intel.noReviews",
+    empty: "No review decisions yet.",
+  },
 ];
 
 function IntelligenceItem({
@@ -48,12 +69,13 @@ function IntelligenceItem({
 
 export function MCIntelligenceTab({ data }: MCIntelligenceTabProps) {
   const { missionControlItems, formatRelativeTime, setActiveTab, setFeedFilter } = data;
+  const { t } = useI18n();
 
   return (
     <div className="mc-v2-intelligence">
       <div className="mc-v2-intelligence-header">
         <div>
-          <h1>Intelligence</h1>
+          <h1>{t("mc.intel.title", "Intelligence")}</h1>
         </div>
         <button
           className="mc-v2-icon-btn"
@@ -62,7 +84,7 @@ export function MCIntelligenceTab({ data }: MCIntelligenceTabProps) {
             setActiveTab("feed");
           }}
         >
-          Open Evidence Feed
+          {t("mc.intel.openFeed", "Open Evidence Feed")}
         </button>
       </div>
 
@@ -74,11 +96,13 @@ export function MCIntelligenceTab({ data }: MCIntelligenceTabProps) {
           return (
             <section key={group.category} className="mc-v2-intelligence-section">
               <div className="mc-v2-brief-section-header">
-                <h2>{group.title}</h2>
+                <h2>{t(group.titleKey, group.title)}</h2>
                 <span>{items.length}</span>
               </div>
               {items.length === 0 ? (
-                <div className="mc-v2-empty mc-v2-empty-compact">{group.empty}</div>
+                <div className="mc-v2-empty mc-v2-empty-compact">
+                  {t(group.emptyKey, group.empty)}
+                </div>
               ) : (
                 <div className="mc-v2-intelligence-list">
                   {items.map((item) => (

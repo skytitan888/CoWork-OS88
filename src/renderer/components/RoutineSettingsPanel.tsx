@@ -12,6 +12,7 @@ import { getRoutineListDisplayState } from "./routine-list-state";
 import { loadRoutineSettingsData } from "./routine-settings-load";
 import { invokeMcpApi } from "../host/browser-mcp-bridge";
 import type { MailboxAccount } from "../../shared/mailbox";
+import { tr, useI18n } from "../i18n";
 
 type CronSchedule =
   | { kind: "cron"; expr: string; tz?: string }
@@ -327,6 +328,7 @@ export function RoutineSettingsPanel({
   onOpenTask?: (taskId: string) => void;
   focusRoutineId?: string;
 }) {
+  const { t } = useI18n();
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [runs, setRuns] = useState<RoutineRun[]>([]);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
@@ -412,19 +414,19 @@ export function RoutineSettingsPanel({
         else {
           const reason =
             result.reason instanceof Error ? result.reason.message : String(result.reason);
-          errors.push(`${label} could not be loaded: ${reason}`);
+          errors.push(`${label} ${tr("views.routine.loadFailedSuffix", "could not be loaded")}: ${reason}`);
         }
       }
-      apply("Routines", data.routines, (value) => {
+      apply(tr("views.routine.section.routines", "Routines"), data.routines, (value) => {
         setRoutines((value || []) as Routine[]);
         setRoutinesLoaded(true);
       });
-      apply("Recent runs", data.runs, (value) => {
+      apply(tr("views.routine.section.recentRuns", "Recent runs"), data.runs, (value) => {
         setRuns((value || []) as RoutineRun[]);
         setRunsLoaded(true);
       });
       setWorkspacesLoaded(data.workspaces.status === "fulfilled");
-      apply("Workspaces", data.workspaces, (value) => {
+      apply(tr("views.routine.section.workspaces", "Workspaces"), data.workspaces, (value) => {
         setWorkspaces(value || []);
         if (value?.length) {
           setForm((current) =>
@@ -432,7 +434,7 @@ export function RoutineSettingsPanel({
           );
         }
       });
-      apply("Webhook settings", data.hooks, (value) => {
+      apply(tr("views.routine.section.webhook", "Webhook settings"), data.hooks, (value) => {
         setHooksStatus(value.status);
         setHooksSettings(value.settings);
       });
@@ -748,7 +750,7 @@ export function RoutineSettingsPanel({
   }
 
   if (loading) {
-    return <div className="settings-loading">Loading routines...</div>;
+    return <div className="settings-loading">{t("settingsx.routine.loading", "Loading routines...")}</div>;
   }
 
   return (
@@ -763,10 +765,9 @@ export function RoutineSettingsPanel({
           }}
         >
           <div>
-            <h3>Routines</h3>
+            <h3>{t("settingsx.routine.title", "Routines")}</h3>
             <p className="settings-description">
-              A routine is a saved automation: one set of instructions, one place to run them, and
-              one or more triggers that start it.
+              {t("settingsx.routine.desc", "A routine is a saved automation: one set of instructions, one place to run them, and one or more triggers that start it.")}
             </p>
           </div>
           <button
@@ -780,7 +781,7 @@ export function RoutineSettingsPanel({
             }
           >
             <Plus size={16} />
-            New Routine
+            {t("settingsx.routine.new", "New Routine")}
           </button>
         </div>
 
@@ -788,7 +789,7 @@ export function RoutineSettingsPanel({
           <div className="settings-error" style={{ marginTop: 12 }}>
             <div style={{ whiteSpace: "pre-line" }}>{error}</div>
             <button className="settings-button" onClick={() => void loadAll()}>
-              Retry loading
+              {t("settingsx.routine.retry", "Retry loading")}
             </button>
           </div>
         )}
@@ -797,34 +798,34 @@ export function RoutineSettingsPanel({
       {showForm && (
         <div className="settings-section" style={{ display: "grid", gap: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h4 style={{ margin: 0 }}>{editingRoutineId ? "Edit Routine" : "Create Routine"}</h4>
+            <h4 style={{ margin: 0 }}>{editingRoutineId ? t("views.routine.editRoutine", "Edit Routine") : t("views.routine.createRoutine", "Create Routine")}</h4>
             <button className="settings-button" onClick={resetForm}>
-              Cancel
+              {t("settingsx.routine.cancel", "Cancel")}
             </button>
           </div>
 
           <label className="settings-field">
-            <span>Name</span>
+            <span>{t("views.routine.name", "Name")}</span>
             <input
               className="settings-input"
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
-              placeholder="PR triage"
+              placeholder={t("views.routine.ph.name", "PR triage")}
             />
           </label>
 
           <label className="settings-field">
-            <span>Description</span>
+            <span>{t("views.routine.description", "Description")}</span>
             <input
               className="settings-input"
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
-              placeholder="Review repo events and draft next actions."
+              placeholder={t("views.routine.ph.description", "Review repo events and draft next actions.")}
             />
           </label>
 
           <label className="settings-field">
-            <span>Workspace</span>
+            <span>{t("views.routine.workspace", "Workspace")}</span>
             <select
               className="settings-select"
               value={form.workspaceId}
@@ -839,13 +840,13 @@ export function RoutineSettingsPanel({
           </label>
 
           <label className="settings-field">
-            <span>Instructions</span>
+            <span>{t("views.routine.instructions", "Instructions")}</span>
             <textarea
               className="settings-textarea"
               rows={7}
               value={form.instructions}
               onChange={(event) => setForm({ ...form, instructions: event.target.value })}
-              placeholder="Review PRs targeting main. Check missing tests, risky migrations, and auth changes. Leave a pass/flag/fail summary. Do not merge or push."
+              placeholder={t("views.routine.ph.instructions", "Review PRs targeting main. Check missing tests, risky migrations, and auth changes. Leave a pass/flag/fail summary. Do not merge or push.")}
             />
           </label>
 
@@ -869,10 +870,10 @@ export function RoutineSettingsPanel({
                   })
                 }
               >
-                <option value="workspace">Workspace</option>
-                <option value="worktree">Git Worktree</option>
-                <option value="device">Remote Device</option>
-                <option value="managed_environment">Managed Environment</option>
+                <option value="workspace">{t("views.routine.wsOption", "Workspace")}</option>
+                <option value="worktree">{t("views.routine.wsWorktree", "Git Worktree")}</option>
+                <option value="device">{t("views.routine.wsRemote", "Remote Device")}</option>
+                <option value="managed_environment">{t("views.routine.wsManaged", "Managed Environment")}</option>
               </select>
             </label>
 
@@ -914,10 +915,10 @@ export function RoutineSettingsPanel({
                   })
                 }
               >
-                <option value="inherit">Inherit workspace defaults</option>
-                <option value="auto_safe">Auto-safe</option>
-                <option value="confirm_external">Confirm external actions</option>
-                <option value="strict_confirm">Strict confirm</option>
+                <option value="inherit">{t("views.routine.reliability.inherit", "Inherit workspace defaults")}</option>
+                <option value="auto_safe">{t("views.routine.reliability.autoSafe", "Auto-safe")}</option>
+                <option value="confirm_external">{t("views.routine.reliability.confirmExternal", "Confirm external actions")}</option>
+                <option value="strict_confirm">{t("views.routine.reliability.strict", "Strict confirm")}</option>
               </select>
             </label>
           </div>
@@ -936,8 +937,8 @@ export function RoutineSettingsPanel({
                   })
                 }
               >
-                <option value="prefer">Prefer connectors in prompt context</option>
-                <option value="allowlist">Enforce connector allowlist at runtime</option>
+                <option value="prefer">{t("views.routine.connectors.prefer", "Prefer connectors in prompt context")}</option>
+                <option value="allowlist">{t("views.routine.connectors.allowlist", "Enforce connector allowlist at runtime")}</option>
               </select>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {mcpServers.map((server) => {
@@ -954,23 +955,23 @@ export function RoutineSettingsPanel({
                   );
                 })}
                 {mcpServers.length === 0 && (
-                  <div className="settings-help">No MCP connectors found.</div>
+                  <div className="settings-help">{t("settingsx.routine.noConnectors", "No MCP connectors found.")}</div>
                 )}
               </div>
             </div>
           </div>
 
           <div className="settings-field">
-            <span>Outputs</span>
+            <span>{t("views.routine.outputs", "Outputs")}</span>
             <div style={{ display: "grid", gap: 12 }}>
               <RoutineCheckbox
                 checked={form.outputTaskOnly}
-                label="Create a task and keep results in CoWork"
+                label={t("views.routine.out.task", "Create a task and keep results in ThWork")}
                 onChange={(checked) => setForm({ ...form, outputTaskOnly: checked })}
               />
               <RoutineCheckbox
                 checked={form.outputChannelMessage}
-                label="Deliver a channel summary"
+                label={t("views.routine.out.channel", "Deliver a channel summary")}
                 onChange={(checked) => setForm({ ...form, outputChannelMessage: checked })}
               />
               {form.outputChannelMessage && (
@@ -996,17 +997,17 @@ export function RoutineSettingsPanel({
                   <div style={compactCheckboxGroupStyle}>
                     <RoutineCheckbox
                       checked={form.outputSummaryOnly}
-                      label="Summary only"
+                      label={t("views.routine.out.summaryOnly", "Summary only")}
                       onChange={(checked) => setForm({ ...form, outputSummaryOnly: checked })}
                     />
                     <RoutineCheckbox
                       checked={form.outputDeliverOnSuccess}
-                      label="Send on success"
+                      label={t("views.routine.out.sendOnSuccess", "Send on success")}
                       onChange={(checked) => setForm({ ...form, outputDeliverOnSuccess: checked })}
                     />
                     <RoutineCheckbox
                       checked={form.outputDeliverOnError}
-                      label="Send on error"
+                      label={t("views.routine.out.sendOnError", "Send on error")}
                       onChange={(checked) => setForm({ ...form, outputDeliverOnError: checked })}
                     />
                   </div>
@@ -1016,7 +1017,7 @@ export function RoutineSettingsPanel({
               {canManageApiHooks ? (
                 <RoutineCheckbox
                   checked={form.outputWebhookResponse}
-                  label="Return a webhook response body for API-triggered runs"
+                  label={t("views.routine.out.webhookBody", "Return a webhook response body for API-triggered runs")}
                   onChange={(checked) => setForm({ ...form, outputWebhookResponse: checked })}
                 />
               ) : (
@@ -1052,12 +1053,12 @@ export function RoutineSettingsPanel({
                       onChange={(event) =>
                         setForm({ ...form, outputWebhookMessage: event.target.value })
                       }
-                      placeholder="Routine accepted"
+                      placeholder={t("views.routine.ph.webhookBody", "Routine accepted")}
                     />
                   </div>
                   <RoutineCheckbox
                     checked={form.outputWebhookIncludeTaskId}
-                    label="Include task ID"
+                    label={t("views.routine.out.includeTaskId", "Include task ID")}
                     onChange={(checked) =>
                       setForm({ ...form, outputWebhookIncludeTaskId: checked })
                     }
@@ -1068,12 +1069,12 @@ export function RoutineSettingsPanel({
           </div>
 
           <div className="settings-field">
-            <span>Triggers</span>
+            <span>{t("views.routine.triggers", "Triggers")}</span>
             <div style={{ display: "grid", gap: 14 }}>
               <TriggerToggle
                 checked={form.scheduleEnabled}
-                label="Schedule"
-                description="Compile this routine into a managed cron job."
+                label={t("views.routine.trig.schedule", "Schedule")}
+                description={t("views.routine.trigDesc.schedule", "Compile this routine into a managed cron job.")}
                 onChange={(checked) => setForm({ ...form, scheduleEnabled: checked })}
               />
               {form.scheduleEnabled && (
@@ -1088,9 +1089,9 @@ export function RoutineSettingsPanel({
                       })
                     }
                   >
-                    <option value="cron">Cron</option>
-                    <option value="every">Every N minutes</option>
-                    <option value="at">Run once</option>
+                    <option value="cron">{t("views.routine.trig.cron", "Cron")}</option>
+                    <option value="every">{t("views.routine.trig.every", "Every N minutes")}</option>
+                    <option value="at">{t("views.routine.trig.runOnce", "Run once")}</option>
                   </select>
                   {form.scheduleKind === "cron" && (
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: 12 }}>
@@ -1136,8 +1137,8 @@ export function RoutineSettingsPanel({
               {canManageApiHooks ? (
                 <TriggerToggle
                   checked={form.apiEnabled}
-                  label="API"
-                  description="Generate a webhook path and token for external callers."
+                  label={t("views.routine.trig.api", "API")}
+                  description={t("views.routine.trigDesc.api", "Generate a webhook path and token for external callers.")}
                   onChange={(checked) => setForm({ ...form, apiEnabled: checked })}
                 />
               ) : (
@@ -1157,8 +1158,8 @@ export function RoutineSettingsPanel({
 
               <TriggerToggle
                 checked={form.connectorEventEnabled}
-                label="Connector Event"
-                description="Watch MCP connector notifications."
+                label={t("views.routine.trig.connector", "Connector Event")}
+                description={t("views.routine.trigDesc.connector", "Watch MCP connector notifications.")}
                 onChange={(checked) => setForm({ ...form, connectorEventEnabled: checked })}
               />
               {form.connectorEventEnabled && (
@@ -1201,8 +1202,8 @@ export function RoutineSettingsPanel({
 
               <TriggerToggle
                 checked={form.channelEventEnabled}
-                label="Channel Event"
-                description="Listen for incoming channel messages."
+                label={t("views.routine.trig.channel", "Channel Event")}
+                description={t("views.routine.trigDesc.channel", "Listen for incoming channel messages.")}
                 onChange={(checked) => setForm({ ...form, channelEventEnabled: checked })}
               />
               {form.channelEventEnabled && (
@@ -1250,8 +1251,8 @@ export function RoutineSettingsPanel({
 
               <TriggerToggle
                 checked={form.mailboxEventEnabled}
-                label="Mailbox Event"
-                description="Use normalized inbox events as a trigger source."
+                label={t("views.routine.trig.mailbox", "Mailbox Event")}
+                description={t("views.routine.trigDesc.mailbox", "Use normalized inbox events as a trigger source.")}
                 onChange={(checked) => setForm({ ...form, mailboxEventEnabled: checked })}
               />
               {form.mailboxEventEnabled && (
@@ -1263,7 +1264,7 @@ export function RoutineSettingsPanel({
                   }}
                 >
                   <label className="settings-field">
-                    <span>Mailbox account</span>
+                    <span>{t("views.routine.mailboxAccount", "Mailbox account")}</span>
                     <select
                       className="settings-input"
                       value={form.mailboxEventAccountId}
@@ -1271,7 +1272,7 @@ export function RoutineSettingsPanel({
                         setForm({ ...form, mailboxEventAccountId: event.target.value })
                       }
                     >
-                      <option value="">Select one account</option>
+                      <option value="">{t("views.routine.mailboxSelectAccount", "Select one account")}</option>
                       {form.mailboxEventAccountId &&
                         !mailboxAccounts.some(
                           (account) => account.id === form.mailboxEventAccountId,
@@ -1322,8 +1323,8 @@ export function RoutineSettingsPanel({
 
               <TriggerToggle
                 checked={form.githubEventEnabled}
-                label="GitHub Event"
-                description="First-class GitHub trigger surface over connector events."
+                label={t("views.routine.trig.github", "GitHub Event")}
+                description={t("views.routine.trigDesc.github", "First-class GitHub trigger surface over connector events.")}
                 onChange={(checked) => setForm({ ...form, githubEventEnabled: checked })}
               />
               {form.githubEventEnabled && (
@@ -1367,8 +1368,8 @@ export function RoutineSettingsPanel({
 
               <TriggerToggle
                 checked={form.manualEnabled}
-                label="Manual"
-                description="Allow manual runs from the routines panel."
+                label={t("views.routine.trig.manual", "Manual")}
+                description={t("views.routine.trigDesc.manual", "Allow manual runs from the routines panel.")}
                 onChange={(checked) => setForm({ ...form, manualEnabled: checked })}
               />
             </div>
@@ -1386,37 +1387,77 @@ export function RoutineSettingsPanel({
               lineHeight: 1.5,
             }}
           >
-            <strong>Where and when this routine runs</strong>
+            <strong>{t("views.routine.helpWhereWhen", "Where and when this routine runs")}</strong>
             <span>
-              The routine definition stays in this CoWork profile. The selected execution target (
-              {form.executionTargetKind.replace(/_/g, " ")}) controls where work is sent; it does
-              not move the scheduler.
+              {t(
+                "views.routine.helpDefinition",
+                "The routine definition stays in this ThWork profile. The selected execution target ({kind}) controls where work is sent; it does not move the scheduler.",
+                { kind: form.executionTargetKind.replace(/_/g, " ") },
+              )}
             </span>
             <span>
               {cronStatus?.scheduler
-                ? `This ${cronStatus.scheduler.runnerKind === "daemon" ? "daemon" : cronStatus.scheduler.runnerKind === "desktop" ? "desktop app" : "CoWork process"}${cronStatus.scheduler.runnerHost ? ` on ${cronStatus.scheduler.runnerHost}` : ""} currently reports the scheduler as ${cronStatus.scheduler.state === "running" ? "running" : cronStatus.scheduler.state === "disabled" ? "disabled" : cronStatus.scheduler.state === "not_started" ? "not started" : "unavailable"} (observed ${new Date(cronStatus.scheduler.observedAtMs).toLocaleTimeString()} ${cronStatus.scheduler.timeZone}).`
-                : "The current process could not report scheduler availability."}{" "}
-              Another desktop or daemon using this profile is not detected here, and this status
-              cannot promise future uptime. The scheduler host must remain awake and its process
-              running.
+                ? tr(
+                    "views.routine.scheduler.statusSentence",
+                    "This {runner} currently reports the scheduler as {state}{host} (observed {time} {tz}).",
+                    {
+                      runner:
+                        cronStatus.scheduler.runnerKind === "daemon"
+                          ? tr("views.routine.scheduler.runner.daemon", "daemon")
+                          : cronStatus.scheduler.runnerKind === "desktop"
+                            ? tr("views.routine.scheduler.runner.desktop", "desktop app")
+                            : tr("views.routine.scheduler.runner.process", "ThWork process"),
+                      state:
+                        cronStatus.scheduler.state === "running"
+                          ? tr("views.routine.scheduler.state.running", "running")
+                          : cronStatus.scheduler.state === "disabled"
+                            ? tr("views.routine.scheduler.state.disabled", "disabled")
+                            : cronStatus.scheduler.state === "not_started"
+                              ? tr("views.routine.scheduler.state.notStarted", "not started")
+                              : tr("views.routine.scheduler.state.unavailable", "unavailable"),
+                      host: cronStatus.scheduler.runnerHost
+                        ? tr("views.routine.scheduler.hostOn", " on {host}", { host: cronStatus.scheduler.runnerHost })
+                        : "",
+                      time: new Date(cronStatus.scheduler.observedAtMs).toLocaleTimeString(),
+                      tz: cronStatus.scheduler.timeZone,
+                    },
+                  )
+                : tr("views.routine.scheduler.unreported", "The current process could not report scheduler availability.")}{" "}
+              {tr(
+                "views.routine.scheduler.otherHostNote",
+                "Another desktop or daemon using this profile is not detected here, and this status cannot promise future uptime. The scheduler host must remain awake and its process running.",
+              )}
             </span>
             {form.scheduleEnabled && (
               <span>
                 {form.scheduleKind === "cron"
-                  ? `Calendar schedule: ${form.scheduleExpr || "cron expression not set"}; ${form.scheduleTz.trim() ? `timezone ${form.scheduleTz.trim()}` : `scheduler process timezone ${cronStatus?.scheduler?.timeZone || "unknown"}`}.`
+                  ? t("views.routine.sched.calendar", "Calendar schedule: {expr}; {tz}.", {
+                      expr:
+                        form.scheduleExpr ||
+                        tr("views.routine.sched.noCron", "cron expression not set"),
+                      tz: form.scheduleTz.trim()
+                        ? tr("views.routine.sched.tzSet", "timezone {tz}", { tz: form.scheduleTz.trim() })
+                        : tr("views.routine.sched.tzDefault", "scheduler process timezone {tz}", {
+                            tz: cronStatus?.scheduler?.timeZone || tr("views.routine.sched.tzUnknown", "unknown"),
+                          }),
+                    })
                   : form.scheduleKind === "every"
-                    ? `Interval schedule: every ${form.scheduleEveryMinutes} minutes; saving it stores an anchor for interval boundaries.`
+                    ? t("views.routine.sched.interval", "Interval schedule: every {minutes} minutes; saving it stores an anchor for interval boundaries.", { minutes: form.scheduleEveryMinutes })
                     : form.scheduleAt
-                      ? `One-shot schedule: ${new Date(form.scheduleAt).toLocaleString()}; a newly saved time in the past has no next run.`
-                      : "Choose a future time for a one-shot schedule."}{" "}
-                Saved overdue schedules may run once after the scheduler resumes; individual missed
-                slots are not replayed.
+                      ? t("views.routine.sched.oneShot", "One-shot schedule: {date}; a newly saved time in the past has no next run.", { date: new Date(form.scheduleAt).toLocaleString() })
+                      : t("views.routine.sched.chooseFuture", "Choose a future time for a one-shot schedule.")}{" "}
+                {tr(
+                  "views.routine.sched.overdueNote",
+                  "Saved overdue schedules may run once after the scheduler resumes; individual missed slots are not replayed.",
+                )}
               </span>
             )}
             <span>
-              Approval policy: {form.approvalMode.replace(/_/g, " ")}. Review pending requests in
-              the native task or workflow record; this settings page does not enforce an approval
-              expiry. Repairing a connection does not approve a pending external action.
+              {t(
+                "views.routine.approvalNote",
+                "Approval policy: {mode}. Review pending requests in the native task or workflow record; this settings page does not enforce an approval expiry. Repairing a connection does not approve a pending external action.",
+                { mode: form.approvalMode.replace(/_/g, " ") },
+              )}
             </span>
           </div>
 
@@ -1427,7 +1468,7 @@ export function RoutineSettingsPanel({
               disabled={saving || !workspacesLoaded}
             >
               <Save size={16} />
-              {saving ? "Saving..." : "Save Routine"}
+              {saving ? t("settingsx.routine.saving", "Saving...") : t("settingsx.routine.save", "Save Routine")}
             </button>
           </div>
         </div>
@@ -1492,11 +1533,11 @@ export function RoutineSettingsPanel({
                       disabled={saving}
                     >
                       <Play size={16} />
-                      Run Now
+                      {t("settingsx.routine.runNow", "Run Now")}
                     </button>
                     <button className="settings-button" onClick={() => startEdit(routine)}>
                       <Pencil size={16} />
-                      Edit
+                      {t("settingsx.routine.edit", "Edit")}
                     </button>
                     <button
                       className="settings-button danger"
@@ -1504,7 +1545,7 @@ export function RoutineSettingsPanel({
                       disabled={saving}
                     >
                       <Trash2 size={16} />
-                      Delete
+                      {t("settingsx.routine.delete", "Delete")}
                     </button>
                   </div>
                 </div>
@@ -1539,7 +1580,7 @@ export function RoutineSettingsPanel({
                   >
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       <Link2 size={16} />
-                      <strong>API Trigger</strong>
+                      <strong>{t("views.routine.apiTrigger", "API Trigger")}</strong>
                     </div>
                     <code style={{ wordBreak: "break-all" }}>
                       {apiBaseUrl}/{apiTrigger.path || `routines/${routine.id}/${apiTrigger.id}`}
@@ -1585,11 +1626,11 @@ export function RoutineSettingsPanel({
                 )}
 
                 <div style={{ display: "grid", gap: 8 }}>
-                  <strong>Recent Runs</strong>
+                  <strong>{t("views.routine.recentRuns", "Recent Runs")}</strong>
                   {!runsLoaded ? (
-                    <div className="settings-help">Recent runs could not be loaded.</div>
+                    <div className="settings-help">{t("views.routine.runsLoadFailed", "Recent runs could not be loaded.")}</div>
                   ) : routineRuns.length === 0 ? (
-                    <div className="settings-help">No runs recorded yet.</div>
+                    <div className="settings-help">{t("settingsx.routine.noRuns", "No runs recorded yet.")}</div>
                   ) : (
                     routineRuns.map((run) => (
                       <div

@@ -16,12 +16,19 @@ import {
   splitDreams,
   type MemoryRepoDreamsApi,
 } from "./memory-repo-dreams-model";
+import { useI18n } from "../../i18n";
 
 export type DreamDiffState = { loading: boolean; text?: string; error?: string };
 
 /** The diff of a dream part in a <pre>, one span per line, + and - lines marked. */
 export function DreamDiff({ state }: { state: DreamDiffState | undefined }) {
-  if (!state || state.loading) return <div className="settings-loading">Loading the diff...</div>;
+  const { t } = useI18n();
+  if (!state || state.loading)
+    return (
+      <div className="settings-loading">
+        {t("mem.dreams.loadingDiff", "Loading the diff...")}
+      </div>
+    );
   if (state.error) {
     return (
       <div role="alert" className="memory-knowledge-error">
@@ -29,7 +36,8 @@ export function DreamDiff({ state }: { state: DreamDiffState | undefined }) {
       </div>
     );
   }
-  if (!state.text) return <div className="settings-empty">No diff available.</div>;
+  if (!state.text)
+    return <div className="settings-empty">{t("mem.dreams.noDiff", "No diff available.")}</div>;
   return (
     <pre className="memory-review-diff">
       {state.text.split("\n").map((line, index) => (
@@ -63,15 +71,22 @@ export interface MemoryRepoDreamsViewProps {
 }
 
 function PendingDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDreamSummary }) {
+  const { t } = useI18n();
   const { dream } = props;
   const review = dream.operations.filter((op) => op.decision === "review");
   const key = diffKey(dream.id, "review");
   return (
     <li className="memory-review-card" data-dream-id={dream.id}>
       <div className="memory-review-card-head">
-        <span className="settings-badge settings-badge--outline">Dream</span>
+        <span className="settings-badge settings-badge--outline">
+          {t("mem.dreams.badge", "Dream")}
+        </span>
         <span className="memory-review-title">
-          {dream.reviewCount} {dream.reviewCount === 1 ? "change" : "changes"} for review
+          {dream.reviewCount}{" "}
+          {dream.reviewCount === 1
+            ? t("mem.dreams.changeOne", "change")
+            : t("mem.dreams.changeMany", "changes")}{" "}
+          {t("mem.dreams.forReview", "for review")}
         </span>
         <span className="memory-knowledge-count">{formatRelative(dream.startedAt)}</span>
       </div>
@@ -86,12 +101,13 @@ function PendingDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDrea
                   <span className="memory-review-why">
                     {op.reason && (
                       <span>
-                        <strong>Why:</strong> {op.reason}
+                        <strong>{t("mem.dreams.why", "Why:")}</strong> {op.reason}
                       </span>
                     )}
                     {op.why && (
                       <span>
-                        <strong>Needs your review:</strong> {op.why}
+                        <strong>{t("mem.dreams.needsReview", "Needs your review:")}</strong>{" "}
+                        {op.why}
                       </span>
                     )}
                   </span>
@@ -105,7 +121,7 @@ function PendingDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDrea
         className="memory-review-evidence"
         onToggle={(event) => props.onToggleDiff(dream.id, "review", event.currentTarget.open)}
       >
-        <summary>Show the diff</summary>
+        <summary>{t("mem.dreams.showDiff", "Show the diff")}</summary>
         {props.diffs[key] !== undefined && <DreamDiff state={props.diffs[key]} />}
       </details>
       <div className="memory-knowledge-actions">
@@ -115,7 +131,9 @@ function PendingDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDrea
           disabled={props.busyId !== null}
           onClick={() => props.onAccept(dream.id)}
         >
-          {props.busyId === `accept:${dream.id}` ? "Accepting..." : "Accept"}
+          {props.busyId === `accept:${dream.id}`
+            ? t("mem.dreams.accepting", "Accepting...")
+            : t("mem.dreams.accept", "Accept")}
         </button>
         <button
           type="button"
@@ -123,7 +141,7 @@ function PendingDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDrea
           disabled={props.busyId !== null}
           onClick={() => props.onReject(dream.id)}
         >
-          Reject
+          {t("mem.dreams.reject", "Reject")}
         </button>
       </div>
     </li>
@@ -131,18 +149,28 @@ function PendingDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDrea
 }
 
 function AutomaticDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDreamSummary }) {
+  const { t } = useI18n();
   const { dream } = props;
   const applied = dream.operations.filter((op) => op.decision === "auto");
   const key = diffKey(dream.id, "auto");
   return (
     <li className="memory-review-change" data-dream-id={dream.id}>
       <div className="memory-review-card-head">
-        <span className="settings-badge settings-badge--outline">Dream</span>
+        <span className="settings-badge settings-badge--outline">
+          {t("mem.dreams.badge", "Dream")}
+        </span>
         <span className="memory-review-title">
-          {dream.autoCount} {dream.autoCount === 1 ? "change" : "changes"} applied
+          {dream.autoCount}{" "}
+          {dream.autoCount === 1
+            ? t("mem.dreams.changeOne", "change")
+            : t("mem.dreams.changeMany", "changes")}{" "}
+          {t("mem.dreams.applied", "applied")}
         </span>
         <span className="memory-knowledge-count">
-          {dream.trigger === "manual" ? "Dream now" : "Daily"}, {formatRelative(dream.startedAt)}
+          {dream.trigger === "manual"
+            ? t("mem.dreams.dreamNow", "Dream now")
+            : t("mem.dreams.daily", "Daily")},{" "}
+          {formatRelative(dream.startedAt)}
         </span>
       </div>
       {dream.summary && <div className="memory-review-proposed">{dream.summary}</div>}
@@ -163,14 +191,15 @@ function AutomaticDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDr
           className="memory-review-evidence"
           onToggle={(event) => props.onToggleDiff(dream.id, "auto", event.currentTarget.open)}
         >
-          <summary>Show the diff</summary>
+          <summary>{t("mem.dreams.showDiff", "Show the diff")}</summary>
           {props.diffs[key] !== undefined && <DreamDiff state={props.diffs[key]} />}
         </details>
       )}
       <div className="memory-knowledge-actions">
         {dream.undone ? (
           <span className="memory-knowledge-count">
-            Undone{dream.undoneAt ? ` ${formatRelative(dream.undoneAt)}` : ""}
+            {t("mem.dreams.undone", "Undone")}
+            {dream.undoneAt ? ` ${formatRelative(dream.undoneAt)}` : ""}
           </span>
         ) : (
           <button
@@ -180,15 +209,20 @@ function AutomaticDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDr
             title={
               dream.canUndo
                 ? undefined
-                : (dream.historyNote ?? "This change can no longer be undone.")
+                : (dream.historyNote ??
+                  t("mem.dreams.noUndo", "This change can no longer be undone."))
             }
             onClick={() => props.onUndo(dream.id)}
           >
-            {props.busyId === `undo:${dream.id}` ? "Undoing..." : "Undo"}
+            {props.busyId === `undo:${dream.id}`
+              ? t("mem.dreams.undoing", "Undoing...")
+              : t("mem.dreams.undo", "Undo")}
           </button>
         )}
         {!dream.canUndo && !dream.undone && dream.historyNote && (
-          <span className="memory-knowledge-count">Cannot be undone: {dream.historyNote}</span>
+          <span className="memory-knowledge-count">
+            {t("mem.dreams.cannotUndo", "Cannot be undone: {note}", { note: dream.historyNote })}
+          </span>
         )}
       </div>
     </li>
@@ -197,16 +231,20 @@ function AutomaticDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDr
 
 /** The Review tab's "Memory folder" section, without data loading (rendered in tests). */
 export function MemoryRepoDreamsView(props: MemoryRepoDreamsViewProps) {
+  const { t } = useI18n();
   const { pending, automatic } = splitDreams(props.report);
   return (
     <div className="memory-knowledge memory-review memory-review-folder">
       <section className="memory-knowledge-group" data-group="memory-folder">
         <h4>
-          Memory folder <span className="memory-knowledge-count">{pending.length}</span>
+          {t("mem.dreams.memoryFolder", "Memory folder")}{" "}
+          <span className="memory-knowledge-count">{pending.length}</span>
         </h4>
         <p className="settings-form-hint">
-          Dreams keep the memory folder accurate. Safe changes are committed automatically and can
-          be undone; changes to what you wrote, to MEMORY.md or from the inbox wait here.
+          {t(
+            "mem.dreams.hint",
+            "Dreams keep the memory folder accurate. Safe changes are committed automatically and can be undone; changes to what you wrote, to MEMORY.md or from the inbox wait here.",
+          )}
         </p>
         {props.notice && (
           <div role="status" className="memory-knowledge-notice">
@@ -219,11 +257,15 @@ export function MemoryRepoDreamsView(props: MemoryRepoDreamsViewProps) {
           </div>
         )}
         {props.loading && !props.report ? (
-          <div className="settings-loading">Loading dreams...</div>
+          <div className="settings-loading">
+            {t("mem.dreams.loadingDreams", "Loading dreams...")}
+          </div>
         ) : (
           <>
             {pending.length === 0 ? (
-              <div className="settings-empty">No dream proposals waiting for review.</div>
+              <div className="settings-empty">
+                {t("mem.dreams.noProposals", "No dream proposals waiting for review.")}
+              </div>
             ) : (
               <ul className="memory-knowledge-list">
                 {pending.map((dream) => (
@@ -234,7 +276,7 @@ export function MemoryRepoDreamsView(props: MemoryRepoDreamsViewProps) {
             {automatic.length > 0 && (
               <>
                 <h4>
-                  Recent dream changes{" "}
+                  {t("mem.dreams.recentChanges", "Recent dream changes")}{" "}
                   <span className="memory-knowledge-count">{automatic.length}</span>
                 </h4>
                 <ul className="memory-knowledge-list">
@@ -267,6 +309,7 @@ export function MemoryRepoDreamsSection({
   /** Called with the number of dreams waiting for review whenever it is (re)loaded. */
   onCountChange?: (count: number) => void;
 }) {
+  const { t } = useI18n();
   const available = hasHostMethods(...MEMORY_REPO_DREAM_METHODS);
   const [report, setReport] = useState<MemoryRepoDreamsReport | null>(null);
   const [loading, setLoading] = useState(false);
@@ -286,11 +329,16 @@ export function MemoryRepoDreamsSection({
       onCountChange?.(next.pendingReviews);
     } catch (loadError) {
       if (current !== generation.current) return;
-      setError(dreamErrorMessage(loadError, "Failed to load the dreams."));
+      setError(
+        dreamErrorMessage(
+          loadError,
+          t("mem.dreams.loadError", "Failed to load the dreams."),
+        ),
+      );
     } finally {
       if (current === generation.current) setLoading(false);
     }
-  }, [api, onCountChange]);
+  }, [api, onCountChange, t]);
 
   useEffect(() => {
     if (available) void load();
@@ -308,7 +356,10 @@ export function MemoryRepoDreamsSection({
           ...prev,
           [key]: {
             loading: false,
-            error: dreamErrorMessage(diffError, "Failed to load the diff."),
+            error: dreamErrorMessage(
+              diffError,
+              t("mem.dreams.diffError", "Failed to load the diff."),
+            ),
           },
         })),
       );
@@ -325,9 +376,18 @@ export function MemoryRepoDreamsSection({
     try {
       const result = await run();
       if (result.ok) setNotice(done);
-      else setError(result.error || "The memory folder did not change.");
+      else
+        setError(
+          result.error ||
+            t("mem.dreams.noChange", "The memory folder did not change."),
+        );
     } catch (actionError) {
-      setError(dreamErrorMessage(actionError, "The memory folder did not change."));
+      setError(
+        dreamErrorMessage(
+          actionError,
+          t("mem.dreams.noChange", "The memory folder did not change."),
+        ),
+      );
     } finally {
       setBusyId(null);
       setDiffs({});
@@ -347,13 +407,25 @@ export function MemoryRepoDreamsSection({
       diffs={diffs}
       onToggleDiff={toggleDiff}
       onAccept={(id) =>
-        void act(`accept:${id}`, () => api().acceptMemoryRepoDream(id), "Dream changes accepted.")
+        void act(
+          `accept:${id}`,
+          () => api().acceptMemoryRepoDream(id),
+          t("mem.dreams.accepted", "Dream changes accepted."),
+        )
       }
       onReject={(id) =>
-        void act(`reject:${id}`, () => api().rejectMemoryRepoDream(id), "Dream changes rejected.")
+        void act(
+          `reject:${id}`,
+          () => api().rejectMemoryRepoDream(id),
+          t("mem.dreams.rejected", "Dream changes rejected."),
+        )
       }
       onUndo={(id) =>
-        void act(`undo:${id}`, () => api().undoMemoryRepoDream(id), "Dream changes undone.")
+        void act(
+          `undo:${id}`,
+          () => api().undoMemoryRepoDream(id),
+          t("mem.dreams.undoneNotice", "Dream changes undone."),
+        )
       }
     />
   );

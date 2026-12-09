@@ -3,6 +3,7 @@ import type { Workspace, WorkspaceKitStatus } from "../../../shared/types";
 import { isBrowserHost } from "../../host/browser-capabilities";
 import { FileViewer } from "../FileViewer";
 import { SettingsBadge, SettingsRow } from "./SettingsRow";
+import { useI18n } from "../../i18n";
 
 function formatTimestamp(timestamp?: number): string | null {
   if (!timestamp) return null;
@@ -37,6 +38,7 @@ export function WorkspaceKitPanel({
   workspace: Workspace;
   onError: (message: string) => void;
 }) {
+  const { t } = useI18n();
   const workspaceId = workspace.id;
   const [status, setStatus] = useState<WorkspaceKitStatus | null>(null);
   const [loading, setLoading] = useState(false);
@@ -70,11 +72,17 @@ export function WorkspaceKitPanel({
       const next = await window.electronAPI.getWorkspaceKitStatus(workspaceId);
       if (alive.current) setStatus(next);
     } catch (error) {
-      if (alive.current) report.current(errorText(error, "Failed to load workspace kit status."));
+      if (alive.current)
+        report.current(
+          errorText(
+            error,
+            t("mem.kit.loadError", "Failed to load workspace kit status."),
+          ),
+        );
     } finally {
       if (alive.current) setLoading(false);
     }
-  }, [workspaceId]);
+  }, [workspaceId, t]);
 
   useEffect(() => {
     void refresh();
@@ -90,7 +98,13 @@ export function WorkspaceKitPanel({
       });
       if (alive.current) setStatus(next);
     } catch (error) {
-      if (alive.current) report.current(errorText(error, "Failed to initialize workspace kit."));
+      if (alive.current)
+        report.current(
+          errorText(
+            error,
+            t("mem.kit.initError", "Failed to initialize workspace kit."),
+          ),
+        );
     } finally {
       if (alive.current) setBusy(false);
     }
@@ -105,7 +119,13 @@ export function WorkspaceKitPanel({
       if (alive.current) setNewProjectId("");
       await refresh();
     } catch (error) {
-      if (alive.current) report.current(errorText(error, "Failed to create project folder."));
+      if (alive.current)
+        report.current(
+          errorText(
+            error,
+            t("mem.kit.createError", "Failed to create project folder."),
+          ),
+        );
     } finally {
       if (alive.current) setBusy(false);
     }
@@ -121,7 +141,12 @@ export function WorkspaceKitPanel({
         throw new Error("Workspace kit file could not be opened.");
     } catch (error) {
       if (alive.current)
-        report.current(errorText(error, "Workspace kit file could not be opened."));
+        report.current(
+          errorText(
+            error,
+            t("mem.kit.openError", "Workspace kit file could not be opened."),
+          ),
+        );
     }
   };
 
@@ -137,9 +162,12 @@ export function WorkspaceKitPanel({
         />
       )}
       <SettingsRow
-        label="Kit preset"
+        label={t("mem.kit.preset", "Kit preset")}
         htmlFor="memory-kit-preset"
-        hint="Venture operator also seeds company, KPI and operating-loop files."
+        hint={t(
+          "mem.kit.presetHint",
+          "Venture operator also seeds company, KPI and operating-loop files.",
+        )}
       >
         <select
           id="memory-kit-preset"
@@ -149,16 +177,20 @@ export function WorkspaceKitPanel({
             setPreset(event.target.value === "venture_operator" ? "venture_operator" : "default")
           }
         >
-          <option value="default">Default workspace kit</option>
-          <option value="venture_operator">Venture operator kit</option>
+          <option value="default">
+            {t("mem.kit.defaultKit", "Default workspace kit")}
+          </option>
+          <option value="venture_operator">
+            {t("mem.kit.ventureKit", "Venture operator kit")}
+          </option>
         </select>
       </SettingsRow>
 
       <SettingsRow
-        label="Workspace kit"
+        label={t("mem.kit.workspaceKit", "Workspace kit")}
         hint={
           <>
-            Creates the recommended <code>.cowork/</code> files for shared, durable context.
+            {t("mem.kit.kitHint", "Creates the recommended .cowork/ files for shared, durable context.")}
           </>
         }
         below={
@@ -166,19 +198,27 @@ export function WorkspaceKitPanel({
             <div className="workspace-kit-status">
               <div className="memory-hub-stack-wrap">
                 <SettingsBadge tone={status.hasKitDir ? "success" : "warning"}>
-                  {status.hasKitDir ? ".cowork ready" : ".cowork missing"}
+                  {status.hasKitDir
+                    ? t("mem.kit.ready", ".cowork ready")
+                    : t("mem.kit.missing", ".cowork missing")}
                 </SettingsBadge>
                 <SettingsBadge tone={status.missingCount > 0 ? "error" : "success"}>
-                  {status.missingCount} missing
+                  {status.missingCount} {t("mem.kit.missingCount", "missing")}
                 </SettingsBadge>
                 <SettingsBadge tone={health.errorCount > 0 ? "error" : "neutral"}>
-                  {health.errorCount} lint error{health.errorCount === 1 ? "" : "s"}
+                  {health.errorCount}{" "}
+                  {health.errorCount === 1
+                    ? t("mem.kit.lintError", "lint error")
+                    : t("mem.kit.lintErrors", "lint errors")}
                 </SettingsBadge>
                 <SettingsBadge tone={health.warningCount > 0 ? "warning" : "neutral"}>
-                  {health.warningCount} warning{health.warningCount === 1 ? "" : "s"}
+                  {health.warningCount}{" "}
+                  {health.warningCount === 1
+                    ? t("mem.kit.warning", "warning")
+                    : t("mem.kit.warnings", "warnings")}
                 </SettingsBadge>
                 <SettingsBadge tone={health.staleCount > 0 ? "warning" : "neutral"}>
-                  {health.staleCount} stale
+                  {health.staleCount} {t("mem.kit.stale", "stale")}
                 </SettingsBadge>
                 {onboarding && (
                   <SettingsBadge
@@ -191,22 +231,24 @@ export function WorkspaceKitPanel({
                     }
                   >
                     {onboarding.onboardingCompletedAt
-                      ? "Onboarding completed"
+                      ? t("mem.kit.onboardingDone", "Onboarding completed")
                       : onboarding.bootstrapPresent
-                        ? "Bootstrap active"
-                        : "Bootstrap missing"}
+                        ? t("mem.kit.bootstrapActive", "Bootstrap active")
+                        : t("mem.kit.bootstrapMissing", "Bootstrap missing")}
                   </SettingsBadge>
                 )}
               </div>
               <p className="settings-form-hint">
                 {status.workspacePath ? `${status.workspacePath} · ` : ""}
                 {onboarding?.bootstrapSeededAt
-                  ? `Bootstrap seeded ${formatTimestamp(onboarding.bootstrapSeededAt)}`
-                  : "Bootstrap not yet seeded"}
+                  ? t("mem.kit.bootstrapped", "Bootstrap seeded {date}", {
+                      date: formatTimestamp(onboarding.bootstrapSeededAt) ?? "",
+                    })
+                  : t("mem.kit.notSeeded", "Bootstrap not yet seeded")}
               </p>
               {status.files.length > 0 && (
                 <details className="memory-settings-details">
-                  <summary>Show kit files</summary>
+                  <summary>{t("mem.kit.showFiles", "Show kit files")}</summary>
                   <ul className="memory-sources-list">
                     {status.files.map((file) => {
                       const warningCount =
@@ -217,10 +259,14 @@ export function WorkspaceKitPanel({
                       const sizeLabel = formatBytes(file.sizeBytes);
                       const metadata = [
                         file.title,
-                        modifiedAt ? `updated ${modifiedAt}` : null,
+                        modifiedAt
+                          ? t("mem.kit.updated", "updated {date}", { date: modifiedAt })
+                          : null,
                         sizeLabel,
                         typeof file.revisionCount === "number"
-                          ? `${file.revisionCount} revision${file.revisionCount === 1 ? "" : "s"}`
+                          ? t("mem.kit.revisions", "{count} revision(s)", {
+                              count: file.revisionCount,
+                            })
                           : null,
                       ].filter(Boolean);
                       return (
@@ -239,12 +285,16 @@ export function WorkspaceKitPanel({
                               )}
                             </div>
                             {metadata.length > 0 && (
-                              <div className="memory-sources-item-meta">{metadata.join(" · ")}</div>
+                              <div className="memory-sources-item-meta">
+                                {metadata.join(" · ")}
+                              </div>
                             )}
                             {file.issues && file.issues.length > 0 && (
                               <ul className="workspace-kit-issues">
                                 {file.issues.map((issue) => (
-                                  <li key={`${file.relPath}:${issue.code}:${issue.message}`}>
+                                  <li
+                                    key={`${file.relPath}:${issue.code}:${issue.message}`}
+                                  >
                                     <strong
                                       className={
                                         issue.level === "error"
@@ -262,17 +312,27 @@ export function WorkspaceKitPanel({
                           </div>
                           <div className="memory-sources-item-actions">
                             <SettingsBadge tone={file.exists ? "success" : "error"}>
-                              {file.exists ? "OK" : "Missing"}
+                              {file.exists ? "OK" : t("mem.kit.fileMissing", "Missing")}
                             </SettingsBadge>
-                            {file.stale && <SettingsBadge tone="warning">stale</SettingsBadge>}
+                            {file.stale && (
+                              <SettingsBadge tone="warning">
+                                {t("mem.kit.stale", "stale")}
+                              </SettingsBadge>
+                            )}
                             {errorCount > 0 && (
                               <SettingsBadge tone="error">
-                                {errorCount} error{errorCount === 1 ? "" : "s"}
+                                {errorCount}{" "}
+                                {errorCount === 1
+                                  ? t("mem.kit.err", "error")
+                                  : t("mem.kit.errs", "errors")}
                               </SettingsBadge>
                             )}
                             {warningCount > 0 && (
                               <SettingsBadge tone="warning">
-                                {warningCount} warning{warningCount === 1 ? "" : "s"}
+                                {warningCount}{" "}
+                                {warningCount === 1
+                                  ? t("mem.kit.warn", "warning")
+                                  : t("mem.kit.warns", "warnings")}
                               </SettingsBadge>
                             )}
                           </div>
@@ -292,7 +352,7 @@ export function WorkspaceKitPanel({
           onClick={() => void refresh()}
           disabled={loading || busy}
         >
-          {loading ? "Refreshing…" : "Refresh"}
+          {loading ? t("mem.kit.refreshing", "Refreshing…") : t("mem.kit.refresh", "Refresh")}
         </button>
         <button
           type="button"
@@ -300,14 +360,17 @@ export function WorkspaceKitPanel({
           onClick={() => void initialize()}
           disabled={busy}
         >
-          {busy ? "Working…" : "Initialize"}
+          {busy ? t("mem.kit.working", "Working…") : t("mem.kit.initialize", "Initialize")}
         </button>
       </SettingsRow>
 
       <SettingsRow
-        label="Projects"
+        label={t("mem.kit.projects", "Projects")}
         htmlFor="memory-kit-project"
-        hint="Adds a project folder with its own context files under .cowork/projects."
+        hint={t(
+          "mem.kit.projectsHint",
+          "Adds a project folder with its own context files under .cowork/projects.",
+        )}
         below={
           <div className="memory-settings-inline-field">
             <input
@@ -315,7 +378,7 @@ export function WorkspaceKitPanel({
               className="settings-input"
               value={newProjectId}
               onChange={(event) => setNewProjectId(event.target.value)}
-              placeholder="New project id (e.g. website-redesign)"
+              placeholder={t("mem.kit.projectPlaceholder", "New project id (e.g. website-redesign)")}
             />
             <button
               type="button"
@@ -323,13 +386,19 @@ export function WorkspaceKitPanel({
               onClick={() => void createProject()}
               disabled={busy || !newProjectId.trim()}
             >
-              Create project
+              {t("mem.kit.createProject", "Create project")}
             </button>
           </div>
         }
       />
 
-      <SettingsRow label="Kit files" hint="Open the workspace's profile, memory and design notes.">
+      <SettingsRow
+        label={t("mem.kit.kitFiles", "Kit files")}
+        hint={t(
+          "mem.kit.kitFilesHint",
+          "Open the workspace's profile, memory and design notes.",
+        )}
+      >
         {KIT_FILES.map((relPath) => (
           <button
             key={relPath}
@@ -338,7 +407,7 @@ export function WorkspaceKitPanel({
             onClick={() => void openFile(relPath)}
             disabled={busy}
           >
-            Open {relPath.replace(".cowork/", "")}
+            {t("mem.kit.open", "Open {name}", { name: relPath.replace(".cowork/", "") })}
           </button>
         ))}
       </SettingsRow>

@@ -4,6 +4,7 @@ import { invokeMcpApi } from "../host/browser-mcp-bridge";
 import { EventGateSettings } from "./EventGate/EventGateSettings";
 import { formatCount } from "../utils/plural";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
+import { tr, useI18n } from "../i18n";
 
 interface TriggerCondition {
   field: string;
@@ -233,6 +234,7 @@ export const EventTriggersPanel: React.FC<{
   workspaceId?: string;
   focusTriggerId?: string;
 }> = ({ workspaceId, focusTriggerId }) => {
+  const { t } = useI18n();
   const [triggers, setTriggers] = useState<EventTrigger[]>([]);
   const [triggersLoaded, setTriggersLoaded] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -525,14 +527,14 @@ export const EventTriggersPanel: React.FC<{
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Zap size={18} style={{ color: "var(--color-accent)" }} />
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--color-text)" }}>
-            Event Triggers
+            {t("views.eventtriggers.title", "Event Triggers")}
           </h3>
           <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
-            {triggers.length} trigger{triggers.length !== 1 ? "s" : ""}
+            {t("views.eventtriggers.triggerCount", "{count} trigger{plural}", { count: triggers.length, plural: triggers.length !== 1 ? "s" : "" })}
           </span>
         </div>
         <button onClick={() => setShowForm(!showForm)} className="settings-button small">
-          <Plus size={14} /> Add Trigger
+          <Plus size={14} /> {t("settingsx.eventtriggers.add", "Add Trigger")}
         </button>
       </div>
 
@@ -563,7 +565,7 @@ export const EventTriggersPanel: React.FC<{
               className="settings-input"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Urgent deploy alert"
+              placeholder={t("views.eventtriggers.ph.alertExample", "e.g. Urgent deploy alert")}
               style={{ marginBottom: 0 }}
             />
           </div>
@@ -600,7 +602,7 @@ export const EventTriggersPanel: React.FC<{
             >
               {SOURCES.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {t(`views.eventtriggers.source.${s.value}`, s.label)}
                 </option>
               ))}
             </select>
@@ -631,7 +633,7 @@ export const EventTriggersPanel: React.FC<{
                   onChange={(e) => upsertCondition("serverId", e.target.value)}
                   className="settings-select event-triggers-select"
                 >
-                  <option value="">Any connected server</option>
+                  <option value="">{t("views.eventtriggers.opt.anyServer", "Any connected server")}</option>
                   {mcpServers.map((server) => (
                     <option key={server.id} value={server.id}>
                       {server.name} ({server.status})
@@ -648,14 +650,14 @@ export const EventTriggersPanel: React.FC<{
                     marginBottom: 4,
                   }}
                 >
-                  Resource URI filter
+                  {t("views.eventtriggers.resourceUriFilter", "Resource URI filter")}
                 </label>
                 <input
                   type="text"
                   className="settings-input"
                   value={getConditionValue("resourceUri")}
                   onChange={(e) => upsertCondition("resourceUri", e.target.value, "contains")}
-                  placeholder="e.g. jira://issue/PROJ-123"
+                  placeholder={t("views.eventtriggers.ph.jiraExample", "e.g. jira://issue/PROJ-123")}
                   style={{ marginBottom: 0 }}
                 />
               </div>
@@ -674,7 +676,7 @@ export const EventTriggersPanel: React.FC<{
                     setMcpEventName("");
                   }}
                 >
-                  <option value="">Select a connected server</option>
+                  <option value="">{t("views.eventtriggers.opt.selectServer", "Select a connected server")}</option>
                   {mcpServers
                     .filter((server) => server.status === "connected")
                     .map((server) => (
@@ -695,7 +697,7 @@ export const EventTriggersPanel: React.FC<{
                     setMcpMode(event?.delivery.includes("poll") ? "poll" : "webhook");
                   }}
                 >
-                  <option value="">Select an event</option>
+                  <option value="">{t("views.eventtriggers.opt.selectEvent", "Select an event")}</option>
                   {mcpEvents
                     .filter(
                       (event) =>
@@ -741,17 +743,17 @@ export const EventTriggersPanel: React.FC<{
               </label>
               {mcpMode === "webhook" && (
                 <label style={{ fontSize: 12 }}>
-                  Public HTTPS callback base URL
+                  {t("views.eventtriggers.callbackBaseUrl", "Public HTTPS callback base URL")}
                   <input
                     className="settings-input"
                     value={mcpCallbackUrl}
                     onChange={(e) => setMcpCallbackUrl(e.target.value)}
-                    placeholder="https://your-domain.example"
+                    placeholder={t("views.eventtriggers.ph.domainExample", "https://your-domain.example")}
                   />
                   <span style={{ color: "var(--color-text-muted)" }}>
                     {mcpReceiverPort
-                      ? `Forward /mcp-events/* to 127.0.0.1:${mcpReceiverPort}. CoWork verifies signed deliveries.`
-                      : "The webhook receiver is unavailable. Resolve its port conflict before configuring callback forwarding."}
+                        ? t("views.eventtriggers.callbackPortHint", "Forward /mcp-events/* to 127.0.0.1:{port}. ThWork verifies signed deliveries.", { port: mcpReceiverPort })
+                        : t("views.eventtriggers.webhookUnavailable", "The webhook receiver is unavailable. Resolve its port conflict before configuring callback forwarding.")}
                   </span>
                 </label>
               )}
@@ -795,7 +797,7 @@ export const EventTriggersPanel: React.FC<{
                   >
                     {OPERATORS.map((o) => (
                       <option key={o.value} value={o.value}>
-                        {o.label}
+                        {t(`views.eventtriggers.op.${o.value}`, o.label)}
                       </option>
                     ))}
                   </select>
@@ -804,14 +806,14 @@ export const EventTriggersPanel: React.FC<{
                     className="settings-input"
                     value={c.value}
                     onChange={(e) => updateCondition(i, { value: e.target.value })}
-                    placeholder="value"
+                    placeholder={t("views.eventtriggers.ph.value", "value")}
                     style={{ flex: 2, marginBottom: 0 }}
                   />
                   {conditions.length > 1 && (
                     <button
                       onClick={() => removeCondition(i)}
-                      aria-label="Remove condition"
-                      title="Remove condition"
+                      aria-label={t("views.eventtriggers.removeCondition", "Remove condition")}
+                      title={t("views.eventtriggers.removeCondition", "Remove condition")}
                       style={{
                         background: "none",
                         border: "none",
@@ -860,8 +862,8 @@ export const EventTriggersPanel: React.FC<{
               className="settings-select event-triggers-select"
               style={{ marginBottom: 6 }}
             >
-              <option value="create_task">Create task</option>
-              <option value="wake_agent">Wake agent</option>
+              <option value="create_task">{t("views.eventtriggers.opt.createTask", "Create task")}</option>
+              <option value="wake_agent">{t("views.eventtriggers.opt.wakeAgent", "Wake agent")}</option>
             </select>
             {source === "mcp_event" && actionType === "create_task" && (
               <div style={{ display: "grid", gap: 6, marginBottom: 8 }}>
@@ -870,15 +872,15 @@ export const EventTriggersPanel: React.FC<{
                   value={runMode}
                   onChange={(e) => setRunMode(e.target.value as "new_task" | "thread_follow_up")}
                 >
-                  <option value="new_task">Start a new task</option>
-                  <option value="thread_follow_up">Continue an existing task</option>
+                  <option value="new_task">{t("views.eventtriggers.opt.startNewTask", "Start a new task")}</option>
+                  <option value="thread_follow_up">{t("views.eventtriggers.opt.continueTask", "Continue an existing task")}</option>
                 </select>
                 {runMode === "thread_follow_up" && (
                   <input
                     className="settings-input"
                     value={targetTaskId}
                     onChange={(e) => setTargetTaskId(e.target.value)}
-                    placeholder="Task ID to continue"
+                    placeholder={t("views.eventtriggers.ph.taskId", "Task ID to continue")}
                   />
                 )}
               </div>
@@ -888,7 +890,7 @@ export const EventTriggersPanel: React.FC<{
               className="settings-input"
               value={actionTitle}
               onChange={(e) => setActionTitle(e.target.value)}
-              placeholder="Task title"
+              placeholder={t("views.eventtriggers.ph.taskTitle", "Task title")}
               style={{ marginBottom: 6 }}
               disabled={actionType === "wake_agent"}
             />
@@ -898,7 +900,7 @@ export const EventTriggersPanel: React.FC<{
                 className="settings-input"
                 value={actionAgentRoleId}
                 onChange={(e) => setActionAgentRoleId(e.target.value)}
-                placeholder="Agent role ID"
+                placeholder={t("views.eventtriggers.ph.roleId", "Agent role ID")}
                 style={{ marginBottom: 6 }}
               />
             )}
@@ -906,7 +908,7 @@ export const EventTriggersPanel: React.FC<{
               className="settings-input"
               value={actionPrompt}
               onChange={(e) => setActionPrompt(e.target.value)}
-              placeholder="Task prompt (use {{event.subject}}, {{event.threadId}}, {{event.primaryContactEmail}} for variables)"
+              placeholder={t("views.eventtriggers.ph.taskPrompt", "Task prompt (use {{event.subject}}, {{event.threadId}}, {{event.primaryContactEmail}} for variables)")}
               rows={3}
               style={{
                 resize: "vertical",
@@ -922,14 +924,14 @@ export const EventTriggersPanel: React.FC<{
               </span>
             )}
             <button className="settings-button" onClick={() => setShowForm(false)}>
-              Cancel
+              {t("settingsx.eventtriggers.cancel", "Cancel")}
             </button>
             <button
               onClick={handleAdd}
               disabled={!name.trim() || (actionType === "wake_agent" && !actionAgentRoleId.trim())}
               className="settings-button primary"
             >
-              Create Trigger
+              {t("settingsx.eventtriggers.create", "Create Trigger")}
             </button>
           </div>
         </div>
@@ -1058,7 +1060,9 @@ export const EventTriggersPanel: React.FC<{
                           color: status.error ? "var(--color-danger)" : "var(--color-text-muted)",
                         }}
                       >
-                        Subscription: {status.status}
+                        {tr("views.eventtriggers.subscriptionLabel", "Subscription: {status}", {
+                          status: status.status,
+                        })}
                         {status.error ? ` — ${status.error}` : ""}
                       </div>
                     )
@@ -1068,8 +1072,8 @@ export const EventTriggersPanel: React.FC<{
             <button
               onClick={() => loadHistory(t.id)}
               aria-expanded={expandedHistory === t.id}
-              aria-label={`History for ${t.name}`}
-              title="History"
+              aria-label={tr("views.eventtriggers.historyFor", "History for {name}", { name: t.name })}
+              title={tr("views.eventtriggers.history", "History")}
               style={{
                 background: "none",
                 border: "none",
@@ -1082,8 +1086,8 @@ export const EventTriggersPanel: React.FC<{
             </button>
             <button
               onClick={() => deleteTrigger(t.id)}
-              aria-label={`Delete ${t.name}`}
-              title="Delete"
+              aria-label={tr("views.eventtriggers.deleteFor", "Delete {name}", { name: t.name })}
+              title={tr("views.eventtriggers.delete", "Delete")}
               style={{
                 background: "none",
                 border: "none",
@@ -1105,7 +1109,7 @@ export const EventTriggersPanel: React.FC<{
               }}
             >
               {history.length === 0 ? (
-                <div style={{ fontSize: 11, color: "var(--color-text-muted)" }}>No history yet</div>
+                <div style={{ fontSize: 11, color: "var(--color-text-muted)" }}>{tr("settingsx.eventtriggers.noHistory", "No history yet")}</div>
               ) : (
                 history.slice(0, 10).map((h) => (
                   <div

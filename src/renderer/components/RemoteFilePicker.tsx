@@ -1,6 +1,7 @@
 import { ModalDialog } from "./ModalDialog";
 import { useState, useEffect, useCallback } from "react";
 import { Folder, File, ChevronRight, ArrowLeft, Loader2 } from "lucide-react";
+import { useI18n } from "../i18n";
 
 export interface RemoteFileEntry {
   name: string;
@@ -28,6 +29,7 @@ export function RemoteFilePicker({
   onSelect,
   onCancel,
 }: RemoteFilePickerProps) {
+  const { t } = useI18n();
   const [selectedWorkspace, setSelectedWorkspace] = useState<RemoteWorkspace>(
     workspaces[0] ?? { id: "", name: "" },
   );
@@ -52,11 +54,11 @@ export function RemoteFilePicker({
       if (res?.ok && Array.isArray(res.files)) {
         setFiles(res.files);
       } else {
-        setError(res?.error || "Failed to list files");
+        setError(res?.error || t("art.rfp.listError", "Failed to list files"));
         setFiles([]);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to list files");
+      setError(err instanceof Error ? err.message : t("art.rfp.listError", "Failed to list files"));
       setFiles([]);
     } finally {
       setLoading(false);
@@ -174,7 +176,7 @@ export function RemoteFilePicker({
           ) : error ? (
             <div className="remote-file-picker-error">
               {error.includes("Unknown method") || error.includes("file.listDirectory")
-                ? "File selection requires the remote device to be updated. Please update CoWork on the remote device (e.g. Mac Mini) to the latest version, then try again."
+                ? "File selection requires the remote device to be updated. Please update ThWork on the remote device (e.g. Mac Mini) to the latest version, then try again."
                 : error}
             </div>
           ) : (

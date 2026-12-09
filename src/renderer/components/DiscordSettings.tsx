@@ -2,12 +2,14 @@ import { useState, useEffect, useCallback } from "react";
 import { ChannelOwnerSettings } from "./ChannelOwnerSettings";
 import { ChannelData, ChannelUserData, SecurityMode } from "../../shared/types";
 import { ChannelSpecializationSettings } from "./ChannelSpecializationSettings";
+import { useI18n } from "../i18n";
 
 interface DiscordSettingsProps {
   onStatusChange?: (connected: boolean) => void;
 }
 
 export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
+  const { t } = useI18n();
   const [channel, setChannel] = useState<ChannelData | null>(null);
   const [users, setUsers] = useState<ChannelUserData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -193,7 +195,7 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading Discord settings...</div>;
+    return <div className="settings-loading">{t("settingsx.discord.loading", "Loading Discord settings...")}</div>;
   }
 
   // No channel configured yet
@@ -201,24 +203,24 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
     return (
       <div className="discord-settings">
         <div className="settings-section">
-          <h3>Connect Discord Bot</h3>
+          <h3>{t("settingsx.discord.connectTitle", "Connect Discord Bot")}</h3>
           <p className="settings-description">
-            Create a bot in the Discord Developer Portal, then enter the credentials here.
+            {t("settingsx.discord.connectDesc", "Create a bot in the Discord Developer Portal, then enter the credentials here.")}
           </p>
 
           <div className="settings-field">
-            <label>Bot Name</label>
+            <label>{t("intg.discord.lblBotName", "Bot Name")}</label>
             <input
               type="text"
               className="settings-input"
-              placeholder="My CoWork Bot"
+              placeholder="My ThWork Bot"
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />
           </div>
 
           <div className="settings-field">
-            <label>Application ID</label>
+            <label>{t("intg.discord.lblAppId", "Application ID")}</label>
             <input
               type="text"
               className="settings-input"
@@ -227,12 +229,12 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
               onChange={(e) => setApplicationId(e.target.value)}
             />
             <p className="settings-hint">
-              Found in Discord Developer Portal under your application's General Information
+              {t("intg.discord.hintAppId", "Found in Discord Developer Portal under your application's General Information")}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Bot Token</label>
+            <label>{t("intg.discord.lblBotToken", "Bot Token")}</label>
             <input
               type="password"
               className="settings-input"
@@ -241,12 +243,12 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
               onChange={(e) => setBotToken(e.target.value)}
             />
             <p className="settings-hint">
-              Found in Discord Developer Portal under your application's Bot section
+              {t("intg.discord.hintBotToken", "Found in Discord Developer Portal under your application's Bot section")}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Guild IDs (Optional)</label>
+            <label>{t("intg.discord.lblGuildIds", "Guild IDs (Optional)")}</label>
             <input
               type="text"
               className="settings-input"
@@ -255,35 +257,35 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
               onChange={(e) => setGuildIds(e.target.value)}
             />
             <p className="settings-hint">
-              Comma-separated server IDs for instant slash command registration. Leave empty for
-              global commands (takes up to 1 hour to propagate).
+              {t("intg.discord.hintGuildIds", "Comma-separated server IDs for instant slash command registration. Leave empty for global commands (takes up to 1 hour to propagate).")}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Security Mode</label>
+            <label>{t("intg.discord.lblSecurityMode", "Security Mode")}</label>
             <select
               className="settings-select"
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">Pairing Code (Recommended)</option>
-              <option value="allowlist">Allowlist Only</option>
-              <option value="open">Open (Anyone can use)</option>
+              <option value="pairing">{t("intg.discord.opt.pairingRec", "Pairing Code (Recommended)")}</option>
+              <option value="allowlist">{t("intg.discord.opt.allowlistOnly", "Allowlist Only")}</option>
+              <option value="open">{t("intg.discord.opt.openAnyone", "Open (Anyone can use)")}</option>
             </select>
             <p className="settings-hint">
               {securityMode === "pairing" &&
-                "Users must enter a code generated in this app to use the bot"}
-              {securityMode === "allowlist" && "Only pre-approved Discord user IDs can use the bot"}
+                t("intg.discord.hintPairing", "Users must enter a code generated in this app to use the bot")}
+              {securityMode === "allowlist" &&
+                t("intg.discord.hintAllowlist", "Only pre-approved Discord user IDs can use the bot")}
               {securityMode === "open" &&
-                "Anyone who messages the bot can use it (not recommended)"}
+                t("intg.discord.hintOpen", "Anyone who messages the bot can use it (not recommended)")}
             </p>
           </div>
 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>Connected as {testResult.botUsername}</>
+                <>{testResult.botUsername ? t("intg.discord.connectedAs", "Connected as {name}", { name: testResult.botUsername }) : t("intg.discord.connectedAs", "Connected as {name}", {})} </>
               ) : (
                 <>{testResult.error}</>
               )}
@@ -295,12 +297,12 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
             onClick={handleAddChannel}
             disabled={saving || !botToken.trim() || !applicationId.trim()}
           >
-            {saving ? "Adding..." : "Add Discord Bot"}
+            {saving ? t("settingsx.discord.adding", "Adding...") : t("settingsx.discord.add", "Add Discord Bot")}
           </button>
         </div>
 
         <div className="settings-section">
-          <h4>Setup Instructions</h4>
+          <h4>{t("intg.discord.setupInstructions", "Setup Instructions")}</h4>
           <ol className="setup-instructions">
             <li>
               Go to{" "}
@@ -337,10 +339,10 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
               {channel.botUsername && <span className="bot-username">{channel.botUsername}</span>}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-              {channel.status === "connected" && "Connected"}
-              {channel.status === "connecting" && "Connecting..."}
-              {channel.status === "disconnected" && "Disconnected"}
-              {channel.status === "error" && "Error"}
+              {channel.status === "connected" && t("intg.discord.st.connected", "Connected")}
+              {channel.status === "connecting" && t("intg.discord.st.connecting", "Connecting...")}
+              {channel.status === "disconnected" && t("intg.discord.st.disconnected", "Disconnected")}
+              {channel.status === "error" && t("intg.discord.st.error", "Error")}
             </div>
           </div>
           <div className="channel-actions">
@@ -349,55 +351,55 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
               onClick={handleToggleEnabled}
               disabled={saving}
             >
-              {channel.enabled ? "Disable" : "Enable"}
+              {channel.enabled ? t("settingsx.discord.disable", "Disable") : t("settingsx.discord.enable", "Enable")}
             </button>
             <button
               className="button-secondary"
               onClick={handleTestConnection}
               disabled={testing || !channel.enabled}
             >
-              {testing ? "Testing..." : "Test"}
+              {testing ? t("settingsx.discord.testing", "Testing...") : t("settingsx.discord.test", "Test")}
             </button>
             <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
-              Remove
+              {t("settingsx.discord.remove", "Remove")}
             </button>
           </div>
         </div>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? <>Connection successful</> : <>{testResult.error}</>}
+            {testResult.success ? <>{t("intg.discord.connSuccess", "Connection successful")}</> : <>{testResult.error}</>}
           </div>
         )}
       </div>
 
       <div className="settings-section">
-        <h4>Security Mode</h4>
+        <h4>{t("intg.discord.securityMode", "Security Mode")}</h4>
         <select
           className="settings-select"
           value={securityMode}
           onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
         >
-          <option value="pairing">Pairing Code</option>
-          <option value="allowlist">Allowlist Only</option>
-          <option value="open">Open</option>
+          <option value="pairing">{t("intg.discord.opt.pairing", "Pairing Code")}</option>
+          <option value="allowlist">{t("intg.discord.opt.allowlistOnly", "Allowlist Only")}</option>
+          <option value="open">{t("intg.discord.opt.open", "Open")}</option>
         </select>
       </div>
 
       {securityMode === "pairing" && (
         <div className="settings-section">
-          <h4>Generate DM Pairing Code</h4>
+          <h4>{t("intg.discord.genCodeTitle", "Generate DM Pairing Code")}</h4>
           <p className="settings-description">
-            Generate a one-time code for a user to enter in Discord to gain access.
+            {t("intg.discord.genCodeDesc", "Generate a one-time code for a user to enter in Discord to gain access.")}
           </p>
           <button className="button-secondary" onClick={handleGeneratePairingCode}>
-            Generate DM Code
+            {t("settingsx.discord.genCode", "Generate DM Code")}
           </button>
           {pairingCode && (
             <div className="pairing-code-display">
               <span className="pairing-code">{pairingCode}</span>
               <p className="settings-hint">
-                User should use /pair command with this code within 5 minutes
+                {t("intg.discord.pairHint", "User should use /pair command with this code within 5 minutes")}
               </p>
             </div>
           )}
@@ -413,9 +415,9 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
       />
 
       <div className="settings-section">
-        <h4>Authorized Users</h4>
+        <h4>{t("intg.discord.authorizedUsers", "Authorized Users")}</h4>
         {users.length === 0 ? (
-          <p className="settings-description">No users have connected yet.</p>
+          <p className="settings-description">{t("settingsx.discord.noUsers", "No users have connected yet.")}</p>
         ) : (
           <div className="users-list">
             {users.map((user) => (
@@ -424,7 +426,7 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
                   <span className="user-name">{user.displayName}</span>
                   {user.username && <span className="user-username">@{user.username}</span>}
                   <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                    {user.allowed ? "Allowed" : "Pending"}
+                    {user.allowed ? t("intg.discord.st.allowed", "Allowed") : t("intg.discord.st.pending", "Pending")}
                   </span>
                 </div>
                 {user.allowed && (
@@ -432,7 +434,7 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
                     className="button-small button-danger"
                     onClick={() => handleRevokeAccess(user.channelUserId)}
                   >
-                    Revoke All Access
+                    {t("settingsx.discord.revoke", "Revoke All Access")}
                   </button>
                 )}
               </div>
@@ -442,7 +444,7 @@ export function DiscordSettings({ onStatusChange }: DiscordSettingsProps) {
       </div>
 
       <div className="settings-section">
-        <h4>Available Commands</h4>
+        <h4>{t("intg.discord.availableCommands", "Available Commands")}</h4>
         <div className="commands-list">
           <div className="command-item">
             <code>/start</code> - Start the bot and get help

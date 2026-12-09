@@ -1,42 +1,51 @@
 import type { MissionControlCategory, MissionControlSeverity } from "../../../shared/types";
 import type { MissionControlData } from "./useMissionControlData";
+import { useI18n } from "../../i18n";
 
 interface MCFeedTabProps {
   data: MissionControlData;
 }
 
-const CATEGORY_FILTERS: Array<{ id: "all" | MissionControlCategory; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "attention", label: "Attention" },
-  { id: "work", label: "Work" },
-  { id: "reviews", label: "Reviews" },
-  { id: "learnings", label: "Learnings" },
-  { id: "awareness", label: "Awareness" },
-  { id: "evidence", label: "Evidence" },
+const CATEGORY_FILTERS: Array<{
+  id: "all" | MissionControlCategory;
+  key: string;
+  label: string;
+}> = [
+  { id: "all", key: "mc.feed.catAll", label: "All" },
+  { id: "attention", key: "mc.feed.catAttention", label: "Attention" },
+  { id: "work", key: "mc.feed.catWork", label: "Work" },
+  { id: "reviews", key: "mc.feed.catReviews", label: "Reviews" },
+  { id: "learnings", key: "mc.feed.catLearnings", label: "Learnings" },
+  { id: "awareness", key: "mc.feed.catAwareness", label: "Awareness" },
+  { id: "evidence", key: "mc.feed.catEvidence", label: "Evidence" },
 ];
 
-const SEVERITY_FILTERS: Array<{ id: "all" | MissionControlSeverity; label: string }> = [
-  { id: "all", label: "Any status" },
-  { id: "action_needed", label: "Action needed" },
-  { id: "monitor_only", label: "Monitor only" },
-  { id: "successful", label: "Successful" },
-  { id: "failed", label: "Failed" },
+const SEVERITY_FILTERS: Array<{
+  id: "all" | MissionControlSeverity;
+  key: string;
+  label: string;
+}> = [
+  { id: "all", key: "mc.feed.sevAny", label: "Any status" },
+  { id: "action_needed", key: "mc.feed.sevActionNeeded", label: "Action needed" },
+  { id: "monitor_only", key: "mc.feed.sevMonitorOnly", label: "Monitor only" },
+  { id: "successful", key: "mc.feed.sevSuccessful", label: "Successful" },
+  { id: "failed", key: "mc.feed.sevFailed", label: "Failed" },
 ];
 
-const CATEGORY_LABELS: Record<MissionControlCategory, string> = {
-  attention: "Attention",
-  work: "Work",
-  reviews: "Reviews",
-  learnings: "Learnings",
-  awareness: "Awareness",
-  evidence: "Evidence",
+const CATEGORY_LABELS: Record<MissionControlCategory, { key: string; label: string }> = {
+  attention: { key: "mc.feed.catAttention", label: "Attention" },
+  work: { key: "mc.feed.catWork", label: "Work" },
+  reviews: { key: "mc.feed.catReviews", label: "Reviews" },
+  learnings: { key: "mc.feed.catLearnings", label: "Learnings" },
+  awareness: { key: "mc.feed.catAwareness", label: "Awareness" },
+  evidence: { key: "mc.feed.catEvidence", label: "Evidence" },
 };
 
-const SEVERITY_LABELS: Record<MissionControlSeverity, string> = {
-  action_needed: "Action needed",
-  monitor_only: "Monitor only",
-  successful: "Successful",
-  failed: "Failed",
+const SEVERITY_LABELS: Record<MissionControlSeverity, { key: string; label: string }> = {
+  action_needed: { key: "mc.feed.sevActionNeeded", label: "Action needed" },
+  monitor_only: { key: "mc.feed.sevMonitorOnly", label: "Monitor only" },
+  successful: { key: "mc.feed.sevSuccessful", label: "Successful" },
+  failed: { key: "mc.feed.sevFailed", label: "Failed" },
 };
 
 function severityTone(severity: MissionControlSeverity): string {
@@ -64,6 +73,8 @@ export function MCFeedTab({ data }: MCFeedTabProps) {
     isAllWorkspacesSelected,
   } = data;
 
+  const { t } = useI18n();
+
   const activeAgents = agents.filter((agent) => agent.isActive);
 
   return (
@@ -77,7 +88,7 @@ export function MCFeedTab({ data }: MCFeedTabProps) {
                 className={`mc-v2-filter-btn ${feedFilter === filter.id ? "active" : ""}`}
                 onClick={() => setFeedFilter(filter.id)}
               >
-                {filter.label}
+                {t(filter.key, filter.label)}
               </button>
             ))}
           </div>
@@ -88,7 +99,7 @@ export function MCFeedTab({ data }: MCFeedTabProps) {
                 className={`mc-v2-filter-btn ${feedSeverityFilter === filter.id ? "active" : ""}`}
                 onClick={() => setFeedSeverityFilter(filter.id)}
               >
-                {filter.label}
+                {t(filter.key, filter.label)}
               </button>
             ))}
           </div>
@@ -109,7 +120,9 @@ export function MCFeedTab({ data }: MCFeedTabProps) {
 
       <div className="mc-v2-feed-list">
         {missionControlItems.length === 0 ? (
-          <div className="mc-v2-empty">No grouped Mission Control items yet.</div>
+          <div className="mc-v2-empty">
+            {t("mc.feed.empty", "No grouped Mission Control items yet.")}
+          </div>
         ) : (
           missionControlItems.map((item) => {
             const expanded = Boolean(expandedMissionControlItems[item.id]);
@@ -122,9 +135,11 @@ export function MCFeedTab({ data }: MCFeedTabProps) {
                 <div className="mc-v2-feed-item-header">
                   <div className="mc-v2-feed-item-meta">
                     <span className={`mc-v2-status-pill ${severityTone(item.severity)}`}>
-                      {SEVERITY_LABELS[item.severity]}
+                      {t(SEVERITY_LABELS[item.severity].key, SEVERITY_LABELS[item.severity].label)}
                     </span>
-                    <span className="mc-v2-brief-kicker">{CATEGORY_LABELS[item.category]}</span>
+                    <span className="mc-v2-brief-kicker">
+                      {t(CATEGORY_LABELS[item.category].key, CATEGORY_LABELS[item.category].label)}
+                    </span>
                     {item.agentName && <span className="mc-v2-feed-agent">{item.agentName}</span>}
                     {isAllWorkspacesSelected && item.workspaceName ? (
                       <span className="mc-v2-workspace-tag">{item.workspaceName}</span>
@@ -150,14 +165,18 @@ export function MCFeedTab({ data }: MCFeedTabProps) {
                       className="mc-v2-inline-action"
                       onClick={() => setDetailPanel({ kind: "task", taskId: item.taskId! })}
                     >
-                      Open task
+                      {t("mc.feed.openTask", "Open task")}
                     </button>
                   )}
                   <button
                     className="mc-v2-inline-action"
                     onClick={() => toggleMissionControlEvidence(item.id)}
                   >
-                    {expanded ? "Hide evidence" : `Show evidence (${item.evidenceCount})`}
+                    {expanded
+                      ? t("mc.feed.hideEvidence", "Hide evidence")
+                      : t("mc.feed.showEvidence", "Show evidence ({count})", {
+                          count: item.evidenceCount,
+                        })}
                   </button>
                 </div>
 
@@ -165,7 +184,7 @@ export function MCFeedTab({ data }: MCFeedTabProps) {
                   <div className="mc-v2-evidence-list">
                     {evidence.length === 0 ? (
                       <div className="mc-v2-empty mc-v2-empty-compact">
-                        No evidence rows loaded.
+                        {t("mc.feed.noEvidenceRows", "No evidence rows loaded.")}
                       </div>
                     ) : (
                       evidence.map((entry) => (

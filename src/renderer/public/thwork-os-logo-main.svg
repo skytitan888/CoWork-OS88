@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- ThWork OS App Icon -->
+  <!-- Rounded square background with gradient -->
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#16213e"/>
+    </linearGradient>
+    <linearGradient id="tGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4fc3f7"/>
+      <stop offset="100%" stop-color="#7c4dff"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background: rounded square -->
+  <rect width="128" height="128" rx="28" fill="url(#bgGrad)"/>
+  
+  <!-- Subtle inner border -->
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+  <!-- Main "T" letterform - geometric, modern -->
+  <g filter="url(#glow)">
+    <!-- T horizontal bar -->
+    <rect x="28" y="32" width="72" height="14" rx="4" fill="url(#tGrad)"/>
+    
+    <!-- T vertical stem -->
+    <rect x="57" y="46" width="14" height="44" rx="4" fill="url(#tGrad)"/>
+  </g>
+  
+  <!-- Agent nodes - three dots suggesting AI agents connected -->
+  <circle cx="38" cy="88" r="5" fill="#4fc3f7" opacity="0.9"/>
+  <circle cx="64" cy="96" r="5" fill="#7c4dff" opacity="0.9"/>
+  <circle cx="90" cy="88" r="5" fill="#4fc3f7" opacity="0.9"/>
+  
+  <!-- Connection lines between nodes (subtle) -->
+  <line x1="43" y1="90" x2="59" y2="94" stroke="rgba(79,195,247,0.4)" stroke-width="1.5"/>
+  <line x1="69" y1="94" x2="85" y2="90" stroke="rgba(124,77,255,0.4)" stroke-width="1.5"/>
+  
+  <!-- Small "OS" text below nodes -->
+  <text x="64" y="114" text-anchor="middle" font-family="'SF Pro Display', -apple-system, 'Segoe UI', sans-serif" font-weight="600" font-size="11" fill="rgba(255,255,255,0.5)" letter-spacing="2">ThWork</text>
+</svg>

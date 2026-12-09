@@ -1,6 +1,7 @@
 import { Briefcase, Smile, Zap, Palette, Wrench, Coffee } from "lucide-react";
 import type { PersonalityConfigV2, PersonalityTrait } from "../../../shared/types";
 import { TRAIT_DEFINITIONS } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 
 const PRESET_ICONS: Record<string, typeof Briefcase> = {
   professional: Briefcase,
@@ -31,6 +32,8 @@ export function PersonalityTraitsTab({
   saving: _saving,
   onToast,
 }: PersonalityTraitsTabProps) {
+  const { t } = useI18n();
+
   const applyPreset = (presetId: string) => {
     const preset = presets[presetId];
     if (!preset) return;
@@ -42,21 +45,23 @@ export function PersonalityTraitsTab({
     }));
     onUpdate({ traits });
     onSave();
-    onToast?.(`Applied ${preset.name} template`);
+    onToast?.(t("personality.traits.applied", "Applied {name} template", { name: preset.name }));
   };
 
   const setTraitIntensity = (id: string, intensity: number) => {
-    const traits = config.traits.map((t) => (t.id === id ? { ...t, intensity } : t));
+    const traits = config.traits.map((tr) => (tr.id === id ? { ...tr, intensity } : tr));
     onUpdate({ traits });
   };
 
   return (
     <div className="personality-traits-tab settings-section">
-      <h3>Personality</h3>
-      <p className="settings-description">Quick-start presets and composable trait sliders.</p>
+      <h3>{t("personality.traits.title", "Personality")}</h3>
+      <p className="settings-description">
+        {t("personality.traits.desc", "Quick-start presets and composable trait sliders.")}
+      </p>
 
       <div className="preset-quick-start">
-        <h4>Quick Start</h4>
+        <h4>{t("personality.traits.quickStart", "Quick Start")}</h4>
         <div className="preset-grid">
           {Object.entries(presets).map(([id, p]) => {
             const Icon = PRESET_ICONS[id];
@@ -77,7 +82,7 @@ export function PersonalityTraitsTab({
       </div>
 
       <div className="trait-sliders">
-        <h4>Trait Mixer</h4>
+        <h4>{t("personality.traits.mixer", "Trait Mixer")}</h4>
         {config.traits.map((trait) => {
           const def = TRAIT_DEFINITIONS.find((d) => d.id === trait.id);
           if (!def) return null;
@@ -86,7 +91,7 @@ export function PersonalityTraitsTab({
               ? def.highLabel
               : trait.intensity <= 30
                 ? def.lowLabel
-                : "Balanced";
+                : t("personality.traits.balanced", "Balanced");
           return (
             <div key={trait.id} className="trait-row">
               <label>
@@ -107,9 +112,12 @@ export function PersonalityTraitsTab({
       </div>
 
       <details className="persona-overlay-collapse">
-        <summary>Persona overlay (optional)</summary>
+        <summary>{t("personality.traits.personaOverlay", "Persona overlay (optional)")}</summary>
         <p className="style-hint">
-          Add a character overlay. Personas are available in the Style tab.
+          {t(
+            "personality.traits.personaHint",
+            "Add a character overlay. Personas are available in the Style tab.",
+          )}
         </p>
       </details>
     </div>

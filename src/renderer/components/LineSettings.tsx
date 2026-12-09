@@ -9,12 +9,14 @@ import {
 } from "../../shared/types";
 import { PairingCodeDisplay } from "./PairingCodeDisplay";
 import { ContextPolicySettings } from "./ContextPolicySettings";
+import { useI18n } from "../i18n";
 
 interface LineSettingsProps {
   onStatusChange?: (connected: boolean) => void;
 }
 
 export function LineSettings({ onStatusChange }: LineSettingsProps) {
+  const { t } = useI18n();
   const [channel, setChannel] = useState<ChannelData | null>(null);
   const [users, setUsers] = useState<ChannelUserData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -247,7 +249,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading LINE settings...</div>;
+    return <div className="settings-loading">{t("settingsx.line.loading", "Loading LINE settings...")}</div>;
   }
 
   // No channel configured yet
@@ -255,14 +257,13 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
     return (
       <div className="line-settings">
         <div className="settings-section">
-          <h3>Connect LINE</h3>
+          <h3>{t("settingsx.line.connectTitle", "Connect LINE")}</h3>
           <p className="settings-description">
-            Connect to LINE Messaging API to receive and send messages. Popular in Asia with 200M+
-            users.
+            {t("settingsx.line.connectDesc", "Connect to LINE Messaging API to receive and send messages. Popular in Asia with 200M+ users.")}
           </p>
 
           <div className="settings-field">
-            <label>Channel Name</label>
+            <label>{t("intg.line.lblChannelName", "Channel Name")}</label>
             <input
               type="text"
               className="settings-input"
@@ -273,7 +274,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>Channel Access Token</label>
+            <label>{t("intg.line.lblChAccessToken", "Channel Access Token")}</label>
             <input
               type="password"
               className="settings-input"
@@ -281,13 +282,11 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               value={channelAccessToken}
               onChange={(e) => setChannelAccessToken(e.target.value)}
             />
-            <p className="settings-hint">
-              Found in LINE Developers Console under Messaging API settings
-            </p>
+            <p className="settings-hint">{t("intg.line.hint.chAccessToken", "Found in LINE Developers Console under Messaging API settings")}</p>
           </div>
 
           <div className="settings-field">
-            <label>Channel Secret</label>
+            <label>{t("intg.line.lblChSecret", "Channel Secret")}</label>
             <input
               type="password"
               className="settings-input"
@@ -295,11 +294,11 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               value={channelSecret}
               onChange={(e) => setChannelSecret(e.target.value)}
             />
-            <p className="settings-hint">Used to verify webhook signatures</p>
+            <p className="settings-hint">{t("intg.line.hint.chSecret", "Used to verify webhook signatures")}</p>
           </div>
 
           <div className="settings-field">
-            <label>Webhook Port</label>
+            <label>{t("intg.line.lblWebhookPort", "Webhook Port")}</label>
             <input
               type="number"
               className="settings-input"
@@ -307,35 +306,35 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               value={webhookPort}
               onChange={(e) => setWebhookPort(parseInt(e.target.value) || 3100)}
             />
-            <p className="settings-hint">Port for the webhook server (default: 3100)</p>
+            <p className="settings-hint">{t("intg.line.hint.webhookPort", "Port for the webhook server (default: 3100)")}</p>
           </div>
 
           <div className="settings-field">
-            <label>Security Mode</label>
+            <label>{t("intg.line.lblSecurityMode", "Security Mode")}</label>
             <select
               className="settings-select"
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">Pairing Code (Recommended)</option>
-              <option value="allowlist">Allowlist Only</option>
-              <option value="open">Open (Anyone can use)</option>
+              <option value="pairing">{t("intg.line.opt.pairingRec", "Pairing Code (Recommended)")}</option>
+              <option value="allowlist">{t("intg.line.opt.allowlistOnly", "Allowlist Only")}</option>
+              <option value="open">{t("intg.line.opt.openAnyone", "Open (Anyone can use)")}</option>
             </select>
             <p className="settings-hint">
               {securityMode === "pairing" &&
-                "Users must enter a code generated in this app to use the bot"}
+                t("intg.line.hint.pairing", "Users must enter a code generated in this app to use the bot")}
               {securityMode === "allowlist" && "Only pre-approved LINE user IDs can use the bot"}
               {securityMode === "open" &&
-                "Anyone who messages the bot can use it (not recommended)"}
+                t("intg.line.hint.open", "Anyone who messages the bot can use it (not recommended)")}
             </p>
           </div>
 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>✓ Connected as {testResult.botUsername}</>
+                <>✓Connected as {testResult.botUsername}</>
               ) : (
-                <>✗ {testResult.error}</>
+                <>✗{testResult.error}</>
               )}
             </div>
           )}
@@ -345,12 +344,12 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
             onClick={handleAddChannel}
             disabled={saving || !channelAccessToken.trim() || !channelSecret.trim()}
           >
-            {saving ? "Adding..." : "Add LINE"}
+            {saving ? t("settingsx.line.adding", "Adding...") : t("settingsx.line.add", "Add LINE")}
           </button>
         </div>
 
         <div className="settings-section">
-          <h4>Setup Instructions</h4>
+          <h4>{t("intg.line.setupInstructions", "Setup Instructions")}</h4>
           <ol className="setup-instructions">
             <li>
               Go to{" "}
@@ -358,9 +357,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
                 LINE Developers Console
               </a>
             </li>
-            <li>Create a Messaging API channel</li>
-            <li>Copy the Channel Access Token and Channel Secret</li>
-            <li>Configure your webhook URL in the console</li>
+            <li>{t("intg.line.step2", "Create a Messaging API channel")}</li>
+            <li>{t("intg.line.step3", "Copy the Channel Access Token and Channel Secret")}</li>
+            <li>{t("intg.line.step4", "Configure your webhook URL in the console")}</li>
             <li>
               Use ngrok for development: <code>ngrok http 3100</code>
             </li>
@@ -368,7 +367,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
         </div>
 
         <div className="settings-section">
-          <h4>LINE Features</h4>
+          <h4>{t("intg.line.lineFeatures", "LINE Features")}</h4>
           <ul className="setup-instructions">
             <li>Real-time messaging via webhooks</li>
             <li>Support for text, stickers, and rich messages</li>
@@ -391,10 +390,10 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               {channel.botUsername && <span className="bot-username">{channel.botUsername}</span>}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-              {channel.status === "connected" && "● Connected"}
-              {channel.status === "connecting" && "○ Connecting..."}
-              {channel.status === "disconnected" && "○ Disconnected"}
-              {channel.status === "error" && "● Error"}
+              {channel.status === "connected" && "○●Connected"}
+              {channel.status === "connecting" && "○●Connecting..."}
+              {channel.status === "disconnected" && "○●Disconnected"}
+              {channel.status === "error" && "○●Error"}
             </div>
           </div>
           <div className="channel-actions">
@@ -403,46 +402,46 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               onClick={handleToggleEnabled}
               disabled={saving}
             >
-              {channel.enabled ? "Disable" : "Enable"}
+              {channel.enabled ? t("settingsx.line.disable", "Disable") : t("settingsx.line.enable", "Enable")}
             </button>
             <button
               className="button-secondary"
               onClick={handleTestConnection}
               disabled={testing || !channel.enabled}
             >
-              {testing ? "Testing..." : "Test"}
+              {testing ? t("settingsx.line.testing", "Testing...") : t("settingsx.line.test", "Test")}
             </button>
             <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
-              Remove
+              {t("settingsx.line.remove", "Remove")}
             </button>
           </div>
         </div>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? <>✓ Connection successful</> : <>✗ {testResult.error}</>}
+            {testResult.success ? <>✓Connection successful</> : <>✗{testResult.error}</>}
           </div>
         )}
       </div>
 
       <div className="settings-section">
-        <h4>Security Mode</h4>
+        <h4>{t("intg.line.h4SecurityMode", "Security Mode")}</h4>
         <select
           className="settings-select"
           value={securityMode}
           onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
         >
-          <option value="pairing">Pairing Code</option>
-          <option value="allowlist">Allowlist Only</option>
-          <option value="open">Open</option>
+          <option value="pairing">{t("intg.line.opt.pairing", "Pairing Code")}</option>
+          <option value="allowlist">{t("intg.line.opt.allowlistOnly", "Allowlist Only")}</option>
+          <option value="open">{t("intg.line.opt.open", "Open")}</option>
         </select>
       </div>
 
       {securityMode === "pairing" && (
         <div className="settings-section">
-          <h4>Generate DM Pairing Code</h4>
+          <h4>{t("intg.line.genPairingCode", "Generate DM Pairing Code")}</h4>
           <p className="settings-description">
-            Generate a one-time code for a user to enter in LINE to gain access.
+            {t("settingsx.line.genCodeDesc", "Generate a one-time code for a user to enter in LINE to gain access.")}
           </p>
           {pairingCode && pairingExpiresAt > 0 ? (
             <PairingCodeDisplay
@@ -457,7 +456,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               onClick={handleGeneratePairingCode}
               disabled={generatingCode}
             >
-              {generatingCode ? "Generating..." : "Generate DM Code"}
+              {generatingCode ? t("settingsx.line.generating", "Generating...") : t("settingsx.line.genCode", "Generate DM Code")}
             </button>
           )}
         </div>
@@ -465,9 +464,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
 
       {/* Per-Context Security Policies (DM vs Group) */}
       <div className="settings-section">
-        <h4>Context Policies</h4>
+        <h4>{t("intg.line.ctxPolicies", "Context Policies")}</h4>
         <p className="settings-description">
-          Configure different security settings for direct messages vs group chats.
+          {t("settingsx.line.policyDesc", "Configure different security settings for direct messages vs group chats.")}
         </p>
         <ContextPolicySettings
           channelId={channel.id}
@@ -485,9 +484,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
       />
 
       <div className="settings-section">
-        <h4>Authorized Users</h4>
+        <h4>{t("intg.line.authorizedUsers", "Authorized Users")}</h4>
         {users.length === 0 ? (
-          <p className="settings-description">No users have connected yet.</p>
+          <p className="settings-description">{t("settingsx.line.noUsers", "No users have connected yet.")}</p>
         ) : (
           <div className="users-list">
             {users.map((user) => (
@@ -496,7 +495,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
                   <span className="user-name">{user.displayName}</span>
                   {user.username && <span className="user-username">{user.username}</span>}
                   <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                    {user.allowed ? "✓ Allowed" : "○ Pending"}
+                    {user.allowed ? "✓Allowed" : "○●Pending"}
                   </span>
                 </div>
                 {user.allowed && (
@@ -504,7 +503,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
                     className="button-small button-danger"
                     onClick={() => handleRevokeAccess(user.channelUserId)}
                   >
-                    Revoke All Access
+                    {t("settingsx.line.revoke", "Revoke All Access")}
                   </button>
                 )}
               </div>

@@ -8,6 +8,7 @@ import type {
 } from "../../shared/agent-security";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
 import "./agent-security.css";
+import { useI18n } from "../i18n";
 
 function formatTime(value?: number | string): string {
   if (!value) return "Never";
@@ -16,6 +17,7 @@ function formatTime(value?: number | string): string {
 }
 
 export function AgentSecurityPanel() {
+  const { t } = useI18n();
   const [status, setStatus] = useState<AgentSecurityRuntimeStatus | null>(null);
   const [findings, setFindings] = useState<AgentSecurityFinding[]>([]);
   const [inventory, setInventory] = useState<AgentSecurityInventoryItem[]>([]);
@@ -101,10 +103,9 @@ export function AgentSecurityPanel() {
     <div className="settings-panel agent-security-panel">
       <div className="agent-security-heading">
         <div>
-          <h2>Agent Security</h2>
+          <h2>{t("settingsx.agentsecurity.title", "Agent Security")}</h2>
           <p className="settings-description">
-            Inspect CoWork actions with Numbat, review findings, and explicitly manage supported
-            external-agent hooks.
+            {t("settingsx.agentsecurity.desc", "Inspect CoWork actions with Numbat, review findings, and explicitly manage supported external-agent hooks.")}
           </p>
         </div>
         <span
@@ -145,7 +146,7 @@ export function AgentSecurityPanel() {
           disabled={busy !== null}
           onClick={() => void load(true)}
         >
-          Refresh
+          {t("settingsx.agentsecurity.refresh", "Refresh")}
         </button>
         <button
           type="button"
@@ -158,7 +159,7 @@ export function AgentSecurityPanel() {
             })
           }
         >
-          {busy === "rules" ? "Checking..." : "Check Rules"}
+          {busy === "rules" ? t("settingsx.agentsecurity.checking", "Checking...") : t("settingsx.agentsecurity.checkRules", "Check Rules")}
         </button>
         <button
           type="button"
@@ -171,14 +172,14 @@ export function AgentSecurityPanel() {
             })
           }
         >
-          {busy === "scan" ? "Scanning..." : "Run Scan"}
+          {busy === "scan" ? t("settingsx.agentsecurity.scanning", "Scanning...") : t("settingsx.agentsecurity.runScan", "Run Scan")}
         </button>
       </div>
 
       <div className="settings-section">
-        <h3>Recent Findings</h3>
+        <h3>{t("settingsx.agentsecurity.recent", "Recent Findings")}</h3>
         {findings.length === 0 ? (
-          <p className="settings-description">No findings have been recorded.</p>
+          <p className="settings-description">{t("settingsx.agentsecurity.noFindings", "No findings have been recorded.")}</p>
         ) : (
           <div className="agent-security-table-wrap">
             <table className="agent-security-table">
@@ -231,11 +232,10 @@ export function AgentSecurityPanel() {
       </div>
 
       <div className="settings-section">
-        <h3>External Agent Inventory</h3>
+        <h3>{t("settingsx.agentsecurity.inventory", "External Agent Inventory")}</h3>
         {inventory.length === 0 ? (
           <p className="settings-description">
-            No supported external agents were detected. Refresh requires an available Numbat
-            runtime.
+            {t("settingsx.agentsecurity.noAgents", "No supported external agents were detected. Refresh requires an available Numbat runtime.")}
           </p>
         ) : (
           <div className="agent-security-inventory">
@@ -260,10 +260,10 @@ export function AgentSecurityPanel() {
                       onClick={() => void manageHook(agent, !agent.wired)}
                     >
                       {busy === `hook:${agent.agentId}`
-                        ? "Working..."
+                        ? t("settingsx.agentsecurity.working", "Working...")
                         : agent.wired
-                          ? "Uninstall Hook"
-                          : "Install Hook"}
+                          ? t("settingsx.agentsecurity.uninstallHook", "Uninstall Hook")
+                          : t("settingsx.agentsecurity.installHook", "Install Hook")}
                     </button>
                   )}
               </div>

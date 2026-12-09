@@ -16,6 +16,7 @@ import {
 import { useHostFolderBrowser } from "../../hooks/useHostFolderBrowser";
 import { ModalDialog } from "../ModalDialog";
 import "./browser-folder-picker.css";
+import { useI18n } from "../../i18n";
 
 type PickerRequest = {
   id: number;
@@ -77,6 +78,7 @@ export function BrowserFolderPickerDialog({
   onCancel: () => void;
   onChoose: (workspace: Workspace) => void;
 }) {
+  const { t } = useI18n();
   const browser = useHostFolderBrowser(startWorkspaceId);
   const { listing } = browser;
   const [filter, setFilter] = useState("");
@@ -107,7 +109,7 @@ export function BrowserFolderPickerDialog({
   const root = listing?.roots.find((candidate) => candidate.id === listing.rootId);
   const crumbs = listing
     ? [
-        { label: root?.label ?? "Home", path: [] as string[] },
+        { label: root?.label ?? t("art.bfp.home","Home"), path: [] as string[] },
         ...listing.path.map((name, index) => ({
           label: name,
           path: listing.path.slice(0, index + 1),
@@ -145,11 +147,11 @@ export function BrowserFolderPickerDialog({
         onClose={close}
       >
         <div className="modal-header">
-          <h2 id="browser-folder-picker-title">Choose a folder</h2>
+          <h2 id="browser-folder-picker-title">{t("art.bfp.title","Choose a folder")}</h2>
           <button
             type="button"
             className="modal-close"
-            aria-label="Close"
+            aria-label={t("art.bfp.close","Close")}
             disabled={choosing}
             onClick={onCancel}
           >
@@ -160,7 +162,7 @@ export function BrowserFolderPickerDialog({
         <div className="browser-folder-picker-toolbar">
           <select
             className="browser-folder-picker-root"
-            aria-label="Location"
+            aria-label={t("art.bfp.location","Location")}
             value={listing?.rootId ?? ""}
             disabled={!listing || choosing}
             onChange={(event) => browser.open({ rootId: event.target.value, path: [] })}
@@ -174,8 +176,8 @@ export function BrowserFolderPickerDialog({
           <button
             type="button"
             className="browser-folder-picker-up"
-            aria-label="Up one folder"
-            title="Up one folder"
+            aria-label={t("art.bfp.up","Up one folder")}
+            title={t("art.bfp.up","Up one folder")}
             disabled={!listing || listing.path.length === 0 || choosing}
             onClick={() =>
               listing && browser.open({ rootId: listing.rootId, path: listing.path.slice(0, -1) })
@@ -186,15 +188,15 @@ export function BrowserFolderPickerDialog({
           <input
             type="search"
             className="browser-folder-picker-filter"
-            aria-label="Filter folders"
-            placeholder="Filter folders"
+            aria-label={t("art.bfp.filter","Filter folders")}
+            placeholder={t("art.bfp.filter","Filter folders")}
             ref={filterRef}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />
         </div>
 
-        <nav className="browser-folder-picker-crumbs" aria-label="Folder path">
+        <nav className="browser-folder-picker-crumbs" aria-label={t("art.bfp.folderPath","Folder path")}>
           {crumbs.map((crumb, index) => {
             const current = index === crumbs.length - 1;
             return (
@@ -227,10 +229,10 @@ export function BrowserFolderPickerDialog({
             <div className="browser-folder-picker-status">Loading folders…</div>
           ) : visibleFolders.length === 0 ? (
             <div className="browser-folder-picker-status">
-              {filter.trim() ? "No folders match." : "No folders here."}
+              {filter.trim() ? t("art.bfp.noMatch","No folders match.") : t("art.bfp.noneHere","No folders here.")}
             </div>
           ) : (
-            <ul className="browser-folder-picker-list" aria-label="Folders">
+            <ul className="browser-folder-picker-list" aria-label={t("art.bfp.folders","Folders")}>
               {visibleFolders.map((name) => (
                 <li key={name}>
                   <button
@@ -286,7 +288,7 @@ export function BrowserFolderPickerDialog({
               disabled={!listing || busy || Boolean(browser.error)}
               onClick={() => void handleChoose()}
             >
-              {choosing ? "Adding…" : "Use this folder"}
+              {choosing ? t("art.bfp.adding","Adding…") : t("art.bfp.useThis","Use this folder")}
             </button>
           </div>
         </div>

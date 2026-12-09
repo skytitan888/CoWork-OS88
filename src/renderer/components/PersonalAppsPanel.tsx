@@ -46,6 +46,7 @@ import { PersonalAppRecords } from "./personal-apps/PersonalAppRecords";
 import { PersonalAppMigration } from "./personal-apps/PersonalAppMigration";
 import { PersonalAppRevisionDiff } from "./personal-apps/PersonalAppRevisionDiff";
 import "./personal-apps/personal-apps.css";
+import { useI18n } from "../i18n";
 
 const starters = [
   { definition: returnsTrackerDefinition, Icon: Receipt },
@@ -267,6 +268,7 @@ function AppWorkspace({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const { busy, error, run } = useAppOperation();
+  const { t } = useI18n();
   const fileInput = useRef<HTMLInputElement>(null);
   const updateFileInput = useRef<HTMLInputElement>(null);
 
@@ -348,7 +350,7 @@ function AppWorkspace({
               </button>
             )}
             <AppWindow size={18} />
-            <span>Personal apps</span>
+            <span>{t("personalapps.title", "Personal apps")}</span>
           </div>
           {onPickWorkspace ? (
             <button className="pa-folder" onClick={onPickWorkspace} title="Choose workspace">
@@ -373,17 +375,17 @@ function AppWorkspace({
           <div className="pa-page">
             <header className="pa-heading pa-hero">
               <div>
-                <h2>Personal apps</h2>
-                <p>Build small tools for the things you track in {workspace.name}.</p>
+                <h2>{t("personalapps.title", "Personal apps")}</h2>
+                <p>{t("personalapps.subtitle", "Build small tools for the things you track in {name}.", { name: workspace.name })}</p>
               </div>
               <div className="pa-actions">
                 <button disabled={busy} onClick={() => fileInput.current?.click()}>
                   <Upload size={15} />
-                  Import template
+                  {t("personalapps.importTemplate", "Import template")}
                 </button>
                 <button className="pa-primary" onClick={() => navigate({ kind: "author" })}>
                   <Plus size={16} />
-                  Create app
+                  {t("personalapps.createApp", "Create app")}
                 </button>
               </div>
             </header>
@@ -401,9 +403,9 @@ function AppWorkspace({
             />
             <section className="pa-stack">
               <div className="pa-heading">
-                <h3>{archived ? "Archived apps" : "My apps"}</h3>
+                <h3>{archived ? t("personalapps.archivedApps", "Archived apps") : t("personalapps.myApps", "My apps")}</h3>
                 <button onClick={() => setArchived(!archived)}>
-                  {archived ? "Show active apps" : "View archived"}
+                  {archived ? t("personalapps.showActive", "Show active apps") : t("personalapps.viewArchived", "View archived")}
                 </button>
               </div>
               {!loaded ? (
@@ -413,8 +415,8 @@ function AppWorkspace({
                   <div className="pa-symbol">
                     <Layers3 size={24} />
                   </div>
-                  <h3>{archived ? "No archived apps" : "No apps installed yet"}</h3>
-                  {!archived && <p>Create an app from a description or install a template.</p>}
+                  <h3>{archived ? t("personalapps.noArchived", "No archived apps") : t("personalapps.empty", "No apps installed yet")}</h3>
+                  {!archived && <p>{t("personalapps.emptyDesc", "Create an app from a description or install a template.")}</p>}
                 </div>
               ) : (
                 <div className="pa-grid">
@@ -478,24 +480,27 @@ function AppWorkspace({
               )}
             </section>
             <section className="pa-stack">
-              <h3>Start with a template</h3>
+              <h3>{t("personalapps.startTemplate", "Start with a template")}</h3>
               <div className="pa-grid">
-                {starters.map(({ definition: template, Icon }) => (
-                  <button
-                    className="pa-template"
-                    key={template.name}
-                    onClick={() => navigate({ kind: "author", template })}
-                  >
-                    <span className="pa-symbol">
-                      <Icon size={20} />
-                    </span>
-                    <span>
-                      <strong>{template.name}</strong>
-                      <small>{template.description}</small>
-                    </span>
-                    <ArrowUpRight size={15} />
-                  </button>
-                ))}
+                {starters.map(({ definition: template, Icon }) => {
+                  const slug = template.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+                  return (
+                    <button
+                      className="pa-template"
+                      key={template.name}
+                      onClick={() => navigate({ kind: "author", template })}
+                    >
+                      <span className="pa-symbol">
+                        <Icon size={20} />
+                      </span>
+                      <span>
+                        <strong>{t(`personalapps.template.${slug}.name`, template.name)}</strong>
+                        <small>{t(`personalapps.template.${slug}.desc`, template.description ?? "")}</small>
+                      </span>
+                      <ArrowUpRight size={15} />
+                    </button>
+                  );
+                })}
               </div>
             </section>
           </div>

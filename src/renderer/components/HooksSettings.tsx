@@ -6,8 +6,10 @@ import type {
   ResendHooksSettingsData,
 } from "../../shared/types";
 import { hookMappingRevision } from "./automation-library";
+import { useI18n } from "../i18n";
 
 export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<HooksSettingsData | null>(null);
   const [status, setStatus] = useState<HooksStatus | null>(null);
   const [gmailStatus, setGmailStatus] = useState<{
@@ -240,7 +242,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
   }, [error]);
 
   if (loading) {
-    return <div className="settings-loading">Loading hooks settings...</div>;
+    return <div className="settings-loading">{t("settingsx.hooks.loading", "Loading hooks settings...")}</div>;
   }
 
   const isEnabled = settings?.enabled && status?.serverRunning;
@@ -311,10 +313,9 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
 
       {/* Webhooks Section */}
       <div className="settings-section">
-        <h3>Webhooks</h3>
+        <h3>{t("settingsx.hooks.title", "Webhooks")}</h3>
         <p className="settings-description">
-          Enable webhook endpoints to trigger tasks from external services. The webhook server
-          listens for HTTP requests and can create tasks based on incoming data.
+          {t("settingsx.hooks.desc", "Enable webhook endpoints to trigger tasks from external services. The webhook server listens for HTTP requests and can create tasks based on incoming data.")}
         </p>
 
         {/* Status Indicator */}
@@ -337,7 +338,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             onClick={isEnabled ? handleDisableHooks : handleEnableHooks}
             disabled={saving}
           >
-            {saving ? "Processing..." : isEnabled ? "Disable Webhooks" : "Enable Webhooks"}
+            {saving ? t("settingsx.hooks.processing", "Processing...") : isEnabled ? t("settingsx.hooks.disable", "Disable Webhooks") : t("settingsx.hooks.enable", "Enable Webhooks")}
           </button>
         </div>
 
@@ -353,7 +354,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
                   onClick={handleRegenerateToken}
                   disabled={saving}
                 >
-                  Regenerate
+                  {t("settingsx.hooks.regenerate", "Regenerate")}
                 </button>
               </div>
             </div>
@@ -369,7 +370,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
       {/* Webhook Endpoints */}
       {settings?.enabled && (
         <div className="settings-section">
-          <h3>Available Endpoints</h3>
+          <h3>{t("settingsx.hooks.endpoints", "Available Endpoints")}</h3>
           <div className="endpoints-list">
             <div className="endpoint-item">
               <code>POST /hooks/wake</code>
@@ -461,7 +462,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             onClick={handleConfigureGmail}
             disabled={saving || !settings?.enabled || !gmailAccount.trim() || !gmailTopic.trim()}
           >
-            {saving ? "Saving..." : "Save Gmail Configuration"}
+            {saving ? t("settingsx.hooks.saving", "Saving...") : t("settingsx.hooks.saveGmail", "Save Gmail Configuration")}
           </button>
 
           {gmailStatus?.configured && (
@@ -472,7 +473,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
                   onClick={handleStopGmailWatcher}
                   disabled={saving}
                 >
-                  Stop Watcher
+                  {t("settingsx.hooks.stopWatcher", "Stop Watcher")}
                 </button>
               ) : (
                 <button
@@ -480,7 +481,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
                   onClick={handleStartGmailWatcher}
                   disabled={saving || !settings?.enabled || !gmailStatus.gogAvailable}
                 >
-                  Start Watcher
+                  {t("settingsx.hooks.startWatcher", "Start Watcher")}
                 </button>
               )}
             </>
@@ -494,7 +495,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
 
       {/* Resend Inbound Section */}
       <div className="settings-section">
-        <h3>Resend Inbound Webhook</h3>
+        <h3>{t("settingsx.hooks.resend", "Resend Inbound Webhook")}</h3>
         <p className="settings-description">
           Configure a preset mapping for inbound email webhooks. Use this endpoint when creating a
           webhook:
@@ -549,7 +550,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             onClick={handleConfigureResend}
             disabled={saving || !settings?.enabled}
           >
-            {saving ? "Saving..." : "Save Resend Configuration"}
+            {saving ? t("settingsx.hooks.saving2", "Saving...") : t("settingsx.hooks.saveResend", "Save Resend Configuration")}
           </button>
         </div>
 
@@ -562,7 +563,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
 
       {/* Usage Examples */}
       <div className="settings-section">
-        <h3>Usage Examples</h3>
+        <h3>{t("settingsx.hooks.examples", "Usage Examples")}</h3>
         <div className="code-example">
           <p className="example-title">Trigger an agent task:</p>
           <pre>

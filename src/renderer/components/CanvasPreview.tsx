@@ -26,6 +26,7 @@ import {
 import type { CanvasSession } from "../../shared/types";
 import { useAgentContext } from "../hooks/useAgentContext";
 import { ResizableDividerHandle } from "./ResizableDividerHandle";
+import { useI18n } from "../i18n";
 
 interface CanvasPreviewProps {
   session: CanvasSession;
@@ -154,6 +155,7 @@ export function CanvasPreview({
   forceSnapshot = false,
   onOpenBrowser,
 }: CanvasPreviewProps) {
+  const { t } = useI18n();
   const isBrowserCanvas = session.mode === "browser";
   const agentContext = useAgentContext();
   const [imageData, setImageData] = useState<string | null>(null);
@@ -1009,7 +1011,7 @@ export function CanvasPreview({
               <button
                 className="canvas-action-btn"
                 onClick={handleRefresh}
-                title="Refresh snapshot (R)"
+                title={t("flow.canvas.refreshSnapshot", "Refresh snapshot (R)")}
               >
                 <RotateCw size={15} strokeWidth={1.75} />
               </button>
@@ -1018,7 +1020,7 @@ export function CanvasPreview({
           <button
             className="canvas-action-btn"
             onClick={handleOpenWindow}
-            title="Open in window (O)"
+            title={t("flow.canvas.openWindow", "Open in window (O)")}
           >
             <ExternalLink size={15} strokeWidth={1.75} />
           </button>
@@ -1029,7 +1031,7 @@ export function CanvasPreview({
                 onClick={() => setShowMoreMenu((prev) => !prev)}
                 aria-haspopup="menu"
                 aria-expanded={showMoreMenu}
-                title="More (E)"
+                title={t("flow.canvas.more", "More (E)")}
               >
                 <Ellipsis size={15} strokeWidth={1.75} />
               </button>
@@ -1046,7 +1048,7 @@ export function CanvasPreview({
                         }}
                       >
                         <Copy size={14} strokeWidth={1.75} />
-                        <span className="canvas-menu-label">Copy image</span>
+                        <span className="canvas-menu-label">{t("flow.canvas.copyImage", "Copy image")}</span>
                         <kbd className="canvas-menu-kbd">C</kbd>
                       </button>
                       <button
@@ -1058,7 +1060,7 @@ export function CanvasPreview({
                         }}
                       >
                         <Download size={14} strokeWidth={1.75} />
-                        <span className="canvas-menu-label">Save as PNG</span>
+                        <span className="canvas-menu-label">{t("flow.canvas.savePng", "Save as PNG")}</span>
                         <kbd className="canvas-menu-kbd">S</kbd>
                       </button>
                       <div className="canvas-menu-separator" role="separator" />
@@ -1066,15 +1068,15 @@ export function CanvasPreview({
                   )}
                   <button className="canvas-menu-item" role="menuitem" onClick={handleExportHTML}>
                     <FileCode2 size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">Export HTML</span>
+                    <span className="canvas-menu-label">{t("flow.canvas.exportHtml", "Export HTML")}</span>
                   </button>
                   <button className="canvas-menu-item" role="menuitem" onClick={handleExportFolder}>
                     <FolderDown size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">Export folder with media</span>
+                    <span className="canvas-menu-label">{t("flow.canvas.exportFolder", "Export folder with media")}</span>
                   </button>
                   <button className="canvas-menu-item" role="menuitem" onClick={handleOpenFolder}>
                     <FolderOpen size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">Show in Finder</span>
+                    <span className="canvas-menu-label">{t("flow.canvas.showInFinder", "Show in Finder")}</span>
                   </button>
                   <div className="canvas-menu-separator" role="separator" />
                   <button
@@ -1083,7 +1085,7 @@ export function CanvasPreview({
                     onClick={handleOpenInBrowser}
                   >
                     <Globe size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">Open in default browser</span>
+                    <span className="canvas-menu-label">{t("flow.canvas.openDefaultBrowser", "Open in default browser")}</span>
                     <kbd className="canvas-menu-kbd">B</kbd>
                   </button>
                   <button
@@ -1092,7 +1094,7 @@ export function CanvasPreview({
                     onClick={handleOpenBrowserCanvas}
                   >
                     <AppWindow size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">Open in browser view</span>
+                    <span className="canvas-menu-label">{t("flow.canvas.openBrowserView", "Open in browser view")}</span>
                   </button>
                   <div className="canvas-menu-separator" role="separator" />
                   <button

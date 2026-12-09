@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MemoryHealthReport } from "../../../shared/memory-health-types";
 import { hasHostMethod } from "../../host/browser-capabilities";
+import { useI18n } from "../../i18n";
 import "./memory-knowledge.css";
 import "./memory-health.css";
 import { formatRelative } from "./memory-knowledge-model";
@@ -23,13 +24,15 @@ export interface MemoryHealthViewProps {
 
 /** The Health tab's markup, without data loading (rendered directly in tests). */
 export function MemoryHealthView(props: MemoryHealthViewProps) {
+  const { t } = useI18n();
   const { report } = props;
   const warnings = report?.checks.filter((check) => check.status === "warn").length ?? 0;
   return (
     <div className="memory-knowledge memory-health">
       <p className="settings-form-hint">
-        The same checks as <code>npm run qa:memory-health</code>, over this profile's whole memory
-        database (every workspace). Counts only; no memory content is read out.
+        {t("mem.health.hintA", "The same checks as")}{" "}
+        <code>npm run qa:memory-health</code>
+        {t("mem.health.hintB", " over this profile's whole memory database (every workspace). Counts only; no memory content is read out.")}
       </p>
       <div className="memory-health-toolbar">
         <button
@@ -38,14 +41,24 @@ export function MemoryHealthView(props: MemoryHealthViewProps) {
           disabled={props.loading}
           onClick={props.onRefresh}
         >
-          {props.loading ? "Checking..." : "Refresh"}
+          {props.loading
+            ? t("mem.health.checking", "Checking...")
+            : t("mem.health.refresh", "Refresh")}
         </button>
         {report && (
           <span className="memory-knowledge-count" role="status">
             {warnings === 0
-              ? "All checks pass."
-              : `${warnings} ${warnings === 1 ? "check needs" : "checks need"} attention.`}{" "}
-            Checked {formatRelative(report.generatedAt)}.
+              ? t("mem.health.allPass", "All checks pass.")
+              : warnings === 1
+                ? t("mem.health.checkNeeds", "{count} check needs attention.", {
+                    count: warnings,
+                  })
+                : t("mem.health.checksNeed", "{count} checks need attention.", {
+                    count: warnings,
+                  })}{" "}
+            {t("mem.health.checkedAt", "Checked {time}.", {
+              time: formatRelative(report.generatedAt),
+            })}
           </span>
         )}
       </div>
@@ -54,15 +67,19 @@ export function MemoryHealthView(props: MemoryHealthViewProps) {
           {props.error}
         </div>
       )}
-      {props.loading && !report ? <div className="settings-loading">Running checks...</div> : null}
+      {props.loading && !report ? (
+        <div className="settings-loading">
+          {t("mem.health.running", "Running checks...")}
+        </div>
+      ) : null}
       {report && (
         <table className="memory-health-table">
           <thead>
             <tr>
-              <th>Status</th>
-              <th>Check</th>
-              <th className="memory-health-num">Value</th>
-              <th>Threshold</th>
+              <th>{t("mem.health.colStatus", "Status")}</th>
+              <th>{t("mem.health.colCheck", "Check")}</th>
+              <th className="memory-health-num">{t("mem.health.colValue", "Value")}</th>
+              <th>{t("mem.health.colThreshold", "Threshold")}</th>
             </tr>
           </thead>
           <tbody>
@@ -106,6 +123,7 @@ export function MemoryHealthTab({
   const [error, setError] = useState<string | null>(null);
   const generation = useRef(0);
   const available = MEMORY_HEALTH_METHODS.every((method) => hasHostMethod(method));
+  const { t } = useI18n();
 
   const load = useCallback(async () => {
     const current = ++generation.current;
@@ -117,7 +135,12 @@ export function MemoryHealthTab({
       setError(null);
     } catch (loadError) {
       if (current !== generation.current) return;
-      setError(errorMessage(loadError, "Failed to run the memory health checks."));
+      setError(
+        errorMessage(
+          loadError,
+          t("mem.health.runError", "Failed to run the memory health checks."),
+        ),
+      );
     } finally {
       if (current === generation.current) setLoading(false);
     }
@@ -130,7 +153,12 @@ export function MemoryHealthTab({
 
   if (!available) {
     return (
-      <p className="settings-form-hint">Memory health is not connected to this browser host yet.</p>
+      <p className="settings-form-hint">
+        {t(
+          "mem.health.notConnected",
+          "Memory health is not connected to this browser host yet.",
+        )}
+      </p>
     );
   }
   return (

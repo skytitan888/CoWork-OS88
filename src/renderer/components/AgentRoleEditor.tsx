@@ -5,6 +5,7 @@ import { BOT_COLOR_PRESETS } from "../utils/bot-colors";
 import { resolveBotMascot } from "../../shared/bot-mascots";
 import { BotMascot } from "./bot-mascot/BotMascot";
 import { BotIconPicker } from "./bot-mascot/BotIconPicker";
+import { useI18n } from "../i18n";
 
 // Alias for UI usage
 type AgentRole = AgentRoleData;
@@ -77,6 +78,7 @@ export function AgentRoleEditor({
   onCancel,
   error,
 }: AgentRoleEditorProps) {
+  const { t } = useI18n();
   const [editedRole, setEditedRole] = useState<AgentRole>(role);
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
@@ -166,7 +168,7 @@ export function AgentRoleEditor({
             <div className="editor-section">
               <div className="form-row icon-color-row">
                 <div className="icon-picker-container">
-                  <label>Icon</label>
+                  <label>{t("bots.role.icon", "Icon")}</label>
                   <button
                     type="button"
                     className="icon-button icon-button-mascot"
@@ -190,7 +192,7 @@ export function AgentRoleEditor({
                 </div>
 
                 <div className="color-picker-container">
-                  <label>Color</label>
+                  <label>{t("bots.role.color", "Color")}</label>
                   <button
                     type="button"
                     className="color-button"
@@ -256,11 +258,11 @@ export function AgentRoleEditor({
               </div>
 
               <div className="form-row">
-                <label>Description</label>
+                <label>{t("bots.role.description", "Description")}</label>
                 <textarea
                   value={editedRole.description || ""}
                   onChange={(e) => handleChange("description", e.target.value)}
-                  placeholder="Describe what this agent role specializes in..."
+                  placeholder={t("bots.role.descriptionPlaceholder", "Describe what this agent role specializes in...")}
                   rows={3}
                 />
               </div>
@@ -302,7 +304,7 @@ export function AgentRoleEditor({
               </p>
 
               <div className="form-row">
-                <label>Seniority</label>
+                <label>{t("bots.role.seniority", "Seniority")}</label>
                 <div className="autonomy-options">
                   {AUTONOMY_LEVELS.map((level) => (
                     <label
@@ -357,7 +359,7 @@ export function AgentRoleEditor({
 
               <div className="heartbeat-section">
                 <div className="section-header">
-                  <h4>Core Automation</h4>
+                  <h4>{t("bots.role.coreAutomation", "Core Automation")}</h4>
                 </div>
                 <p className="section-description">
                   Heartbeat, subconscious, and memory are configured separately in Mission Control.
@@ -371,11 +373,11 @@ export function AgentRoleEditor({
           {activeTab === "advanced" && (
             <div className="editor-section">
               <div className="form-row">
-                <label>System Prompt</label>
+                <label>{t("bots.role.systemPrompt", "System Prompt")}</label>
                 <textarea
                   value={editedRole.systemPrompt || ""}
                   onChange={(e) => handleChange("systemPrompt", e.target.value)}
-                  placeholder="Optional custom system prompt for this agent role..."
+                  placeholder={t("bots.role.systemPromptPlaceholder", "Optional custom system prompt for this agent role...")}
                   rows={6}
                 />
                 <span className="form-hint">
@@ -384,18 +386,18 @@ export function AgentRoleEditor({
               </div>
 
               <div className="form-row">
-                <label>Model Override</label>
+                <label>{t("bots.role.modelOverride", "Model Override")}</label>
                 <input
                   type="text"
                   value={editedRole.modelKey || ""}
                   onChange={(e) => handleChange("modelKey", e.target.value || undefined)}
                   placeholder="e.g., claude-3-opus-20240229"
                 />
-                <span className="form-hint">Leave empty to use the default model</span>
+                <span className="form-hint">{t("bots.role.modelOverrideHint", "Leave empty to use the default model")}</span>
               </div>
 
               <div className="form-row">
-                <label>Sort Order</label>
+                <label>{t("bots.role.sortOrder", "Sort Order")}</label>
                 <input
                   type="number"
                   value={editedRole.sortOrder}

@@ -14,6 +14,7 @@ import {
   MousePointer2,
   History,
 } from "lucide-react";
+import { useI18n } from "../i18n";
 
 interface ToolCategoryConfig {
   enabled: boolean;
@@ -138,6 +139,7 @@ const PRIORITY_OPTIONS: Array<{
 ];
 
 export function BuiltinToolsSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<BuiltinToolsSettingsData | null>(null);
   const [categories, setCategories] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
@@ -411,7 +413,7 @@ export function BuiltinToolsSettings() {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading settings...</div>;
+    return <div className="settings-loading">{t("settingsx.builtintools.loading", "Loading settings...")}</div>;
   }
 
   if (!settings) {
@@ -421,11 +423,9 @@ export function BuiltinToolsSettings() {
   return (
     <div className="builtin-tools-settings">
       <div className="settings-section">
-        <h3>Built-in Tools</h3>
+        <h3>{t("settingsx.builtintools.title", "Built-in Tools")}</h3>
         <p className="settings-description">
-          Control which built-in tools are available to the agent. Disabling a category will prevent
-          the agent from using those tools. Setting a lower priority makes the agent less likely to
-          choose those tools when alternatives exist.
+          {t("settingsx.builtintools.desc", "Control which built-in tools are available to the agent. Disabling a category will prevent the agent from using those tools. Setting a lower priority makes the agent less likely to choose those tools when alternatives exist.")}
         </p>
       </div>
 
@@ -681,9 +681,9 @@ export function BuiltinToolsSettings() {
       </div>
 
       <div className="settings-section">
-        <h3>About Tool Priority</h3>
+        <h3>{t("settingsx.builtintools.priority", "About Tool Priority")}</h3>
         <p className="settings-description">
-          Tool priority affects which tools the agent chooses when multiple options could work:
+          {t("settingsx.builtintools.priorityDesc", "Tool priority affects which tools the agent chooses when multiple options could work:")}
         </p>
         <ul className="settings-list">
           <li>

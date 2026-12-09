@@ -26,6 +26,7 @@ import {
   type NotificationTone,
 } from "../utils/notification-groups";
 import "./notification-panel.css";
+import { tr, useI18n } from "../i18n";
 
 const NOTIFICATION_PANEL_METHODS = [
   "listNotifications",
@@ -131,37 +132,38 @@ export function NotificationMarkdownPreview({
 /** Browser sessions only: opt in to system notifications for this browser. */
 function BrowserNotificationsRow() {
   const { state, enabled, turnOn, turnOff } = useBrowserNotificationPreference();
+  const { t } = useI18n();
   let note: string;
   let action: ReactNode = null;
   if (state === "unsupported") {
-    note = "This browser doesn't support notifications.";
+    note = t("views.notif.browserUnsupported", "This browser doesn't support notifications.");
   } else if (state === "insecure") {
-    note = "Needs HTTPS or localhost. Open the app through its HTTPS address.";
+    note = t("views.notif.browserInsecure", "Needs HTTPS or localhost. Open the app through its HTTPS address.");
   } else if (state === "denied") {
-    note = "Blocked in this browser's site settings.";
+    note = t("views.notif.browserDenied", "Blocked in this browser's site settings.");
   } else if (enabled) {
-    note = "On. Only while this tab is open.";
+    note = t("views.notif.browserOn", "On. Only while this tab is open.");
     action = (
       <button type="button" className="notif-panel-text-btn" onClick={turnOff}>
-        Turn off
+        {t("views.notif.turnOff", "Turn off")}
       </button>
     );
   } else {
-    note = "Alerts when you're in another tab or app.";
+    note = t("views.notif.browserOff", "Alerts when you're in another tab or app.");
     action = (
       <button
         type="button"
         className="notif-panel-text-btn notif-browser-alerts-on"
         onClick={turnOn}
       >
-        Turn on
+        {t("views.notif.turnOn", "Turn on")}
       </button>
     );
   }
   return (
     <div className="notif-browser-alerts">
       <div className="notif-browser-alerts-text">
-        <span className="notif-browser-alerts-title">Browser notifications</span>
+        <span className="notif-browser-alerts-title">{t("views.notif.browserTitle", "Browser notifications")}</span>
         <span className="notif-browser-alerts-note">{note}</span>
       </div>
       {action}
@@ -177,10 +179,10 @@ function formatRelativeTime(timestamp: number): string {
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (seconds < 60) return "Just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  if (days < 7) return `${days}d ago`;
+  if (seconds < 60) return tr("views.notif.justNow", "Just now");
+  if (minutes < 60) return tr("views.notif.mAgo", "{n}m ago", { n: minutes });
+  if (hours < 24) return tr("views.notif.hAgo", "{n}h ago", { n: hours });
+  if (days < 7) return tr("views.notif.dAgo", "{n}d ago", { n: days });
   return new Date(timestamp).toLocaleDateString();
 }
 
@@ -191,6 +193,7 @@ export function NotificationPanel({
   onOpenToday,
   placement = "title-bar",
 }: NotificationPanelProps) {
+  const { t } = useI18n();
   const queueMode = attention !== undefined;
   const needsYou = (attention ?? []).filter((item) => item.urgent);
   const canUseNotifications = hasHostMethods(...NOTIFICATION_PANEL_METHODS);
@@ -347,8 +350,10 @@ export function NotificationPanel({
   };
 
   const unreadLabel = [
-    needsYou.length > 0 ? `${needsYou.length} need you` : "",
-    unreadCount > 0 ? `${unreadCount > 99 ? "99+" : unreadCount} unread` : "",
+    needsYou.length > 0 ? t("views.notif.needYou", "{count} need you", { count: needsYou.length }) : "",
+    unreadCount > 0
+      ? t("views.notif.unread", "{count} unread", { count: unreadCount > 99 ? "99+" : unreadCount })
+      : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -393,7 +398,7 @@ export function NotificationPanel({
           openAttention(item);
         }
       }}
-      aria-label={`${item.state}: ${item.title}`}
+      aria-label={t("views.notif.itemAria", "{state}: {title}", { state: item.state, title: item.title })}
     >
       <span className="notif-row-icon" aria-hidden="true">
         <MessageSquareReply size={14} strokeWidth={2.2} />
@@ -408,7 +413,7 @@ export function NotificationPanel({
         </div>
       </div>
       <div className="notif-row-side">
-        <span className="notif-row-cta">Open</span>
+        <span className="notif-row-cta">{t("views.notif.open", "Open")}</span>
       </div>
     </div>
   );
@@ -435,7 +440,7 @@ export function NotificationPanel({
               void openGroup(group);
             }
           }}
-          aria-label={`${group.title}${count > 1 ? `, ${count} times` : ""}${group.unread ? ", unread" : ""}`}
+          aria-label={`${group.title}${count > 1 ? t("views.notif.times", ", {count} times", { count }) : ""}${group.unread ? t("views.notif.unreadWord", ", unread") : ""}`}
         >
           <span className="notif-row-icon" aria-hidden="true">
             <ToneIcon size={14} strokeWidth={2.2} />
@@ -456,7 +461,7 @@ export function NotificationPanel({
           </div>
           <div className="notif-row-side">
             {group.needsAction && !queueMode ? (
-              <span className="notif-row-cta">Respond</span>
+              <span className="notif-row-cta">{t("views.notif.respond", "Respond")}</span>
             ) : opensSomething ? (
               <span className="notif-row-open" aria-hidden="true">
                 <ChevronRight size={14} />
@@ -468,8 +473,8 @@ export function NotificationPanel({
           type="button"
           className="notif-row-dismiss"
           onClick={(e) => void dismissGroup(e, group)}
-          title={count > 1 ? `Dismiss all ${count}` : "Dismiss"}
-          aria-label={count > 1 ? `Dismiss all ${count}` : "Dismiss"}
+          title={count > 1 ? t("views.notif.dismissAll", "Dismiss all {count}", { count }) : t("views.notif.dismiss", "Dismiss")}
+          aria-label={count > 1 ? t("views.notif.dismissAll", "Dismiss all {count}", { count }) : t("views.notif.dismiss", "Dismiss")}
         >
           <X size={13} />
         </button>
@@ -492,14 +497,14 @@ export function NotificationPanel({
         aria-label={
           canUseNotifications
             ? unreadLabel
-              ? `Notifications, ${unreadLabel}`
-              : "Notifications"
-            : "Notifications unavailable"
+              ? t("views.notif.ariaWithUnread", "Notifications, {label}", { label: unreadLabel })
+              : t("views.notif.title", "Notifications")
+            : t("views.notif.unavailable", "Notifications unavailable")
         }
         title={
           canUseNotifications
-            ? "Notifications"
-            : "Notifications are not available in this browser session yet."
+            ? t("views.notif.title", "Notifications")
+            : t("views.notif.unavailableDesc", "Notifications are not available in this browser session yet.")
         }
       >
         <BellIcon color="currentColor" />
@@ -520,13 +525,13 @@ export function NotificationPanel({
             className="notif-panel"
             style={dropdownStyle}
             role="dialog"
-            aria-label="Notifications"
+            aria-label={t("views.notif.title", "Notifications")}
             tabIndex={-1}
           >
             <div className="notif-panel-header">
-              <span className="notif-panel-title">Notifications</span>
+              <span className="notif-panel-title">{t("views.notif.title", "Notifications")}</span>
               {unreadCount > 0 && (
-                <span className="notif-panel-unread" aria-label={`${unreadCount} unread`}>
+                <span className="notif-panel-unread" aria-label={t("views.notif.unread", "{count} unread", { count: unreadCount > 99 ? "99+" : unreadCount })}>
                   {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
               )}
@@ -537,7 +542,7 @@ export function NotificationPanel({
                     className="notif-panel-text-btn"
                     onClick={handleMarkAllRead}
                   >
-                    Mark all read
+                    {t("views.notif.markAllRead", "Mark all read")}
                   </button>
                 )}
                 {notifications.length > 0 && (
@@ -545,8 +550,8 @@ export function NotificationPanel({
                     type="button"
                     className="notif-panel-icon-btn"
                     onClick={handleDeleteAll}
-                    title="Clear all notifications"
-                    aria-label="Clear all notifications"
+                    title={t("views.notif.clearAll", "Clear all notifications")}
+                    aria-label={t("views.notif.clearAll", "Clear all notifications")}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -556,8 +561,8 @@ export function NotificationPanel({
 
             <div className="notif-panel-list">
               {needsYou.length > 0 && (
-                <section className="notif-section needs-you" aria-label="Needs you">
-                  <div className="notif-section-label">Needs you</div>
+                <section className="notif-section needs-you" aria-label={t("views.notif.needsYouAria", "Needs you")}>
+                  <div className="notif-section-label">{t("views.notif.needsYou", "Needs you")}</div>
                   {needsYou.slice(0, NEEDS_YOU_ROWS).map(renderAttentionRow)}
                   {needsYou.length > NEEDS_YOU_ROWS && onOpenToday && (
                     <button
@@ -568,7 +573,7 @@ export function NotificationPanel({
                         onOpenToday();
                       }}
                     >
-                      {needsYou.length - NEEDS_YOU_ROWS} more in Today
+                      {t("views.notif.moreInToday", "{count} more in Today", { count: needsYou.length - NEEDS_YOU_ROWS })}
                     </button>
                   )}
                 </section>
@@ -576,8 +581,8 @@ export function NotificationPanel({
               {sections.length === 0 && needsYou.length === 0 ? (
                 <div className="notif-panel-empty">
                   <BellIcon color="currentColor" />
-                  <p>You're all caught up</p>
-                  <span>Task results, routine runs and requests for your input show up here.</span>
+                  <p>{t("views.notif.caughtUp", "You're all caught up")}</p>
+                  <span>{t("views.notif.emptyHint", "Task results, routine runs and requests for your input show up here.")}</span>
                 </div>
               ) : (
                 sections.map((section) => (

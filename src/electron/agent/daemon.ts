@@ -14792,7 +14792,7 @@ export class AgentDaemon extends EventEmitter {
           agentRoleId,
           actorType,
           activityType: "info",
-          title: "What CoWork learned",
+          title: "What ThWork learned",
           description: payload?.summary || task.title,
           metadata: {
             ...payload,

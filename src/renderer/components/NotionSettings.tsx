@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { NotionSettingsData } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 export function NotionSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<NotionSettingsData | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -81,14 +83,14 @@ export function NotionSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">Loading Notion settings...</div>;
+    return <div className="settings-loading">{t("intg.notion.loading", "Loading Notion settings...")}</div>;
   }
 
   const statusLabel = !status?.configured
-    ? "Missing Key"
+    ? t("intg.notion.st.missing", "Missing Key")
     : status.connected
-      ? "Connected"
-      : "Configured";
+      ? t("intg.notion.st.connected", "Connected")
+      : t("intg.notion.st.configured", "Configured");
 
   const statusClass = !status?.configured
     ? "missing"
@@ -101,16 +103,16 @@ export function NotionSettings() {
       <div className="settings-section">
         <div className="settings-section-header">
           <div className="settings-title-with-badge">
-            <h3>Connect Notion</h3>
+            <h3>{t("intg.notion.connectTitle", "Connect Notion")}</h3>
             {status && (
               <span
                 className={`notion-status-badge ${statusClass}`}
                 title={
                   !status.configured
-                    ? "API key not configured"
+                    ? t("intg.notion.tip.missing", "API key not configured")
                     : status.connected
-                      ? "Connected to Notion"
-                      : "Configured"
+                      ? t("intg.notion.tip.connected", "Connected to Notion")
+                      : t("intg.notion.tip.configured", "Configured")
                 }
               >
                 {statusLabel}
@@ -121,7 +123,7 @@ export function NotionSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? "Checking..." : "Refresh Status"}
+            {statusLoading ? t("intg.notion.checking", "Checking...") : t("intg.notion.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
@@ -134,14 +136,14 @@ export function NotionSettings() {
             className="btn-secondary btn-sm"
             onClick={() => window.electronAPI.openExternal("https://notion.so/my-integrations")}
           >
-            Open Integrations
+            {t("intg.notion.openIntegrations", "Open Integrations")}
           </button>
         </div>
       </div>
 
       <div className="settings-section">
         <div className="settings-field">
-          <label>Enable Integration</label>
+          <label>{t("intg.notion.enableLabel", "Enable Integration")}</label>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -153,7 +155,7 @@ export function NotionSettings() {
         </div>
 
         <div className="settings-field">
-          <label>API Key</label>
+          <label>{t("intg.notion.lblApiKey", "API Key")}</label>
           <input
             type="password"
             className="settings-input"
@@ -168,7 +170,7 @@ export function NotionSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Notion Version</label>
+          <label>{t("intg.notion.lblVersion", "Notion Version")}</label>
           <input
             type="text"
             className="settings-input"
@@ -180,7 +182,7 @@ export function NotionSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Timeout (ms)</label>
+          <label>{t("intg.notion.lblTimeout", "Timeout (ms)")}</label>
           <input
             type="number"
             className="settings-input"
@@ -197,10 +199,10 @@ export function NotionSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? "Testing..." : "Test Connection"}
+            {testing ? t("intg.notion.testing", "Testing...") : t("intg.notion.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : "Save Settings"}
+            {saving ? t("intg.notion.saving", "Saving...") : t("intg.notion.saveSettings", "Save Settings")}
           </button>
         </div>
 
@@ -216,16 +218,16 @@ export function NotionSettings() {
       </div>
 
       <div className="settings-section">
-        <h4>Setup Tips</h4>
+        <h4>{t("intg.notion.setupTips", "Setup Tips")}</h4>
         <ol className="settings-hint">
           <li>Create an integration and copy its API key.</li>
           <li>Share the target pages or databases with the integration.</li>
-          <li>Save settings, then click “Test Connection”.</li>
+          <li>Save settings, then click “Test Connection�?</li>
         </ol>
       </div>
 
       <div className="settings-section">
-        <h4>Quick Usage</h4>
+        <h4>{t("intg.notion.quickUsage", "Quick Usage")}</h4>
         <pre className="settings-info-box">{`// Search for pages or data sources
 notion_action({
   action: "search",

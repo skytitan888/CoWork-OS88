@@ -2,9 +2,10 @@ import { usePositionUpdates } from "../hooks/usePositionUpdates";
 import { getFloatingPosition, type FloatingPosition } from "../utils/floating-position";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FileTypeIcon } from "./FileTypeIcon";
+import { useI18n } from "../i18n";
 import { ArrowUpRight, Clipboard, ExternalLink, FolderOpen } from "lucide-react";
 import { canPreviewWebPageInApp, getWebPageFormatLabel } from "../../shared/web-page-formats";
+import { FileTypeIcon } from "./FileTypeIcon";
 
 type WebArtifactCardProps = {
   filePath: string;
@@ -21,9 +22,10 @@ export function WebArtifactCard({ filePath, workspacePath, onOpenViewer }: WebAr
   const [menuPosition, setMenuPosition] = useState<FloatingPosition | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const fileName = getFileName(filePath);
+  const { t } = useI18n();
   const formatLabel = getWebPageFormatLabel(filePath);
   const canOpenInViewer = canPreviewWebPageInApp(filePath);
+  const fileName = getFileName(filePath);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -105,24 +107,26 @@ export function WebArtifactCard({ filePath, workspacePath, onOpenViewer }: WebAr
         title={fileName}
       >
         <span className="web-artifact-name">{fileName}</span>
-        <span className="web-artifact-meta">Web page · {formatLabel}</span>
+        <span className="web-artifact-meta">
+          {t("art.web.meta", "Web page · {name}", { name: formatLabel })}
+        </span>
       </button>
       <div className="web-artifact-actions" ref={actionsRef}>
         <button
           type="button"
           className="web-artifact-open"
           onClick={handleOpenViewer}
-          title="Open web page preview"
+          title={t("art.web.openPreview", "Open web page preview")}
         >
           <ArrowUpRight size={18} strokeWidth={2} />
-          <span>Open</span>
+          <span>{t("art.open", "Open")}</span>
         </button>
         <button
           type="button"
           className="web-artifact-menu-btn"
           onClick={() => setMenuOpen((current) => !current)}
-          title="Open options"
-          aria-label="Open options"
+          title={t("art.options", "Open options")}
+          aria-label={t("art.options", "Open options")}
           aria-expanded={menuOpen}
           aria-haspopup="menu"
         >
@@ -165,20 +169,20 @@ export function WebArtifactCard({ filePath, workspacePath, onOpenViewer }: WebAr
               <span className="web-artifact-app-icon browser">
                 <ExternalLink size={14} />
               </span>
-              Open in browser
+              {t("art.web.openInBrowser", "Open in browser")}
             </button>
             <button type="button" role="menuitem" onClick={handleCopyPath}>
               <span className="web-artifact-app-icon copy">
                 <Clipboard size={14} />
               </span>
-              Copy path
+              {t("art.copyPath", "Copy path")}
             </button>
             <div className="web-artifact-menu-separator" />
             <button type="button" role="menuitem" onClick={handleShowInFinder}>
               <span className="web-artifact-app-icon finder">
                 <FolderOpen size={14} />
               </span>
-              Open in folder
+              {t("art.openInFolder", "Open in folder")}
             </button>
           </div>,
           document.body,

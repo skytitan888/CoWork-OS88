@@ -11,12 +11,14 @@ import { PairingCodeDisplay } from "./PairingCodeDisplay";
 import { ContextPolicySettings } from "./ContextPolicySettings";
 import { ResearchChannelsSettings } from "./ResearchChannelsSettings";
 import { ChannelSpecializationSettings } from "./ChannelSpecializationSettings";
+import { useI18n } from "../i18n";
 
 interface TelegramSettingsProps {
   onStatusChange?: (connected: boolean) => void;
 }
 
 export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
+  const { t } = useI18n();
   const [channel, setChannel] = useState<ChannelData | null>(null);
   const [users, setUsers] = useState<ChannelUserData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -282,7 +284,7 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading Telegram settings...</div>;
+    return <div className="settings-loading">{t("settingsx.telegram.loading", "Loading Telegram settings...")}</div>;
   }
 
   // No channel configured yet
@@ -290,24 +292,24 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
     return (
       <div className="telegram-settings">
         <div className="settings-section">
-          <h3>Connect Telegram Bot</h3>
+          <h3>{t("settingsx.telegram.connectTitle", "Connect Telegram Bot")}</h3>
           <p className="settings-description">
-            Create a bot with @BotFather on Telegram, then enter the bot token here.
+            {t("settingsx.telegram.connectDesc", "Create a bot with @BotFather on Telegram, then enter the bot token here.")}
           </p>
 
           <div className="settings-field">
-            <label>Bot Name</label>
+            <label>{t("intg.telegram.lblBotName", "Bot Name")}</label>
             <input
               type="text"
               className="settings-input"
-              placeholder="My CoWork Bot"
+              placeholder="My ThWork Bot"
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />
           </div>
 
           <div className="settings-field">
-            <label>Bot Token</label>
+            <label>{t("intg.telegram.lblBotToken", "Bot Token")}</label>
             <input
               type="password"
               className="settings-input"
@@ -315,32 +317,32 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
               value={botToken}
               onChange={(e) => setBotToken(e.target.value)}
             />
-            <p className="settings-hint">Get this from @BotFather after creating your bot</p>
+            <p className="settings-hint">{t("intg.telegram.hint.botToken", "Get this from @BotFather after creating your bot")}</p>
           </div>
 
           <div className="settings-field">
-            <label>Security Mode</label>
+            <label>{t("intg.telegram.lblSecurityMode", "Security Mode")}</label>
             <select
               className="settings-select"
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">Pairing Code (Recommended)</option>
-              <option value="allowlist">Allowlist Only</option>
-              <option value="open">Open (Anyone can use)</option>
+              <option value="pairing">{t("intg.telegram.opt.pairingRec", "Pairing Code (Recommended)")}</option>
+              <option value="allowlist">{t("intg.telegram.opt.allowlistOnly", "Allowlist Only")}</option>
+              <option value="open">{t("intg.telegram.opt.openAnyone", "Open (Anyone can use)")}</option>
             </select>
             <p className="settings-hint">
               {securityMode === "pairing" &&
-                "Users must enter a code generated in this app to use the bot"}
+                t("intg.telegram.hint.pairing", "Users must enter a code generated in this app to use the bot")}
               {securityMode === "allowlist" &&
-                "Only pre-approved Telegram user IDs can use the bot"}
+                t("intg.telegram.hint.allowlist", "Only pre-approved Telegram user IDs can use the bot")}
               {securityMode === "open" &&
-                "Anyone who messages the bot can use it (not recommended)"}
+                t("intg.telegram.hint.open", "Anyone who messages the bot can use it (not recommended)")}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Group Routing</label>
+            <label>{t("intg.telegram.lblGroupRouting", "Group Routing")}</label>
             <select
               className="settings-select"
               value={groupRoutingMode}
@@ -350,16 +352,16 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
                 )
               }
             >
-              <option value="mentionsOrCommands">Mentions or slash commands</option>
-              <option value="mentionsOnly">Mentions or replies only</option>
-              <option value="commandsOnly">Slash commands only</option>
-              <option value="all">All group messages</option>
+              <option value="mentionsOrCommands">{t("intg.telegram.opt.routeMentionsCmds", "Mentions or slash commands")}</option>
+              <option value="mentionsOnly">{t("intg.telegram.opt.routeMentionsOnly", "Mentions or replies only")}</option>
+              <option value="commandsOnly">{t("intg.telegram.opt.routeCmdsOnly", "Slash commands only")}</option>
+              <option value="all">{t("intg.telegram.opt.routeAll", "All group messages")}</option>
             </select>
-            <p className="settings-hint">Use stricter routing in busy Telegram groups.</p>
+            <p className="settings-hint">{t("intg.telegram.hint.routing", "Use stricter routing in busy Telegram groups.")}</p>
           </div>
 
           <div className="settings-field">
-            <label>Allowed Group Chat IDs (Optional)</label>
+            <label>{t("intg.telegram.lblAllowedGroupIds", "Allowed Group Chat IDs (Optional)")}</label>
             <input
               type="text"
               className="settings-input"
@@ -368,16 +370,16 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
               onChange={(e) => setAllowedGroupChatIds(e.target.value)}
             />
             <p className="settings-hint">
-              Comma-separated group IDs allowed to trigger the bot. Leave blank to allow any group.
+              {t("intg.telegram.hint.allowedGroups", "Comma-separated group IDs allowed to trigger the bot. Leave blank to allow any group.")}
             </p>
           </div>
 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>✓ Connected as @{testResult.botUsername}</>
+                <>✓Connected as @{testResult.botUsername}</>
               ) : (
-                <>✗ {testResult.error}</>
+                <>✗{testResult.error}</>
               )}
             </div>
           )}
@@ -387,7 +389,7 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
             onClick={handleAddChannel}
             disabled={saving || !botToken.trim()}
           >
-            {saving ? "Adding..." : "Add Telegram Bot"}
+            {saving ? t("settingsx.telegram.adding", "Adding...") : t("settingsx.telegram.add", "Add Telegram Bot")}
           </button>
         </div>
       </div>
@@ -405,10 +407,10 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
               {channel.botUsername && <span className="bot-username">@{channel.botUsername}</span>}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-              {channel.status === "connected" && "● Connected"}
-              {channel.status === "connecting" && "○ Connecting..."}
-              {channel.status === "disconnected" && "○ Disconnected"}
-              {channel.status === "error" && "● Error"}
+              {channel.status === "connected" && "○●Connected"}
+              {channel.status === "connecting" && "○●Connecting..."}
+              {channel.status === "disconnected" && "○●Disconnected"}
+              {channel.status === "error" && "○●Error"}
             </div>
           </div>
           <div className="channel-actions">
@@ -417,45 +419,45 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
               onClick={handleToggleEnabled}
               disabled={saving}
             >
-              {channel.enabled ? "Disable" : "Enable"}
+              {channel.enabled ? t("settingsx.telegram.disable", "Disable") : t("settingsx.telegram.enable", "Enable")}
             </button>
             <button
               className="button-secondary"
               onClick={handleTestConnection}
               disabled={testing || !channel.enabled}
             >
-              {testing ? "Testing..." : "Test"}
+              {testing ? t("settingsx.telegram.testing", "Testing...") : t("settingsx.telegram.test", "Test")}
             </button>
             <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
-              Remove
+              {t("settingsx.telegram.remove", "Remove")}
             </button>
           </div>
         </div>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? <>✓ Connection successful</> : <>✗ {testResult.error}</>}
+            {testResult.success ? <>✓Connection successful</> : <>✗{testResult.error}</>}
           </div>
         )}
       </div>
 
       <div className="settings-section">
-        <h4>Security Mode</h4>
+        <h4>{t("intg.telegram.h4SecurityMode", "Security Mode")}</h4>
         <select
           className="settings-select"
           value={securityMode}
           onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
         >
-          <option value="pairing">Pairing Code</option>
-          <option value="allowlist">Allowlist Only</option>
-          <option value="open">Open</option>
+          <option value="pairing">{t("intg.telegram.opt.pairing", "Pairing Code")}</option>
+          <option value="allowlist">{t("intg.telegram.opt.allowlistOnly", "Allowlist Only")}</option>
+          <option value="open">{t("intg.telegram.opt.open", "Open")}</option>
         </select>
       </div>
 
       <div className="settings-section">
-        <h4>Group Routing</h4>
+        <h4>{t("intg.telegram.h4GroupRouting", "Group Routing")}</h4>
         <div className="settings-field">
-          <label>Routing Rule</label>
+          <label>{t("intg.telegram.lblRoutingRule", "Routing Rule")}</label>
           <select
             className="settings-select"
             value={groupRoutingMode}
@@ -465,14 +467,14 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
               )
             }
           >
-            <option value="mentionsOrCommands">Mentions or slash commands</option>
-            <option value="mentionsOnly">Mentions or replies only</option>
-            <option value="commandsOnly">Slash commands only</option>
-            <option value="all">All group messages</option>
+            <option value="mentionsOrCommands">{t("intg.telegram.opt.routeMentionsCmds", "Mentions or slash commands")}</option>
+            <option value="mentionsOnly">{t("intg.telegram.opt.routeMentionsOnly", "Mentions or replies only")}</option>
+            <option value="commandsOnly">{t("intg.telegram.opt.routeCmdsOnly", "Slash commands only")}</option>
+            <option value="all">{t("intg.telegram.opt.routeAll", "All group messages")}</option>
           </select>
         </div>
         <div className="settings-field">
-          <label>Allowed Group Chat IDs</label>
+          <label>{t("intg.telegram.lblAllowedGroupIds2", "Allowed Group Chat IDs")}</label>
           <input
             type="text"
             className="settings-input"
@@ -481,7 +483,7 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
             onChange={(e) => setAllowedGroupChatIds(e.target.value)}
           />
           <p className="settings-hint">
-            Restrict routing to specific groups if you want tighter control.
+            {t("intg.telegram.hint.restrictGroups", "Restrict routing to specific groups if you want tighter control.")}
           </p>
         </div>
         <button
@@ -489,13 +491,13 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
           onClick={handleUpdateRoutingSettings}
           disabled={saving}
         >
-          {saving ? "Saving..." : "Save Routing Settings"}
+          {saving ? t("settingsx.telegram.saving", "Saving...") : t("settingsx.telegram.saveRouting", "Save Routing Settings")}
         </button>
       </div>
 
       {securityMode === "pairing" && (
         <div className="settings-section">
-          <h4>Generate DM Pairing Code</h4>
+          <h4>{t("intg.telegram.genPairingCode", "Generate DM Pairing Code")}</h4>
           <p className="settings-description">
             Generate a one-time code for a user to enter in Telegram to gain access.
           </p>
@@ -512,7 +514,7 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
               onClick={handleGeneratePairingCode}
               disabled={generatingCode}
             >
-              {generatingCode ? "Generating..." : "Generate DM Code"}
+              {generatingCode ? t("settingsx.telegram.generating", "Generating...") : t("settingsx.telegram.genCode", "Generate DM Code")}
             </button>
           )}
         </div>
@@ -535,9 +537,9 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
 
       {/* Per-Context Security Policies (DM vs Group) */}
       <div className="settings-section">
-        <h4>Context Policies</h4>
+        <h4>{t("intg.telegram.ctxPolicies", "Context Policies")}</h4>
         <p className="settings-description">
-          Configure different security settings for direct messages vs group chats.
+          {t("intg.telegram.hint.ctxPolicy", "Configure different security settings for direct messages vs group chats.")}
         </p>
         <ContextPolicySettings
           channelId={channel.id}
@@ -555,9 +557,9 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
       />
 
       <div className="settings-section">
-        <h4>Authorized Users</h4>
+        <h4>{t("intg.telegram.authorizedUsers", "Authorized Users")}</h4>
         {users.length === 0 ? (
-          <p className="settings-description">No users have connected yet.</p>
+          <p className="settings-description">{t("settingsx.telegram.noUsers", "No users have connected yet.")}</p>
         ) : (
           <div className="users-list">
             {users.map((user) => (
@@ -566,7 +568,7 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
                   <span className="user-name">{user.displayName}</span>
                   {user.username && <span className="user-username">@{user.username}</span>}
                   <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                    {user.allowed ? "✓ Allowed" : "○ Pending"}
+                    {user.allowed ? "✓Allowed" : "○●Pending"}
                   </span>
                 </div>
                 {user.allowed && (
@@ -574,7 +576,7 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
                     className="button-small button-danger"
                     onClick={() => handleRevokeAccess(user.channelUserId)}
                   >
-                    Revoke All Access
+                    {t("settingsx.telegram.revoke", "Revoke All Access")}
                   </button>
                 )}
               </div>

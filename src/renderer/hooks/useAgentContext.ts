@@ -47,7 +47,7 @@ export interface AgentContext {
  * Hook that provides unified access to agent personality context
  */
 export function useAgentContext(): AgentContext {
-  const [agentName, setAgentName] = useState("CoWork");
+  const [agentName, setAgentName] = useState("ThWork");
   const [userName, setUserName] = useState<string | undefined>(undefined);
   const [personality, setPersonality] = useState<PersonalityId>("professional");
   const [persona, setPersona] = useState<PersonaId | undefined>(undefined);
@@ -67,7 +67,7 @@ export function useAgentContext(): AgentContext {
       ]);
 
       // Agent name priority: personalitySettings > appearanceSettings > default
-      const name = personalitySettings.agentName || appearanceSettings.assistantName || "CoWork";
+      const name = personalitySettings.agentName || appearanceSettings.assistantName || "ThWork";
       setAgentName(name);
 
       // User name from relationship

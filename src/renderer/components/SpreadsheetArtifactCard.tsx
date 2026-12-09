@@ -3,11 +3,12 @@ import { getFloatingPosition, type FloatingPosition } from "../utils/floating-po
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FileTypeIcon } from "./FileTypeIcon";
-import { ArrowUpRight, FolderOpen } from "lucide-react";
+import { useI18n } from "../i18n";
 import {
   canOpenSpreadsheetInApp,
   getSpreadsheetFormatLabel,
 } from "../../shared/spreadsheet-formats";
+import { ArrowUpRight, FolderOpen } from "lucide-react";
 
 type SpreadsheetArtifactCardProps = {
   filePath: string;
@@ -28,9 +29,10 @@ export function SpreadsheetArtifactCard({
   const [menuPosition, setMenuPosition] = useState<FloatingPosition | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const fileName = getFileName(filePath);
+  const { t } = useI18n();
   const formatLabel = getSpreadsheetFormatLabel(filePath);
   const canOpenInViewer = canOpenSpreadsheetInApp(filePath);
+  const fileName = getFileName(filePath);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -109,24 +111,26 @@ export function SpreadsheetArtifactCard({
         title={fileName}
       >
         <span className="spreadsheet-artifact-name">{fileName}</span>
-        <span className="spreadsheet-artifact-meta">Spreadsheet · {formatLabel}</span>
+        <span className="spreadsheet-artifact-meta">
+          {t("art.sheet.meta", "Spreadsheet · {name}", { name: formatLabel })}
+        </span>
       </button>
       <div className="spreadsheet-artifact-actions" ref={actionsRef}>
         <button
           type="button"
           className="spreadsheet-artifact-open"
           onClick={handleOpenViewer}
-          title="Open spreadsheet preview"
+          title={t("art.sheet.openPreview", "Open spreadsheet preview")}
         >
           <ArrowUpRight size={18} strokeWidth={2} />
-          <span>Open</span>
+          <span>{t("art.open", "Open")}</span>
         </button>
         <button
           type="button"
           className="spreadsheet-artifact-menu-btn"
           onClick={() => setMenuOpen((current) => !current)}
-          title="Open options"
-          aria-label="Open options"
+          title={t("art.options", "Open options")}
+          aria-label={t("art.options", "Open options")}
           aria-expanded={menuOpen}
           aria-haspopup="menu"
         >
@@ -190,7 +194,7 @@ export function SpreadsheetArtifactCard({
               <span className="spreadsheet-artifact-app-icon finder">
                 <FolderOpen size={14} />
               </span>
-              Open in folder
+              {t("art.openInFolder", "Open in folder")}
             </button>
           </div>,
           document.body,

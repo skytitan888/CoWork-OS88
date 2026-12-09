@@ -5,8 +5,10 @@ import {
   DEFAULT_TRUSTED_COMMAND_PATTERNS,
 } from "../../shared/types";
 import { DEFAULT_GUARDRAIL_SETTINGS as DEFAULTS } from "../../shared/guardrail-defaults";
+import { useI18n } from "../i18n";
 
 export function GuardrailSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<GuardrailSettingsType | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -150,7 +152,7 @@ export function GuardrailSettings() {
   };
 
   if (loading || !settings) {
-    return <div className="settings-loading">Loading guardrail settings...</div>;
+    return <div className="settings-loading">{t("settingsx.guardrail.loading", "Loading guardrail settings...")}</div>;
   }
 
   return (
@@ -158,7 +160,7 @@ export function GuardrailSettings() {
       {/* Token Budget Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Token Budget</h3>
+          <h3>{t("settingsx.guardrail.tokenBudget", "Token Budget")}</h3>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -169,9 +171,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <p className="settings-description">
-          Limit the tokens (input + output) a task can use for each message you send. Automatic
-          continuations within that turn share the same budget; the cost budget below caps spend
-          across the whole task.
+          {t("settingsx.guardrail.tokenBudgetDesc", "Limit the tokens (input + output) a task can use for each message you send. Automatic continuations within that turn share the same budget; the cost budget below caps spend across the whole task.")}
         </p>
         <div className="settings-inline-input">
           <label>Max tokens per turn:</label>
@@ -201,7 +201,7 @@ export function GuardrailSettings() {
       {/* Cost Budget Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Cost Budget</h3>
+          <h3>{t("settingsx.guardrail.costBudget", "Cost Budget")}</h3>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -212,9 +212,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <p className="settings-description">
-          Stop a task when its estimated cost (USD) reaches this limit. A budget set on the task
-          itself always applies. Subscription routes (ChatGPT sign-in, Copilot, coding plans) are
-          not stopped by this limit, because their cost is only an API-price estimate.
+          {t("settingsx.guardrail.costBudgetDesc", "Stop a task when its estimated cost (USD) reaches this limit. A budget set on the task itself always applies. Subscription routes (ChatGPT sign-in, Copilot, coding plans) are not stopped by this limit, because their cost is only an API-price estimate.")}
         </p>
         <div className="settings-inline-input">
           <label>Max cost per task: $</label>
@@ -243,7 +241,7 @@ export function GuardrailSettings() {
       {/* Iteration Limit Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Iteration Limit</h3>
+          <h3>{t("settingsx.guardrail.iterationLimit", "Iteration Limit")}</h3>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -256,9 +254,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <p className="settings-description">
-          Limit the LLM calls in each continuation window to prevent infinite loops. When the limit
-          is reached, the task continues automatically if Execution Continuation allows it;
-          otherwise it stops.
+          {t("settingsx.guardrail.iterationLimitDesc", "Limit the LLM calls in each continuation window to prevent infinite loops. When the limit is reached, the task continues automatically if Execution Continuation allows it; otherwise it stops.")}
         </p>
         <div className="settings-inline-input">
           <label>Max iterations per window:</label>
@@ -287,7 +283,7 @@ export function GuardrailSettings() {
       {/* Execution Continuation Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Execution Continuation</h3>
+          <h3>{t("settingsx.guardrail.executionContinuation", "Execution Continuation")}</h3>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -300,8 +296,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <p className="settings-description">
-          Automatically continue a task after turn-window exhaustion when recent progress is strong
-          and loop risk is low.
+          {t("settingsx.guardrail.executionContinuationDesc", "Automatically continue a task after turn-window exhaustion when recent progress is strong and loop risk is low.")}
         </p>
         <div className="settings-inline-input">
           <label>Max auto continuations:</label>
@@ -503,7 +498,7 @@ export function GuardrailSettings() {
       {/* Dangerous Commands Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Dangerous Command Blocking</h3>
+          <h3>{t("settingsx.guardrail.dangerousBlocking", "Dangerous Command Blocking")}</h3>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -516,7 +511,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <p className="settings-description">
-          Block shell commands that match dangerous patterns (e.g., rm -rf /, sudo, fork bombs).
+          {t("settingsx.guardrail.dangerousBlockingDesc", "Block shell commands that match dangerous patterns (e.g., rm -rf /, sudo, fork bombs).")}
         </p>
 
         <div className="settings-subsection">
@@ -577,7 +572,7 @@ export function GuardrailSettings() {
       {/* Auto-Approve Trusted Commands Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Auto-Approve Trusted Commands</h3>
+          <h3>{t("settingsx.guardrail.autoApprove", "Auto-Approve Trusted Commands")}</h3>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -590,9 +585,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <p className="settings-description">
-          Automatically approve shell commands that match trusted patterns without asking for
-          confirmation. This enables more autonomous operation while keeping dangerous commands
-          blocked.
+          {t("settingsx.guardrail.autoApproveDesc", "Automatically approve shell commands that match trusted patterns without asking for confirmation. This enables more autonomous operation while keeping dangerous commands blocked.")}
         </p>
 
         {settings.autoApproveTrustedCommands && (
@@ -668,7 +661,7 @@ export function GuardrailSettings() {
       {/* File Size Limit Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>File Size Limit</h3>
+          <h3>{t("settingsx.guardrail.fileSizeLimit", "File Size Limit")}</h3>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -679,7 +672,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <p className="settings-description">
-          Limit the size of files the agent can write to prevent disk space abuse.
+          {t("settingsx.guardrail.fileSizeLimitDesc", "Limit the size of files the agent can write to prevent disk space abuse.")}
         </p>
         <div className="settings-inline-input">
           <label>Max file size (MB):</label>
@@ -707,10 +700,10 @@ export function GuardrailSettings() {
       {/* Web Search Policy Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Web Search Policy</h3>
+          <h3>{t("settingsx.guardrail.webSearchPolicy", "Web Search Policy")}</h3>
         </div>
         <p className="settings-description">
-          Control web_search mode, usage caps, and domain filtering for search results.
+          {t("settingsx.guardrail.webSearchPolicyDesc", "Control web_search mode, usage caps, and domain filtering for search results.")}
         </p>
         <div className="settings-inline-input">
           <label>Mode:</label>
@@ -861,7 +854,7 @@ export function GuardrailSettings() {
       {/* Network Domain Allowlist Section */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Network Domain Allowlist</h3>
+          <h3>{t("settingsx.guardrail.domainAllowlist", "Network Domain Allowlist")}</h3>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -874,7 +867,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <p className="settings-description">
-          When enabled, browser automation will only navigate to allowed domains.
+          {t("settingsx.guardrail.domainAllowlistDesc", "When enabled, browser automation will only navigate to allowed domains.")}
         </p>
 
         {settings.enforceAllowedDomains && (
@@ -927,10 +920,10 @@ export function GuardrailSettings() {
       {/* Behavior Adaptation */}
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Behavior Adaptation</h3>
+          <h3>{t("settingsx.guardrail.behaviorAdaptation", "Behavior Adaptation")}</h3>
         </div>
         <p className="settings-description">
-          Control whether the assistant adapts style over time and adjusts delivery per channel.
+          {t("settingsx.guardrail.behaviorAdaptationDesc", "Control whether the assistant adapts style over time and adjusts delivery per channel.")}
         </p>
 
         <div className="settings-form-group">
@@ -1011,10 +1004,10 @@ export function GuardrailSettings() {
       {/* Actions */}
       <div className="settings-actions">
         <button className="button-secondary" onClick={handleReset} disabled={saving}>
-          Reset to Defaults
+          {t("settingsx.guardrail.reset", "Reset to Defaults")}
         </button>
         <button className="button-primary" onClick={handleSave} disabled={saving}>
-          {saving ? "Saving..." : "Save Settings"}
+          {saving ? t("settingsx.guardrail.saving", "Saving...") : t("settingsx.guardrail.save", "Save Settings")}
         </button>
       </div>
     </>

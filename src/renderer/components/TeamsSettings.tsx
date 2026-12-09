@@ -10,12 +10,14 @@ import {
 } from "../../shared/types";
 import { PairingCodeDisplay } from "./PairingCodeDisplay";
 import { ContextPolicySettings } from "./ContextPolicySettings";
+import { useI18n } from "../i18n";
 
 interface TeamsSettingsProps {
   onStatusChange?: (connected: boolean) => void;
 }
 
 export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
+  const { t } = useI18n();
   const [channel, setChannel] = useState<ChannelData | null>(null);
   const [users, setUsers] = useState<ChannelUserData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -240,7 +242,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading Microsoft Teams settings...</div>;
+    return <div className="settings-loading">{t("settingsx.teams.loading", "Loading Microsoft Teams settings...")}</div>;
   }
 
   // No channel configured yet
@@ -248,25 +250,24 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
     return (
       <div className="teams-settings">
         <div className="settings-section">
-          <h3>Connect Microsoft Teams Bot</h3>
+          <h3>{t("settingsx.teams.connectTitle", "Connect Microsoft Teams Bot")}</h3>
           <p className="settings-description">
-            Create an Azure Bot resource, then enter the credentials here. A public webhook URL is
-            required.
+            {t("settingsx.teams.connectDesc", "Create an Azure Bot resource, then enter the credentials here. A public webhook URL is required.")}
           </p>
 
           <div className="settings-field">
-            <label>Bot Name</label>
+            <label>{t("intg.teams.lblBotName", "Bot Name")}</label>
             <input
               type="text"
               className="settings-input"
-              placeholder="My CoWork Bot"
+              placeholder="My ThWork Bot"
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />
           </div>
 
           <div className="settings-field">
-            <label>Microsoft App ID</label>
+            <label>{t("intg.teams.lblAppId", "Microsoft App ID")}</label>
             <input
               type="text"
               className="settings-input"
@@ -275,12 +276,12 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
               onChange={(e) => setAppId(e.target.value)}
             />
             <p className="settings-hint">
-              Found in Azure Portal &gt; Bot Services &gt; Configuration
+              {t("intg.teams.hintAppId", "Found in Azure Portal &gt; Bot Services &gt; Configuration")}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Microsoft App Password</label>
+            <label>{t("intg.teams.lblAppPassword", "Microsoft App Password")}</label>
             <input
               type="password"
               className="settings-input"
@@ -289,12 +290,12 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
               onChange={(e) => setAppPassword(e.target.value)}
             />
             <p className="settings-hint">
-              Create in Azure Portal &gt; App Registrations &gt; Certificates & secrets
+              {t("intg.teams.hintAppPassword", "Create in Azure Portal &gt; App Registrations &gt; Certificates &amp; secrets")}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Tenant ID (Optional)</label>
+            <label>{t("intg.teams.lblTenantId", "Tenant ID (Optional)")}</label>
             <input
               type="text"
               className="settings-input"
@@ -303,12 +304,12 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
               onChange={(e) => setTenantId(e.target.value)}
             />
             <p className="settings-hint">
-              Required only for single-tenant apps. Leave empty for multi-tenant.
+              {t("intg.teams.hintTenantId", "Required only for single-tenant apps. Leave empty for multi-tenant.")}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Webhook Port</label>
+            <label>{t("intg.teams.lblWebhookPort", "Webhook Port")}</label>
             <input
               type="number"
               className="settings-input"
@@ -316,35 +317,36 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
               value={webhookPort}
               onChange={(e) => setWebhookPort(e.target.value)}
             />
-            <p className="settings-hint">Local port for receiving Teams messages (default: 3978)</p>
+            <p className="settings-hint">{t("intg.teams.hintWebhookPort", "Local port for receiving Teams messages (default: 3978)")}</p>
           </div>
 
           <div className="settings-field">
-            <label>Security Mode</label>
+            <label>{t("intg.teams.lblSecurityMode", "Security Mode")}</label>
             <select
               className="settings-select"
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">Pairing Code (Recommended)</option>
-              <option value="allowlist">Allowlist Only</option>
-              <option value="open">Open (Anyone can use)</option>
+              <option value="pairing">{t("intg.teams.opt.pairingRec", "Pairing Code (Recommended)")}</option>
+              <option value="allowlist">{t("intg.teams.opt.allowlistOnly", "Allowlist Only")}</option>
+              <option value="open">{t("intg.teams.opt.openAnyone", "Open (Anyone can use)")}</option>
             </select>
             <p className="settings-hint">
               {securityMode === "pairing" &&
-                "Users must enter a code generated in this app to use the bot"}
-              {securityMode === "allowlist" && "Only pre-approved Teams user IDs can use the bot"}
+                t("intg.teams.hintPairing", "Users must enter a code generated in this app to use the bot")}
+              {securityMode === "allowlist" &&
+                t("intg.teams.hintAllowlist", "Only pre-approved Teams user IDs can use the bot")}
               {securityMode === "open" &&
-                "Anyone who messages the bot can use it (not recommended)"}
+                t("intg.teams.hintOpen", "Anyone who messages the bot can use it (not recommended)")}
             </p>
           </div>
 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>✓ Connected as {testResult.botUsername}</>
+                <>{t("intg.teams.connectedAs", "✓ Connected as {name}", { name: String(testResult.botUsername ?? "") })}</>
               ) : (
-                <>✗ {testResult.error}</>
+                <>{t("intg.teams.failed", "✗ {msg}", { msg: testResult.error ?? "" })}</>
               )}
             </div>
           )}
@@ -354,7 +356,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
             onClick={handleAddChannel}
             disabled={saving || !appId.trim() || !appPassword.trim()}
           >
-            {saving ? "Adding..." : "Add Teams Bot"}
+            {saving ? t("settingsx.teams.adding", "Adding...") : t("settingsx.teams.add", "Add Teams Bot")}
           </button>
         </div>
 
@@ -400,9 +402,9 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
         </div>
 
         <div className="settings-section">
-          <h4>Required Permissions</h4>
+          <h4>{t("intg.teams.requiredPermissions", "Required Permissions")}</h4>
           <p className="settings-description">
-            Ensure your Azure Bot has these Microsoft Graph permissions:
+            {t("settingsx.teams.graphPerms", "Ensure your Azure Bot has these Microsoft Graph permissions:")}
           </p>
           <ul className="permissions-list">
             <li>
@@ -431,10 +433,10 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
               {channel.botUsername && <span className="bot-username">@{channel.botUsername}</span>}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-              {channel.status === "connected" && "● Connected"}
-              {channel.status === "connecting" && "○ Connecting..."}
-              {channel.status === "disconnected" && "○ Disconnected"}
-              {channel.status === "error" && "● Error"}
+              {channel.status === "connected" && t("intg.teams.st.connected", "● Connected")}
+              {channel.status === "connecting" && t("intg.teams.st.connecting", "○ Connecting...")}
+              {channel.status === "disconnected" && t("intg.teams.st.disconnected", "○ Disconnected")}
+              {channel.status === "error" && t("intg.teams.st.error", "● Error")}
             </div>
           </div>
           <div className="channel-actions">
@@ -443,46 +445,46 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
               onClick={handleToggleEnabled}
               disabled={saving}
             >
-              {channel.enabled ? "Disable" : "Enable"}
+              {channel.enabled ? t("settingsx.teams.disable", "Disable") : t("settingsx.teams.enable", "Enable")}
             </button>
             <button
               className="button-secondary"
               onClick={handleTestConnection}
               disabled={testing || !channel.enabled}
             >
-              {testing ? "Testing..." : "Test"}
+              {testing ? t("settingsx.teams.testing", "Testing...") : t("settingsx.teams.test", "Test")}
             </button>
             <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
-              Remove
+              {t("settingsx.teams.remove", "Remove")}
             </button>
           </div>
         </div>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? <>✓ Connection successful</> : <>✗ {testResult.error}</>}
+            {testResult.success ? <>{t("intg.teams.connSuccess", "✓ Connection successful")}</> : <>{t("intg.teams.failed", "✗ {msg}", { msg: testResult.error ?? "" })}</>}
           </div>
         )}
       </div>
 
       <div className="settings-section">
-        <h4>Security Mode</h4>
+        <h4>{t("intg.teams.securityMode", "Security Mode")}</h4>
         <select
           className="settings-select"
           value={securityMode}
           onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
         >
-          <option value="pairing">Pairing Code</option>
-          <option value="allowlist">Allowlist Only</option>
-          <option value="open">Open</option>
+          <option value="pairing">{t("intg.teams.opt.pairing", "Pairing Code")}</option>
+          <option value="allowlist">{t("intg.teams.opt.allowlistOnly", "Allowlist Only")}</option>
+          <option value="open">{t("intg.teams.opt.open", "Open")}</option>
         </select>
       </div>
 
       {securityMode === "pairing" && (
         <div className="settings-section">
-          <h4>Generate DM Pairing Code</h4>
+          <h4>{t("intg.teams.genCodeTitle", "Generate DM Pairing Code")}</h4>
           <p className="settings-description">
-            Generate a one-time code for a user to enter in Teams to gain access.
+            {t("settingsx.teams.genCodeDesc", "Generate a one-time code for a user to enter in Teams to gain access.")}
           </p>
           {pairingCode && pairingExpiresAt > 0 ? (
             <PairingCodeDisplay
@@ -497,7 +499,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
               onClick={handleGeneratePairingCode}
               disabled={generatingCode}
             >
-              {generatingCode ? "Generating..." : "Generate DM Code"}
+              {generatingCode ? t("settingsx.teams.generating", "Generating...") : t("settingsx.teams.genCode", "Generate DM Code")}
             </button>
           )}
         </div>
@@ -505,9 +507,9 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
 
       {/* Per-Context Security Policies (DM vs Group) */}
       <div className="settings-section">
-        <h4>Context Policies</h4>
+        <h4>{t("intg.teams.contextPolicies", "Context Policies")}</h4>
         <p className="settings-description">
-          Configure different security settings for direct messages vs group chats.
+          {t("settingsx.teams.policyDesc", "Configure different security settings for direct messages vs group chats.")}
         </p>
         <ContextPolicySettings
           channelId={channel.id}
@@ -543,9 +545,9 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
       />
 
       <div className="settings-section">
-        <h4>Authorized Users</h4>
+        <h4>{t("intg.teams.authorizedUsers", "Authorized Users")}</h4>
         {users.length === 0 ? (
-          <p className="settings-description">No users have connected yet.</p>
+          <p className="settings-description">{t("settingsx.teams.noUsers", "No users have connected yet.")}</p>
         ) : (
           <div className="users-list">
             {users.map((user) => (
@@ -554,7 +556,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
                   <span className="user-name">{user.displayName}</span>
                   {user.username && <span className="user-username">@{user.username}</span>}
                   <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                    {user.allowed ? "✓ Allowed" : "○ Pending"}
+                    {user.allowed ? t("intg.teams.st.allowed", "✓ Allowed") : t("intg.teams.st.pending", "○ Pending")}
                   </span>
                 </div>
                 {user.allowed && (
@@ -562,7 +564,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
                     className="button-small button-danger"
                     onClick={() => handleRevokeAccess(user.channelUserId)}
                   >
-                    Revoke All Access
+                    {t("settingsx.teams.revoke", "Revoke All Access")}
                   </button>
                 )}
               </div>
@@ -572,10 +574,10 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
       </div>
 
       <div className="settings-section">
-        <h4>How to Use</h4>
+        <h4>{t("intg.teams.howToUse", "How to Use")}</h4>
         <div className="commands-list">
           <p className="settings-description">
-            Direct message the bot or mention it (@BotName) in a Teams channel to start a task.
+            {t("settingsx.teams.usageHint", "Direct message the bot or mention it (@BotName) in a Teams channel to start a task.")}
           </p>
           <div className="command-item">
             <code>/start</code> - Start the bot and get help

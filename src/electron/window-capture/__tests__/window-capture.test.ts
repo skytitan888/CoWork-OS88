@@ -34,7 +34,7 @@ function deps(overrides: Partial<WindowCaptureDeps> = {}): WindowCaptureDeps {
       pid: 200,
       sourceRef: { kind: "url", value: "https://example.com/ledger", label: "Pelican ledger" },
     }),
-    listWindows: async () => [win("window:9:0", "CoWork"), win("window:3:0", "Pelican ledger")],
+    listWindows: async () => [win("window:9:0", "ThWork"), win("window:3:0", "Pelican ledger")],
     isOcrAvailable: async () => false,
     runOcr: async () => null,
     now: () => 1234,
@@ -50,7 +50,7 @@ describe("pickFrontWindow", () => {
     win("window:6:0", "Pelican ledger"),
   ];
 
-  it("never picks a CoWork window, even with the same title", () => {
+  it("never picks a ThWork window, even with the same title", () => {
     expect(pickFrontWindow(windows, "Pelican ledger", ["window:9:1"])?.id).toBe("window:6:0");
   });
 
@@ -122,13 +122,13 @@ describe("captureFrontWindow", () => {
     await expect(fs.access(readPath)).rejects.toThrow();
   });
 
-  it("refuses when CoWork itself is in front", async () => {
+  it("refuses when ThWork itself is in front", async () => {
     const result = await captureFrontWindow(
       deps({
         resolveFrontmost: async () => ({
-          appName: "CoWork OS",
+          appName: "ThWork OS",
           bundleId: "",
-          windowTitle: "CoWork",
+          windowTitle: "ThWork",
           pid: 100,
         }),
       }),

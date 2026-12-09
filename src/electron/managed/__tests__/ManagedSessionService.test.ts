@@ -462,7 +462,7 @@ describeWithSqlite("ManagedSessionService", () => {
         id: "plan-1",
         sourcePrompt: "Summarize Slack and draft follow-ups",
         name: "Follow Up Agent",
-        subtitle: "Private in CoWork OS",
+        subtitle: "Private in ThWork OS",
         description: "Summarize Slack and draft follow-ups.",
         icon: "Bot",
         color: "#1570ef",
@@ -532,7 +532,7 @@ describeWithSqlite("ManagedSessionService", () => {
     expect(created.routines[0]?.trigger.type).toBe("manual");
 
     const studio = (created.version.metadata?.studio || {}) as Any;
-    expect(studio.subtitle).toBe("Private in CoWork OS");
+    expect(studio.subtitle).toBe("Private in ThWork OS");
     expect(studio.appearance).toEqual({ icon: "Bot", color: "#1570ef" });
     expect(studio.starterPrompts[0]?.title).toBe("Run this now");
     expect(studio.missingConnections[0]?.label).toBe("Gmail");
@@ -557,7 +557,7 @@ describeWithSqlite("ManagedSessionService", () => {
           id: "plan-unresolved",
           sourcePrompt: "Summarize my emails",
           name: "Email Agent",
-          subtitle: "Private in CoWork OS",
+          subtitle: "Private in ThWork OS",
           description: "Summarize emails.",
           icon: "Bot",
           color: "#1570ef",

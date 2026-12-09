@@ -13,6 +13,7 @@ import { useBrowserSettings } from "../hooks/useBrowserSettings";
 import { BrowserImportPanel } from "./BrowserImportPanel";
 import { CamofoxSettingsGroup } from "./CamofoxSettings";
 import { DeclaredAgentSettingsGroup } from "./DeclaredAgentSettings";
+import { useI18n } from "../i18n";
 
 type HistoryEntry = {
   id: string;
@@ -132,6 +133,7 @@ const ENGINE_OPTIONS: Array<{ value: BrowserEngine; label: string }> = [
 
 /** Settings > Browser: preferences, history, site permissions and developer mode. */
 export function BrowserSettingsPanel({ workspaceId }: { workspaceId?: string }) {
+  const { t } = useI18n();
   const { settings, policy, save } = useBrowserSettings();
   const [workspaces, setWorkspaces] = useState<Array<{ id: string; name: string }>>([]);
   const [profileId, setProfileId] = useState(workspaceId || "");
@@ -207,15 +209,14 @@ export function BrowserSettingsPanel({ workspaceId }: { workspaceId?: string }) 
     <div className="settings-section browser-settings">
       <h2 className="settings-title browser-settings-title">
         <Globe2 size={18} />
-        Browser
+        {t("settingsx.browser.title", "Browser")}
       </h2>
       <p className="settings-description">
-        The in-app browser CoWork OS uses with you. Each workspace has its own browser profile:
-        sign-ins, history and site permissions.
+        {t("settingsx.browser.desc", "The in-app browser CoWork OS uses with you. Each workspace has its own browser profile: sign-ins, history and site permissions.")}
       </p>
 
       <div className="settings-group">
-        <h3 className="settings-label">General</h3>
+        <h3 className="settings-label">{t("settingsx.browser.general", "General")}</h3>
         <SelectField<BrowserSearchEngine>
           label="Search engine"
           description="Used when you type words instead of an address."
@@ -252,7 +253,7 @@ export function BrowserSettingsPanel({ workspaceId }: { workspaceId?: string }) 
       />
 
       <div className="settings-group">
-        <h3 className="settings-label">Downloads</h3>
+        <h3 className="settings-label">{t("settingsx.browser.downloads", "Downloads")}</h3>
         <SelectField<BrowserDownloadLocation>
           label="Save your downloads to"
           description="Files CoWork downloads always go to the workspace's downloads folder."
@@ -267,10 +268,9 @@ export function BrowserSettingsPanel({ workspaceId }: { workspaceId?: string }) 
       </div>
 
       <div className="settings-group">
-        <h3 className="settings-label">CoWork in the browser</h3>
+        <h3 className="settings-label">{t("settingsx.browser.inBrowser", "CoWork in the browser")}</h3>
         <p className="settings-description">
-          Access profiles and admin policies still decide which sites CoWork can reach; these
-          settings cannot widen them.
+          {t("settingsx.browser.inBrowserDesc", "Access profiles and admin policies still decide which sites CoWork can reach; these settings cannot widen them.")}
         </p>
         <SelectField<BrowserAgentPermission>
           label="Downloads by CoWork"
@@ -321,7 +321,7 @@ export function BrowserSettingsPanel({ workspaceId }: { workspaceId?: string }) 
 
       <div className="settings-group">
         <div className="settings-section-header">
-          <h3 className="settings-label">Browser profile</h3>
+          <h3 className="settings-label">{t("settingsx.browser.profile", "Browser profile")}</h3>
           {workspaces.length > 0 && (
             <select
               aria-label="Workspace"
@@ -472,7 +472,7 @@ export function BrowserSettingsPanel({ workspaceId }: { workspaceId?: string }) 
                   .then(() => showNotice("Cache and site storage cleared"));
               }}
             >
-              Clear cache and storage
+              {t("settingsx.browser.clearCache", "Clear cache and storage")}
             </button>
             <button
               type="button"
@@ -485,7 +485,7 @@ export function BrowserSettingsPanel({ workspaceId }: { workspaceId?: string }) 
                   .then(() => showNotice("Signed out of all sites"));
               }}
             >
-              Sign out of all sites
+              {t("settingsx.browser.signOut", "Sign out of all sites")}
             </button>
           </div>
         </div>

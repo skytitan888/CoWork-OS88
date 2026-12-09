@@ -7,6 +7,7 @@ import {
   MICROSOFT_EMAIL_OAUTH_DEFAULT_SCOPES,
   normalizeMicrosoftEmailReadScopes,
 } from "../../shared/microsoft-email";
+import { useI18n } from "../i18n";
 
 interface EmailSettingsProps {
   onStatusChange?: (connected: boolean) => void;
@@ -312,6 +313,7 @@ interface EmailProviderModalProps {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
+  const { t } = useI18n();
   const [channel, setChannel] = useState<ChannelData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -696,7 +698,7 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
     channel.config?.oauthProvider === "microsoft";
 
   if (loading) {
-    return <div className="settings-loading">Loading Email settings...</div>;
+    return <div className="settings-loading">{t("settingsx.email.loading", "Loading Email settings...")}</div>;
   }
 
   // No channel configured yet — show provider grid
@@ -704,8 +706,8 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
     return (
       <div className="email-settings">
         <div className="settings-section">
-          <h3>Connect Email</h3>
-          <p className="settings-description">Select your email provider to get started.</p>
+          <h3>{t("settingsx.email.connectTitle", "Connect Email")}</h3>
+          <p className="settings-description">{t("settingsx.email.connectDesc", "Select your email provider to get started.")}</p>
           <div className="email-provider-grid">
             {EMAIL_PROVIDER_DEFS.map((def) => (
               <button
@@ -801,7 +803,7 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
                 onClick={() => handleMicrosoftOAuthConnect({ persistToChannel: true })}
                 disabled={oauthBusy || saving}
               >
-                {oauthBusy ? "Reauthenticating..." : "Reauthenticate"}
+                {oauthBusy ? t("settingsx.email.reauthing", "Reauthenticating...") : t("settingsx.email.reauth", "Reauthenticate")}
               </button>
             )}
             <button
@@ -809,17 +811,17 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
               onClick={handleToggleEnabled}
               disabled={saving}
             >
-              {channel.enabled ? "Disable" : "Enable"}
+              {channel.enabled ? t("settingsx.email.disable", "Disable") : t("settingsx.email.enable", "Enable")}
             </button>
             <button
               className="button-secondary"
               onClick={handleTestConnection}
               disabled={testing || !channel.enabled}
             >
-              {testing ? "Testing..." : "Test"}
+              {testing ? t("settingsx.email.testing", "Testing...") : t("settingsx.email.test", "Test")}
             </button>
             <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
-              Remove
+              {t("settingsx.email.remove", "Remove")}
             </button>
           </div>
         </div>
@@ -886,6 +888,7 @@ function EmailProviderModal({
   onClose,
   onSubmit,
 }: EmailProviderModalProps) {
+  const { t } = useI18n();
   const isLoom = def.protocol === "loom";
   const isMicrosoftOAuth = !isLoom && emailAuthMethod === "oauth";
 
@@ -1055,10 +1058,10 @@ function EmailProviderModal({
                       disabled={oauthBusy || !emailOauthClientId.trim()}
                     >
                       {oauthBusy
-                        ? "Connecting..."
+                        ? t("settingsx.email.connecting", "Connecting...")
                         : oauthConnected
-                          ? "Reconnect Microsoft Account"
-                          : "Connect Microsoft Account"}
+                          ? t("settingsx.email.reconnectMs", "Reconnect Microsoft Account")
+                          : t("settingsx.email.connectMs", "Connect Microsoft Account")}
                     </button>
                     <p className="settings-hint">
                       CoWork opens the Microsoft sign-in flow in your browser and stores the refresh
@@ -1223,10 +1226,10 @@ function EmailProviderModal({
 
         <div className="email-modal-footer">
           <button className="button-secondary" onClick={onClose} disabled={saving}>
-            Cancel
+            {t("settingsx.email.cancel", "Cancel")}
           </button>
           <button className="button-primary" onClick={onSubmit} disabled={saving || !canSubmit}>
-            {saving ? "Adding..." : "Add Email"}
+            {saving ? t("settingsx.email.adding", "Adding...") : t("settingsx.email.add", "Add Email")}
           </button>
         </div>
       </ModalDialog>

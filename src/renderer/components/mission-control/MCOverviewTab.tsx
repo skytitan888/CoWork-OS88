@@ -2,6 +2,7 @@ import type { AttentionItem } from "../../../shared/attention";
 import type { MissionControlItem } from "../../../shared/types";
 import type { MissionControlData } from "./useMissionControlData";
 import { scrollBehavior } from "../../utils/motion";
+import { tr, useI18n } from "../../i18n";
 
 interface MCOverviewTabProps {
   data: MissionControlData;
@@ -12,13 +13,13 @@ interface MCOverviewTabProps {
 /** How many queue items the overview lists before pointing at Today. */
 const NEEDS_YOU_SHOWN = 6;
 
-const CATEGORY_LABELS: Record<string, string> = {
-  attention: "Attention",
-  work: "Work",
-  reviews: "Reviews",
-  learnings: "Learnings",
-  awareness: "Awareness",
-  evidence: "Evidence",
+const CATEGORY_LABELS: Record<string, { key: string; label: string }> = {
+  attention: { key: "mc.overview.catAttention", label: "Attention" },
+  work: { key: "mc.overview.catWork", label: "Work" },
+  reviews: { key: "mc.overview.catReviews", label: "Reviews" },
+  learnings: { key: "mc.overview.catLearnings", label: "Learnings" },
+  awareness: { key: "mc.overview.catAwareness", label: "Awareness" },
+  evidence: { key: "mc.overview.catEvidence", label: "Evidence" },
 };
 
 /** The brief metric's class: red attention only while something is actually waiting. */
@@ -42,6 +43,8 @@ function BriefItem({
   formatRelativeTime: MissionControlData["formatRelativeTime"];
   onOpenTask: (taskId: string) => void;
 }) {
+  const { t } = useI18n();
+  const cat = CATEGORY_LABELS[item.category];
   return (
     <article
       className={`mc-v2-brief-item ${itemTone(item)}`}
@@ -51,7 +54,9 @@ function BriefItem({
       style={item.taskId ? { cursor: "pointer" } : undefined}
     >
       <div className="mc-v2-brief-item-top">
-        <span className="mc-v2-brief-kicker">{CATEGORY_LABELS[item.category]}</span>
+        <span className="mc-v2-brief-kicker">
+          {cat ? t(cat.key, cat.label) : null}
+        </span>
         <span className="mc-v2-feed-time">{formatRelativeTime(item.timestamp)}</span>
       </div>
       <h3>{item.title}</h3>
@@ -113,15 +118,18 @@ function NeedsYouSection({
   formatRelativeTime: MissionControlData["formatRelativeTime"];
   onOpen?: (item: AttentionItem) => void;
 }) {
+  const { t } = useI18n();
   const shown = items.slice(0, NEEDS_YOU_SHOWN);
   return (
     <section id="mc-v2-needs-you" className="mc-v2-brief-section">
       <div className="mc-v2-brief-section-header">
-        <h2>Needs You</h2>
+        <h2>{t("mc.overview.needsYou", "Needs You")}</h2>
         <span>{items.length}</span>
       </div>
       {items.length === 0 ? (
-        <div className="mc-v2-empty mc-v2-empty-compact">Nothing needs you right now.</div>
+        <div className="mc-v2-empty mc-v2-empty-compact">
+          {t("mc.overview.nothingNeedsYou", "Nothing needs you right now.")}
+        </div>
       ) : (
         <div className="mc-v2-brief-list">
           {shown.map((item) => (
@@ -141,7 +149,11 @@ function NeedsYouSection({
             </button>
           ))}
           {items.length > shown.length && (
-            <p className="mc-v2-runtime-more">+{items.length - shown.length} more in Today</p>
+            <p className="mc-v2-runtime-more">
+              {t("mc.overview.moreInToday", "+{count} more in Today", {
+                count: items.length - shown.length,
+              })}
+            </p>
           )}
         </div>
       )}
@@ -155,27 +167,41 @@ function formatRuntimeQueueValue(
   waiting: number,
   maxConcurrent: number,
 ): string {
-  if (state === "loading") return "Loading";
-  if (state === "unavailable" || state === "error") return "Unavailable";
-  if (running === 0 && waiting === 0) return "All clear";
+  if (state === "loading") return tr("mc.overview.qLoading", "Loading");
+  if (state === "unavailable" || state === "error")
+    return tr("mc.overview.qUnavailable", "Unavailable");
+  if (running === 0 && waiting === 0) return tr("mc.overview.qAllClear", "All clear");
   const runningLabel =
-    maxConcurrent > 0 ? `${running}/${maxConcurrent} running` : `${running} running`;
-  return waiting > 0 ? `${runningLabel} · ${waiting} waiting` : runningLabel;
+    maxConcurrent > 0
+      ? tr("mc.overview.qRunningCapped", "{running}/{max} running", {
+          running,
+          max: maxConcurrent,
+        })
+      : tr("mc.overview.qRunning", "{running} running", { running });
+  return waiting > 0
+    ? tr("mc.overview.qRunningWaiting", "{label} · {waiting} waiting", {
+        label: runningLabel,
+        waiting,
+      })
+    : runningLabel;
 }
 
 function RuntimeTaskList({
   title,
+  numbered,
   taskIds,
   tasks,
   formatRelativeTime,
   onOpenTask,
 }: {
   title: string;
+  numbered?: boolean;
   taskIds: string[];
   tasks: MissionControlData["runtimeRunningTasks"];
   formatRelativeTime: MissionControlData["formatRelativeTime"];
   onOpenTask: (taskId: string) => void;
 }) {
+  const { t } = useI18n();
   if (taskIds.length === 0) return null;
   const taskById = new Map(tasks.map((task) => [task.id, task] as const));
 
@@ -195,25 +221,34 @@ function RuntimeTaskList({
               disabled={!task}
               title={
                 task
-                  ? "Open task details"
-                  : "Task is outside the current Mission Control workspace filter"
-              }
+                  ? t("mc.overview.openTaskDetails", "Open task details")
+                  : t(
+                      "mc.overview.outsideScopeTitle",
+                      "Task is outside the current Mission Control workspace filter",
+                    )}
             >
               <span>
-                {title === "Waiting" ? `${index + 1}. ` : ""}
-                {task?.title || `Task ${taskId.slice(0, 8)}`}
+                {numbered ? `${index + 1}. ` : ""}
+                {task?.title ||
+                  t("mc.overview.taskFallback", "Task {id}", {
+                    id: taskId.slice(0, 8),
+                  })}
               </span>
               {task ? (
                 <em>{formatRelativeTime(task.updatedAt || task.createdAt)}</em>
               ) : (
-                <em>outside scope</em>
+                <em>{t("mc.overview.outsideScope", "outside scope")}</em>
               )}
             </button>
           );
         })}
       </div>
       {taskIds.length > 4 && (
-        <p className="mc-v2-runtime-more">+{taskIds.length - 4} more in chat queue</p>
+        <p className="mc-v2-runtime-more">
+          {t("mc.overview.moreInQueue", "+{count} more in chat queue", {
+            count: taskIds.length - 4,
+          })}
+        </p>
       )}
     </div>
   );
@@ -243,6 +278,8 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
     loadMissionControlIntelligence,
     selectedWorkspaceId,
   } = data;
+
+  const { t } = useI18n();
 
   const brief = missionControlBrief;
   const attention =
@@ -278,11 +315,13 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
     <div className="mc-v2-brief">
       <div className="mc-v2-brief-hero">
         <div>
-          <h1>Command Brief</h1>
+          <h1>{t("mc.overview.commandBrief", "Command Brief")}</h1>
           <p>
             {brief
-              ? `Updated ${formatRelativeTime(brief.generatedAt)}`
-              : "Preparing grouped brief..."}
+              ? t("mc.overview.updated", "Updated {time}", {
+                  time: formatRelativeTime(brief.generatedAt),
+                })
+              : t("mc.overview.preparingBrief", "Preparing grouped brief...")}
           </p>
         </div>
         <div className="mc-v2-brief-actions">
@@ -290,10 +329,10 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
             className="mc-v2-icon-btn"
             onClick={() => void loadMissionControlIntelligence(selectedWorkspaceId)}
           >
-            Refresh brief
+            {t("mc.overview.refreshBrief", "Refresh brief")}
           </button>
           <button className="mc-v2-icon-btn" onClick={() => setActiveTab("feed")}>
-            Evidence Feed
+            {t("mc.overview.evidenceFeed", "Evidence Feed")}
           </button>
         </div>
       </div>
@@ -302,20 +341,26 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
         <button
           className="mc-v2-brief-metric"
           onClick={focusRuntimeQueue}
-          title="Global tasks currently running or waiting for an execution slot. This matches the queue shown in chat."
+          title={t(
+            "mc.overview.queueTitle",
+            "Global tasks currently running or waiting for an execution slot. This matches the queue shown in chat.",
+          )}
         >
           <strong>{runtimeQueueReady ? runtimeQueueTotal : "—"}</strong>
-          <span>global runtime queue</span>
+          <span>{t("mc.overview.globalRuntimeQueue", "global runtime queue")}</span>
           <small>{runtimeQueueValue}</small>
         </button>
         {needsYouItems ? (
           <button
             className={briefMetricClass(needsYouItems.length)}
             onClick={focusNeedsYou}
-            title="Approvals, questions and paused sessions waiting on you in this scope. Today, Bots and the bell count the same decisions."
+            title={t(
+              "mc.overview.needsYouTitle",
+              "Approvals, questions and paused sessions waiting on you in this scope. Today, Bots and the bell count the same decisions.",
+            )}
           >
             <strong>{needsYouItems.length}</strong>
-            <span>need you</span>
+            <span>{t("mc.overview.needYou", "need you")}</span>
           </button>
         ) : (
           <button
@@ -323,66 +368,102 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
             onClick={() => setActiveTab("feed")}
           >
             <strong>{brief?.attentionCount ?? 0}</strong>
-            <span>need attention</span>
+            <span>{t("mc.overview.needAttention", "need attention")}</span>
           </button>
         )}
         <button
           className="mc-v2-brief-metric"
           onClick={() => setActiveTab("board")}
-          title="Open work items tracked on the Mission Control board. This can differ from the live runtime queue."
+          title={t(
+            "mc.overview.boardWorkTitle",
+            "Open work items tracked on the Mission Control board. This can differ from the live runtime queue.",
+          )}
         >
           <strong>{brief?.activeWorkCount ?? totalTasksInQueue}</strong>
-          <span>open board work</span>
+          <span>{t("mc.overview.openBoardWork", "open board work")}</span>
         </button>
         <button className="mc-v2-brief-metric" onClick={() => setActiveTab("intelligence")}>
           <strong>{brief?.learningCount ?? 0}</strong>
-          <span>learnings</span>
+          <span>{t("mc.overview.metricLearnings", "learnings")}</span>
         </button>
         <button className="mc-v2-brief-metric" onClick={() => setActiveTab("intelligence")}>
           <strong>{brief?.awarenessCount ?? 0}</strong>
-          <span>awareness</span>
+          <span>{t("mc.overview.metricAwareness", "awareness")}</span>
         </button>
         <button className="mc-v2-brief-metric" onClick={() => setActiveTab("feed")}>
           <strong>{brief?.evidenceCount ?? 0}</strong>
-          <span>evidence rows</span>
+          <span>{t("mc.overview.metricEvidence", "evidence rows")}</span>
         </button>
       </div>
 
       <div className="mc-v2-brief-system-row">
-        <span title="Agents enabled for Heartbeat monitoring or automation. They may be idle.">
-          {activeAgentsCount} heartbeat agents
+        <span
+          title={t(
+            "mc.overview.heartbeatTitle",
+            "Agents enabled for Heartbeat monitoring or automation. They may be idle.",
+          )}
+        >
+          {t("mc.overview.heartbeatAgents", "{count} heartbeat agents", {
+            count: activeAgentsCount,
+          })}
         </span>
-        <span title="Global runtime queue from the task executor.">
-          Global runtime: {runtimeQueueValue}
+        <span
+          title={t(
+            "mc.overview.runtimeQueueSpanTitle",
+            "Global runtime queue from the task executor.",
+          )}
+        >
+          {t("mc.overview.globalRuntime", "Global runtime: {value}", {
+            value: runtimeQueueValue,
+          })}
         </span>
-        <span>{pendingMentionsCount} pending mentions</span>
-        <span>{commandCenterReviewQueue.length} output reviews</span>
-        <span>{missionControlItems.length} grouped items</span>
+        <span>
+          {t("mc.overview.pendingMentions", "{count} pending mentions", {
+            count: pendingMentionsCount,
+          })}
+        </span>
+        <span>
+          {t("mc.overview.outputReviews", "{count} output reviews", {
+            count: commandCenterReviewQueue.length,
+          })}
+        </span>
+        <span>
+          {t("mc.overview.groupedItems", "{count} grouped items", {
+            count: missionControlItems.length,
+          })}
+        </span>
       </div>
 
       <section id="mc-v2-runtime-queue-card" className="mc-v2-runtime-card">
         <div>
-          <h2>Global Runtime Queue</h2>
+          <h2>{t("mc.overview.globalRuntimeQueueTitle", "Global Runtime Queue")}</h2>
           <p>
             {queueStatusState === "loading"
-              ? "Loading the runtime queue from the task executor."
+              ? t("mc.overview.qLoadingRuntime", "Loading the runtime queue from the task executor.")
               : queueStatusState === "unavailable" || queueStatusState === "error"
-                ? "Runtime queue status is unavailable, so Mission Control cannot confirm whether tasks are running or waiting."
+                ? t(
+                    "mc.overview.qStatusUnavailable",
+                    "Runtime queue status is unavailable, so Mission Control cannot confirm whether tasks are running or waiting.",
+                  )
                 : runtimeQueueTotal === 0
-                  ? "No tasks are running or waiting for an execution slot."
-                  : `${runtimeRunningCount} running and ${runtimeQueuedCount} waiting globally in the same queue shown in chat.`}
+                  ? t("mc.overview.qNoTasks", "No tasks are running or waiting for an execution slot.")
+                  : t("mc.overview.qRunningWaitingSummary", "{running} running and {waiting} waiting globally in the same queue shown in chat.", {
+                      running: runtimeRunningCount,
+                      waiting: runtimeQueuedCount,
+                    })}
           </p>
         </div>
         <div className="mc-v2-runtime-groups">
           <RuntimeTaskList
-            title="Running"
+            title={t("mc.overview.running", "Running")}
             taskIds={runtimeRunningTaskIds}
             tasks={runtimeRunningTasks}
             formatRelativeTime={formatRelativeTime}
             onOpenTask={openTask}
           />
           <RuntimeTaskList
-            title="Waiting"
+            title={t("mc.overview.waiting", "Waiting")}
+            numbered
             taskIds={runtimeQueuedTaskIds}
             tasks={runtimeQueuedTasks}
             formatRelativeTime={formatRelativeTime}
@@ -393,11 +474,13 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
 
       {runtimeQueueReady && totalTasksInQueue === 0 && runtimeQueueTotal > 0 && (
         <div className="mc-v2-context-empty">
-          <strong>No open board work.</strong>
+          <strong>{t("mc.overview.noOpenBoardWork", "No open board work.")}</strong>
           <span>
-            Mission Control board work is tracked separately from the global runtime queue. The
-            runtime queue currently has {runtimeRunningCount} running and {runtimeQueuedCount}{" "}
-            waiting.
+            {t(
+              "mc.overview.separateQueueNote",
+              "Mission Control board work is tracked separately from the global runtime queue. The runtime queue currently has {running} running and {waiting} waiting.",
+              { running: runtimeRunningCount, waiting: runtimeQueuedCount },
+            )}
           </span>
         </div>
       )}
@@ -407,9 +490,16 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
         runtimeQueueTotal === 0 &&
         activeAgentsCount > 0 && (
           <div className="mc-v2-context-empty">
-            <strong>{activeAgentsCount} Heartbeat agents are enabled and idle.</strong>
+            <strong>
+              {t("mc.overview.idleAgents", "{count} Heartbeat agents are enabled and idle.", {
+                count: activeAgentsCount,
+              })}
+            </strong>
             <span>
-              They can monitor signals, create suggestions, or dispatch work when configured.
+              {t(
+                "mc.overview.idleAgentsNote",
+                "They can monitor signals, create suggestions, or dispatch work when configured.",
+              )}
             </span>
           </div>
         )}
@@ -425,44 +515,46 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
         {/* With the queue, decisions live in Needs You; this keeps Mission Control's own flags,
             such as failed runs and blocked work. */}
         <BriefSection
-          title={needsYouItems ? "Flagged" : "Needs Attention"}
+          title={needsYouItems ? t("mc.overview.flagged", "Flagged") : t("mc.overview.needsAttentionTitle", "Needs Attention")}
           items={attention}
-          empty={needsYouItems ? "Nothing flagged right now." : "No action-needed items right now."}
+          empty={needsYouItems
+            ? t("mc.overview.nothingFlagged", "Nothing flagged right now.")
+            : t("mc.overview.noActionNeeded", "No action-needed items right now.")}
           formatRelativeTime={formatRelativeTime}
           onOpenTask={openTask}
         />
         <BriefSection
-          title="Latest Decisions"
+          title={t("mc.overview.latestDecisions", "Latest Decisions")}
           items={decisions}
-          empty="No recent decisions have been recorded."
+          empty={t("mc.overview.noDecisions", "No recent decisions have been recorded.")}
           formatRelativeTime={formatRelativeTime}
           onOpenTask={openTask}
         />
         <BriefSection
-          title="Learnings"
+          title={t("mc.overview.secLearnings", "Learnings")}
           items={learnings}
-          empty="No new learnings yet."
+          empty={t("mc.overview.noLearnings", "No new learnings yet.")}
           formatRelativeTime={formatRelativeTime}
           onOpenTask={openTask}
         />
         <BriefSection
-          title="Awareness"
+          title={t("mc.overview.secAwareness", "Awareness")}
           items={awareness}
-          empty="No grouped awareness signals yet."
+          empty={t("mc.overview.noAwareness", "No grouped awareness signals yet.")}
           formatRelativeTime={formatRelativeTime}
           onOpenTask={openTask}
         />
         <BriefSection
-          title="Active Work"
+          title={t("mc.overview.secActiveWork", "Active Work")}
           items={work}
-          empty="No active grouped work items."
+          empty={t("mc.overview.noActiveWork", "No active grouped work items.")}
           formatRelativeTime={formatRelativeTime}
           onOpenTask={openTask}
         />
         <BriefSection
-          title="Upcoming Reviews"
+          title={t("mc.overview.secUpcomingReviews", "Upcoming Reviews")}
           items={reviews}
-          empty="No scheduled review notes yet."
+          empty={t("mc.overview.noReviews", "No scheduled review notes yet.")}
           formatRelativeTime={formatRelativeTime}
           onOpenTask={openTask}
         />

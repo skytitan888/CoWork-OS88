@@ -7,6 +7,7 @@ import { hasHostMethod } from "../host/browser-capabilities";
 import { PluginStore } from "./PluginStore";
 import { ConfirmDialog } from "./ConfirmDialog";
 import type { AddToolsSelection } from "./AddToolsPanel";
+import { useI18n } from "../i18n";
 
 interface PluginPackData {
   name: string;
@@ -53,6 +54,7 @@ export function CustomizePanel({
   onCreateTask,
   initialSelection,
 }: CustomizePanelProps) {
+  const { t } = useI18n();
   const [packs, setPacks] = useState<PluginPackData[]>([]);
   const [selectedPack, setSelectedPack] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("commands");
@@ -292,7 +294,7 @@ export function CustomizePanel({
       {/* Sidebar */}
       <div className="cp-sidebar">
         <div className="cp-sidebar-header">
-          <h3>Feature Packs</h3>
+          <h3>{t("settingsx.customize.title", "Feature Packs")}</h3>
           <button
             className="cp-store-btn"
             onClick={() => setShowStore(true)}
@@ -458,10 +460,10 @@ export function CustomizePanel({
 
       {/* Detail Panel */}
       <div className="cp-detail">
-        {loading && <div className="cp-empty">Loading plugin packs...</div>}
+        {loading && <div className="cp-empty">{t("settingsx.customize.loading", "Loading plugin packs...")}</div>}
         {error && <div className="cp-empty cp-error">{error}</div>}
         {!loading && !error && !activePack && (
-          <div className="cp-empty">Select a plugin pack from the sidebar</div>
+          <div className="cp-empty">{t("settingsx.customize.select", "Select a plugin pack from the sidebar")}</div>
         )}
 
         {activePack && (
@@ -477,7 +479,7 @@ export function CustomizePanel({
                       className="cp-uninstall-btn"
                       onClick={() => setUninstallTarget(activePack)}
                     >
-                      Uninstall
+                      {t("settingsx.customize.uninstall", "Uninstall")}
                     </button>
                   )}
                   <label className="cp-toggle">

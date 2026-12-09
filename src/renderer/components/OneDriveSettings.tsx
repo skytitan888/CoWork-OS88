@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { OneDriveSettingsData } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 export function OneDriveSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<OneDriveSettingsData | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -82,14 +84,14 @@ export function OneDriveSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">Loading OneDrive settings...</div>;
+    return <div className="settings-loading">{t("intg.onedrive.loading", "Loading OneDrive settings...")}</div>;
   }
 
   const statusLabel = !status?.configured
-    ? "Missing Token"
+    ? t("intg.onedrive.st.missing", "Missing Token")
     : status.connected
-      ? "Connected"
-      : "Configured";
+      ? t("intg.onedrive.st.connected", "Connected")
+      : t("intg.onedrive.st.configured", "Configured");
 
   const statusClass = !status?.configured
     ? "missing"
@@ -102,16 +104,16 @@ export function OneDriveSettings() {
       <div className="settings-section">
         <div className="settings-section-header">
           <div className="settings-title-with-badge">
-            <h3>Connect OneDrive</h3>
+            <h3>{t("intg.onedrive.connectTitle", "Connect OneDrive")}</h3>
             {status && (
               <span
                 className={`onedrive-status-badge ${statusClass}`}
                 title={
                   !status.configured
-                    ? "Access token not configured"
+                    ? t("intg.onedrive.tip.missing", "Access token not configured")
                     : status.connected
-                      ? "Connected to OneDrive"
-                      : "Configured"
+                      ? t("intg.onedrive.tip.connected", "Connected to OneDrive")
+                      : t("intg.onedrive.tip.configured", "Configured")
                 }
               >
                 {statusLabel}
@@ -122,12 +124,11 @@ export function OneDriveSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? "Checking..." : "Refresh Status"}
+            {statusLoading ? t("intg.onedrive.checking", "Checking...") : t("intg.onedrive.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
-          Connect the agent to OneDrive using a Microsoft Graph access token, then use the built-in
-          `onedrive_action` tool to search and manage files.
+          {t("intg.onedrive.desc", "Connect the agent to OneDrive using a Microsoft Graph access token, then use the built-in `onedrive_action` tool to search and manage files.")}
         </p>
         {status?.error && <p className="settings-hint">Status check: {status.error}</p>}
         <div className="settings-actions">
@@ -135,14 +136,14 @@ export function OneDriveSettings() {
             className="btn-secondary btn-sm"
             onClick={() => window.electronAPI.openExternal("https://portal.azure.com")}
           >
-            Open Azure Portal
+            {t("intg.onedrive.openAzure", "Open Azure Portal")}
           </button>
         </div>
       </div>
 
       <div className="settings-section">
         <div className="settings-field">
-          <label>Enable Integration</label>
+          <label>{t("intg.onedrive.enableLabel", "Enable Integration")}</label>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -154,7 +155,7 @@ export function OneDriveSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Access Token</label>
+          <label>{t("intg.onedrive.lblAccessToken", "Access Token")}</label>
           <input
             type="password"
             className="settings-input"
@@ -163,12 +164,12 @@ export function OneDriveSettings() {
             onChange={(e) => updateSettings({ accessToken: e.target.value || undefined })}
           />
           <p className="settings-hint">
-            Use an access token with Files.ReadWrite or Files.Read scope.
+            {t("intg.onedrive.hint.token", "Use an access token with Files.ReadWrite or Files.Read scope. For production, rotate tokens regularly and keep the Drive ID pinned for stability.")}
           </p>
         </div>
 
         <div className="settings-field">
-          <label>Drive ID (optional)</label>
+          <label>{t("intg.onedrive.lblDriveId", "Drive ID (optional)")}</label>
           <input
             type="text"
             className="settings-input"
@@ -176,11 +177,11 @@ export function OneDriveSettings() {
             value={settings.driveId || ""}
             onChange={(e) => updateSettings({ driveId: e.target.value || undefined })}
           />
-          <p className="settings-hint">Leave blank to use your default drive.</p>
+          <p className="settings-hint">{t("intg.onedrive.hint.driveId", "Leave blank to use your default drive.")}</p>
         </div>
 
         <div className="settings-field">
-          <label>Timeout (ms)</label>
+          <label>{t("intg.onedrive.lblTimeout", "Timeout (ms)")}</label>
           <input
             type="number"
             className="settings-input"
@@ -197,26 +198,26 @@ export function OneDriveSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? "Testing..." : "Test Connection"}
+            {testing ? t("intg.onedrive.testing", "Testing...") : t("intg.onedrive.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : "Save Settings"}
+            {saving ? t("intg.onedrive.saving", "Saving...") : t("intg.onedrive.saveSettings", "Save Settings")}
           </button>
         </div>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
             {testResult.success ? (
-              <span>Connected{testResult.name ? ` as ${testResult.name}` : ""}</span>
+              <span>{t("intg.onedrive.connectedAs", "Connected as {name}", { name: testResult.name || "" })}</span>
             ) : (
-              <span>Connection failed: {testResult.error}</span>
+              <span>{t("intg.onedrive.connFailed", "Connection failed: {error}", { error: testResult.error ?? "" })}</span>
             )}
           </div>
         )}
       </div>
 
       <div className="settings-section">
-        <h4>Quick Usage</h4>
+        <h4>{t("intg.onedrive.quickUsage", "Quick Usage")}</h4>
         <pre className="settings-info-box">{`// List root items
 onedrive_action({
   action: "list_children"

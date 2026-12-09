@@ -1,5 +1,6 @@
 import { MissionBoardWorkflowEvidence } from "./MissionBoardWorkflow";
 import { hasHostMethod } from "../../host/browser-capabilities";
+import { tr, useI18n } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Calendar, PackageOpen, Tag, X, Zap } from "lucide-react";
 import { ActivityFeed } from "../ActivityFeed";
@@ -20,28 +21,33 @@ interface MCTaskDetailProps {
   taskId: string;
 }
 
-const UNIFIED_RECALL_SOURCES: Array<{ value: UnifiedRecallSourceType; label: string }> = [
-  { value: "task", label: "Tasks" },
-  { value: "message", label: "Messages" },
-  { value: "conversation", label: "Conversation" },
-  { value: "file", label: "Files" },
-  { value: "workspace_note", label: "Workspace notes" },
-  { value: "memory", label: "Memory" },
-  { value: "screen_context", label: "Screen context" },
-  { value: "knowledge_graph", label: "Knowledge graph" },
+const UNIFIED_RECALL_SOURCES: Array<{
+  value: UnifiedRecallSourceType;
+  key: string;
+  label: string;
+}> = [
+  { value: "task", key: "mc.taskdetail.srcTask", label: "Tasks" },
+  { value: "message", key: "mc.taskdetail.srcMessage", label: "Messages" },
+  { value: "conversation", key: "mc.taskdetail.srcConversation", label: "Conversation" },
+  { value: "file", key: "mc.taskdetail.srcFile", label: "Files" },
+  { value: "workspace_note", key: "mc.taskdetail.srcWorkspaceNote", label: "Workspace notes" },
+  { value: "memory", key: "mc.taskdetail.srcMemory", label: "Memory" },
+  { value: "screen_context", key: "mc.taskdetail.srcScreenContext", label: "Screen context" },
+  { value: "knowledge_graph", key: "mc.taskdetail.srcKnowledgeGraph", label: "Knowledge graph" },
 ];
 
 const ESTIMATE_OPTIONS = [
-  { value: "", label: "No estimate" },
-  { value: "15", label: "15 min" },
-  { value: "30", label: "30 min" },
-  { value: "60", label: "1 hour" },
-  { value: "120", label: "2 hours" },
-  { value: "240", label: "4 hours" },
-  { value: "480", label: "1 day" },
-  { value: "960", label: "2 days" },
-  { value: "2400", label: "1 week" },
+  { value: "", key: "mc.taskdetail.estNone", label: "No estimate" },
+  { value: "15", key: "mc.taskdetail.est15", label: "15 min" },
+  { value: "30", key: "mc.taskdetail.est30", label: "30 min" },
+  { value: "60", key: "mc.taskdetail.est1h", label: "1 hour" },
+  { value: "120", key: "mc.taskdetail.est2h", label: "2 hours" },
+  { value: "240", key: "mc.taskdetail.est4h", label: "4 hours" },
+  { value: "480", key: "mc.taskdetail.est1d", label: "1 day" },
+  { value: "960", key: "mc.taskdetail.est2d", label: "2 days" },
+  { value: "2400", key: "mc.taskdetail.est1w", label: "1 week" },
 ];
+
 
 function statusTone(status: string): string {
   return `status-${status.replace(/[^a-z0-9_-]/gi, "-")}`;
@@ -50,12 +56,12 @@ function statusTone(status: string): string {
 function renderEvidenceLabel(ref: EvidenceRef): string {
   const prefix =
     ref.sourceType === "file"
-      ? "File"
+      ? tr("mc.taskdetail.evFile", "File")
       : ref.sourceType === "url"
-        ? "Link"
+        ? tr("mc.taskdetail.evLink", "Link")
         : ref.sourceType === "screen_context"
-          ? "Screen context"
-          : "Evidence";
+          ? tr("mc.taskdetail.evScreenContext", "Screen context")
+          : tr("mc.taskdetail.evEvidence", "Evidence");
   return ref.snippet ? `${prefix}: ${ref.snippet}` : `${prefix}: ${ref.sourceUrlOrPath}`;
 }
 
@@ -93,7 +99,9 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
     getWorkspaceName,
   } = data;
 
-  const task = tasks.find((t) => t.id === taskId);
+  const { t } = useI18n();
+
+  const task = tasks.find((item) => item.id === taskId);
   const [learningProgress, setLearningProgress] = useState<TaskLearningProgress[]>([]);
   const [learningLoading, setLearningLoading] = useState(false);
   const [learningError, setLearningError] = useState<string | null>(null);
@@ -114,16 +122,31 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
     setHandoffStatus(null);
     try {
       const result = await window.electronAPI.exportSessionHandoff({ taskId: task.id });
-      const files = result.artifactsCopied === 1 ? "1 file" : `${result.artifactsCopied} files`;
-      const notes = result.warnings.length > 0 ? `, ${result.warnings.length} note(s) inside` : "";
+      const files =
+        result.artifactsCopied === 1
+          ? t("mc.taskdetail.handoffOneFile", "1 file")
+          : t("mc.taskdetail.handoffFiles", "{count} files", { count: result.artifactsCopied });
+      const notes =
+        result.warnings.length > 0
+          ? t("mc.taskdetail.handoffNotes", ", {count} note(s) inside", {
+              count: result.warnings.length,
+            })
+          : "";
       setHandoffStatus({
         ok: true,
-        text: `Handoff saved to ${result.packageDir} (${files}${notes}).`,
+        text: t("mc.taskdetail.handoffSaved", "Handoff saved to {dir} ({files}{notes}).", {
+          dir: result.packageDir,
+          files,
+          notes,
+        }),
       });
     } catch (error) {
       setHandoffStatus({
         ok: false,
-        text: error instanceof Error ? error.message : "Could not export the handoff.",
+        text:
+          error instanceof Error
+            ? error.message
+            : t("mc.taskdetail.handoffFail", "Could not export the handoff."),
       });
     } finally {
       setHandoffExporting(false);
@@ -139,7 +162,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
       setLearningError(null);
     } catch (error) {
       console.error("Failed to load task learning progress:", error);
-      setLearningError("Unable to load learning progress.");
+      setLearningError(t("mc.taskdetail.learningLoadFail", "Unable to load learning progress."));
     } finally {
       setLearningLoading(false);
     }
@@ -166,7 +189,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
       setRecallError(null);
     } catch (error) {
       console.error("Failed to query unified recall:", error);
-      setRecallError("Unable to search CoWork memory.");
+      setRecallError(t("mc.taskdetail.recallFail", "Unable to search ThWork memory."));
     } finally {
       setRecallLoading(false);
     }
@@ -214,7 +237,8 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
   const terminal = isTaskTerminal(task);
   const nextMissionColumn = getTaskNextMissionColumn(task);
   const nextMissionLabel =
-    BOARD_COLUMNS.find((column) => column.id === nextMissionColumn)?.label || "Done";
+    BOARD_COLUMNS.find((column) => column.id === nextMissionColumn)?.label ||
+    t("mc.taskdetail.done", "Done");
   const ownerStatus = assignedAgent ? getAgentStatus(assignedAgent.id) : "offline";
 
   return (
@@ -251,7 +275,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
             onClick={() => handleTriggerHeartbeat(assignedAgent.id)}
           >
             <Zap size={14} />
-            Wake owner
+            {t("mc.taskdetail.wakeOwner", "Wake owner")}
           </button>
         )}
         {!workflow && !terminal && getMissionColumnForTask(task) !== "done" && (
@@ -260,7 +284,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
             onClick={() => handleMoveTask(task.id, nextMissionColumn)}
           >
             <ArrowRight size={14} />
-            Move to {nextMissionLabel}
+            {t("mc.taskdetail.moveTo", "Move to {col}", { col: nextMissionLabel })}
           </button>
         )}
         {!terminal && (
@@ -273,17 +297,22 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
             }}
           >
             <Calendar size={14} />
-            Due today
+            {t("mc.taskdetail.dueToday", "Due today")}
           </button>
         )}
         <button
           className="mc-v2-task-primary-action"
           onClick={() => void handleExportHandoff()}
           disabled={handoffExporting}
-          title="Save the goal, decisions, pending approvals and verified files as a handoff package"
+          title={t(
+            "mc.taskdetail.handoffTitle",
+            "Save the goal, decisions, pending approvals and verified files as a handoff package",
+          )}
         >
           <PackageOpen size={14} />
-          {handoffExporting ? "Exporting…" : "Export handoff"}
+          {handoffExporting
+            ? t("mc.taskdetail.handoffExporting", "Exporting…")
+            : t("mc.taskdetail.handoffExport", "Export handoff")}
         </button>
       </div>
       {handoffStatus && (
@@ -297,31 +326,41 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
 
       <div className="mc-v2-task-summary-grid">
         <div className="mc-v2-task-summary-item">
-          <span>Owner</span>
-          <strong>{assignedAgent ? assignedAgent.displayName : "Unassigned"}</strong>
+          <span>{t("mc.taskdetail.sumOwner", "Owner")}</span>
+          <strong>
+            {assignedAgent ? assignedAgent.displayName : t("mc.taskdetail.unassigned", "Unassigned")}
+          </strong>
           {assignedAgent && (
             <small className={`mc-v2-summary-status ${ownerStatus}`}>{ownerStatus}</small>
           )}
         </div>
         <div className="mc-v2-task-summary-item">
-          <span>Priority</span>
+          <span>{t("mc.taskdetail.sumPriority", "Priority")}</span>
           <strong>{priority.label}</strong>
         </div>
         <div className="mc-v2-task-summary-item">
-          <span>Due</span>
-          <strong>{dueInfo?.label || "Not set"}</strong>
+          <span>{t("mc.taskdetail.sumDue", "Due")}</span>
+          <strong>{dueInfo?.label || t("mc.taskdetail.notSet", "Not set")}</strong>
         </div>
         <div className="mc-v2-task-summary-item">
-          <span>Estimate</span>
-          <strong>{estimate || "Not set"}</strong>
+          <span>{t("mc.taskdetail.sumEstimate", "Estimate")}</span>
+          <strong>{estimate || t("mc.taskdetail.notSet", "Not set")}</strong>
         </div>
         <div className="mc-v2-task-summary-item">
-          <span>Health</span>
-          <strong>{stale ? "Stale" : terminal ? "Closed" : "Active"}</strong>
+          <span>{t("mc.taskdetail.sumHealth", "Health")}</span>
+          <strong>
+            {stale
+              ? t("mc.taskdetail.healthStale", "Stale")
+              : terminal
+                ? t("mc.taskdetail.healthClosed", "Closed")
+                : t("mc.taskdetail.healthActive", "Active")}
+          </strong>
         </div>
         <div className="mc-v2-task-summary-item">
-          <span>Labels</span>
-          <strong>{currentLabels.length > 0 ? currentLabels.length : "None"}</strong>
+          <span>{t("mc.taskdetail.sumLabels", "Labels")}</span>
+          <strong>
+            {currentLabels.length > 0 ? currentLabels.length : t("mc.taskdetail.none", "None")}
+          </strong>
         </div>
       </div>
 
@@ -358,7 +397,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
           </select>
         </label>
         <label>
-          Priority
+          {t("mc.taskdetail.selPriority", "Priority")}
           <select
             value={String(task.priority ?? 0)}
             onChange={(e) => handleSetTaskPriority(task.id, Number(e.target.value))}
@@ -371,7 +410,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
           </select>
         </label>
         <label>
-          Estimate
+          {t("mc.taskdetail.selEstimate", "Estimate")}
           <select
             value={task.estimatedMinutes ? String(task.estimatedMinutes) : ""}
             onChange={(e) =>
@@ -379,14 +418,14 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
             }
           >
             {ESTIMATE_OPTIONS.map((option) => (
-              <option key={option.label} value={option.value}>
-                {option.label}
+              <option key={option.key} value={option.value}>
+                {t(option.key, option.label)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Due date
+          {t("mc.taskdetail.dueDate", "Due date")}
           <input
             type="date"
             value={task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : ""}
@@ -404,11 +443,11 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
         <label className="mc-v2-detail-label-manager">
           <span>
             <Tag size={12} />
-            Labels
+            {t("mc.taskdetail.selLabels", "Labels")}
           </span>
           <div className="mc-v2-detail-label-controls">
             <select value={labelToAdd} onChange={(e) => setLabelToAdd(e.target.value)}>
-              <option value="">Add label</option>
+              <option value="">{t("mc.taskdetail.addLabel", "Add label")}</option>
               {availableLabels.map((label) => (
                 <option key={label.id} value={label.id}>
                   {label.name}
@@ -424,7 +463,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
               }}
               disabled={!labelToAdd}
             >
-              Add
+              {t("mc.taskdetail.add", "Add")}
             </button>
           </div>
         </label>
@@ -432,14 +471,19 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
 
       <div className="mc-v2-detail-section">
         <div className="mc-v2-section-header">
-          <h4>Task controls</h4>
+          <h4>{t("mc.taskdetail.taskControls", "Task controls")}</h4>
           <span className="mc-v2-section-hint">
-            Move it forward without leaving the detail panel.
+            {t(
+              "mc.taskdetail.taskControlsHint",
+              "Move it forward without leaving the detail panel.",
+            )}
           </span>
         </div>
         <div className="mc-v2-label-list">
           {currentLabels.length === 0 ? (
-            <span className="mc-v2-empty-inline">No labels yet.</span>
+            <span className="mc-v2-empty-inline">
+              {t("mc.taskdetail.noLabelsYet", "No labels yet.")}
+            </span>
           ) : (
             currentLabels.map((label) => (
               <span
@@ -455,7 +499,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
                 <button
                   className="mc-v2-label-remove"
                   onClick={() => handleRemoveTaskLabel(task.id, label.id)}
-                  title={`Remove ${label.name}`}
+                  title={t("mc.taskdetail.removeLabel", "Remove {name}", { name: label.name })}
                 >
                   <X size={10} />
                 </button>
@@ -474,13 +518,18 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
 
       <div className="mc-v2-detail-section mc-v2-learning-section">
         <div className="mc-v2-section-header">
-          <h4>What CoWork learned</h4>
+          <h4>{t("mc.taskdetail.learnedTitle", "What ThWork learned")}</h4>
           <span className="mc-v2-section-hint">
-            Memory, playbook, and skill promotion are tracked here after every task.
+            {t(
+              "mc.taskdetail.learnedHint",
+              "Memory, playbook, and skill promotion are tracked here after every task.",
+            )}
           </span>
         </div>
         {learningLoading && learningProgress.length === 0 ? (
-          <div className="mc-v2-empty">Loading task learning progress...</div>
+          <div className="mc-v2-empty">
+            {t("mc.taskdetail.learningLoading", "Loading task learning progress...")}
+          </div>
         ) : learningError ? (
           <div className="mc-v2-error">{learningError}</div>
         ) : visibleLearningProgress.length > 0 ? (
@@ -500,8 +549,10 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
                     <h5>{progress.summary}</h5>
                   </div>
                   <div className="mc-v2-learning-next">
-                    <span>Next</span>
-                    <strong>{progress.nextAction || "No follow-up required"}</strong>
+                    <span>{t("mc.taskdetail.next", "Next")}</span>
+                    <strong>
+                      {progress.nextAction || t("mc.taskdetail.noFollowUp", "No follow-up required")}
+                    </strong>
                   </div>
                 </div>
 
@@ -521,12 +572,26 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
                       {step.relatedIds && (
                         <div className="mc-v2-learning-related">
                           {step.relatedIds.memoryId && (
-                            <span>Memory: {step.relatedIds.memoryId}</span>
+                            <span>
+                              {t("mc.taskdetail.relMemory", "Memory: {id}", {
+                                id: step.relatedIds.memoryId,
+                              })}
+                            </span>
                           )}
                           {step.relatedIds.proposalId && (
-                            <span>Proposal: {step.relatedIds.proposalId}</span>
+                            <span>
+                              {t("mc.taskdetail.relProposal", "Proposal: {id}", {
+                                id: step.relatedIds.proposalId,
+                              })}
+                            </span>
                           )}
-                          {step.relatedIds.skillId && <span>Skill: {step.relatedIds.skillId}</span>}
+                          {step.relatedIds.skillId && (
+                            <span>
+                              {t("mc.taskdetail.relSkill", "Skill: {id}", {
+                                id: step.relatedIds.skillId,
+                              })}
+                            </span>
+                          )}
                         </div>
                       )}
                       {step.evidenceRefs.length > 0 && (
@@ -549,16 +614,22 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
           </div>
         ) : (
           <div className="mc-v2-empty">
-            No learning progress has been recorded for this task yet.
+            {t(
+              "mc.taskdetail.noLearningYet",
+              "No learning progress has been recorded for this task yet.",
+            )}
           </div>
         )}
       </div>
 
       <div className="mc-v2-detail-section mc-v2-recall-section">
         <div className="mc-v2-section-header">
-          <h4>Search everything</h4>
+          <h4>{t("mc.taskdetail.searchEverything", "Search everything")}</h4>
           <span className="mc-v2-section-hint">
-            Tasks, messages, files, workspace notes, memory, screen context, and knowledge graph.
+            {t(
+              "mc.taskdetail.searchEverythingHint",
+              "Tasks, messages, files, workspace notes, memory, screen context, and knowledge graph.",
+            )}
           </span>
         </div>
         <form
@@ -571,7 +642,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
           <input
             type="search"
             className="mc-v2-recall-input"
-            placeholder="Search CoWork memory, tasks, messages, and files"
+            placeholder={t("mc.taskdetail.recallPlaceholder", "Search ThWork memory, tasks, messages, and files")}
             value={recallQuery}
             onChange={(e) => setRecallQuery(e.target.value)}
           />
@@ -580,15 +651,15 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
             value={recallSource}
             onChange={(e) => setRecallSource(e.target.value as UnifiedRecallSourceType | "")}
           >
-            <option value="">All sources</option>
+            <option value="">{t("mc.taskdetail.allSources", "All sources")}</option>
             {UNIFIED_RECALL_SOURCES.map((source) => (
               <option key={source.value} value={source.value}>
-                {source.label}
+                {t(source.key, source.label)}
               </option>
             ))}
           </select>
           <button type="submit" className="mc-v2-recall-submit" disabled={recallLoading}>
-            {recallLoading ? "Searching..." : "Search"}
+            {recallLoading ? t("mc.taskdetail.searching", "Searching...") : t("mc.taskdetail.search", "Search")}
           </button>
         </form>
         {recallError && <div className="mc-v2-error">{recallError}</div>}
@@ -606,7 +677,11 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
                       <span>{result.sourceLabel || result.sourceType}</span>
                       <span>{formatRelativeTime(result.timestamp)}</span>
                       {typeof result.rank === "number" && (
-                        <span>Rank {result.rank.toFixed(2)}</span>
+                        <span>
+                          {t("mc.taskdetail.rank", "Rank {rank}", {
+                            rank: result.rank.toFixed(2),
+                          })}
+                        </span>
                       )}
                     </div>
                   </div>
@@ -615,7 +690,9 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
                 <p>{result.snippet}</p>
                 {result.workspaceId && (
                   <div className="mc-v2-recall-result-foot">
-                    Workspace: {getWorkspaceName(result.workspaceId)}
+                    {t("mc.taskdetail.workspaceOf", "Workspace: {name}", {
+                      name: getWorkspaceName(result.workspaceId),
+                    })}
                   </div>
                 )}
               </article>
@@ -624,8 +701,11 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
         ) : (
           <div className="mc-v2-empty">
             {recallLoading
-              ? "Searching CoWork memory..."
-              : "Search everything to pull a single unified result list across tasks, messages, files, notes, memory, screen context, and the knowledge graph."}
+              ? t("mc.taskdetail.searchingMemory", "Searching ThWork memory...")
+              : t(
+                  "mc.taskdetail.searchEmptyHint",
+                  "Search everything to pull a single unified result list across tasks, messages, files, notes, memory, screen context, and the knowledge graph.",
+                )}
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, Download, Sparkles } from "lucide-react";
 import type { MeshyFormatOption, MeshyNextAction } from "../../../shared/meshy";
+import { useI18n } from "../../i18n";
 import { useSurfaceActions } from "../AnswerSurface/SurfaceActions";
 
 function errorText(error: unknown): string {
@@ -94,6 +95,7 @@ export function MeshyFormatMenu({
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const api = window.electronAPI;
+  const { t } = useI18n();
 
   const load = () => {
     setStatus(null);
@@ -106,7 +108,9 @@ export function MeshyFormatMenu({
   const save = async (option: MeshyFormatOption) => {
     if (!api.saveMeshyFormat) return;
     setBusy(true);
-    setStatus(`Saving ${option.format.toUpperCase()}…`);
+    setStatus(
+      t("art.meshy.saving", "Saving {name}…", { name: option.format.toUpperCase() }),
+    );
     try {
       const saved = await api.saveMeshyFormat({
         taskId,
@@ -116,7 +120,11 @@ export function MeshyFormatMenu({
         chatTaskId,
         reveal: true,
       });
-      setStatus(`Saved ${saved.path.split(/[\\/]/).pop()}`);
+      setStatus(
+        t("art.meshy.saved", "Saved {name}", {
+          name: saved.path.split(/[\\/]/).pop() || "",
+        }),
+      );
     } catch (error) {
       setStatus(errorText(error));
     } finally {
@@ -128,14 +136,18 @@ export function MeshyFormatMenu({
     <>
       <MenuButton
         icon={<Download size={14} />}
-        label="Download"
+        label={t("art.meshy.download", "Download")}
         iconOnly={iconOnly}
         disabled={busy}
         onOpen={load}
       >
-        <div className="model-menu-heading">Download a format</div>
-        {!formats && <div className="model-menu-note">{status ?? "Checking files…"}</div>}
-        {formats?.length === 0 && <div className="model-menu-note">No files for this task.</div>}
+        <div className="model-menu-heading">{t("art.meshy.downloadHeading", "Download a format")}</div>
+        {!formats && (
+          <div className="model-menu-note">{status ?? t("art.meshy.checking", "Checking files…")}</div>
+        )}
+        {formats?.length === 0 && (
+          <div className="model-menu-note">{t("art.meshy.noFiles", "No files for this task.")}</div>
+        )}
         {formats?.map((option) => (
           <button
             key={option.key}
@@ -149,9 +161,9 @@ export function MeshyFormatMenu({
               {option.clip ? ` · ${option.clip.replace(/_/g, " ")}` : ""}
             </span>
             {option.savedPath ? (
-              <Check size={13} aria-label="Already saved" />
+              <Check size={13} aria-label={t("art.meshy.alreadySaved", "Already saved")} />
             ) : (
-              <span className="model-menu-cost">free</span>
+              <span className="model-menu-cost">{t("art.meshy.free", "free")}</span>
             )}
           </button>
         ))}
@@ -175,6 +187,7 @@ export function MeshyNextMenu({ taskId }: { taskId: string }) {
   const [balance, setBalance] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const api = window.electronAPI;
+  const { t } = useI18n();
 
   if (!requestAction || !api.getMeshyActions) return null;
 
@@ -190,11 +203,13 @@ export function MeshyNextMenu({ taskId }: { taskId: string }) {
   };
 
   return (
-    <MenuButton icon={<Sparkles size={14} />} label="Next" onOpen={load}>
-      <div className="model-menu-heading">Continue with Meshy</div>
-      {!actions && <div className="model-menu-note">{error ?? "Loading…"}</div>}
+    <MenuButton icon={<Sparkles size={14} />} label={t("art.meshy.next", "Next")} onOpen={load}>
+      <div className="model-menu-heading">{t("art.meshy.continue", "Continue with Meshy")}</div>
+      {!actions && <div className="model-menu-note">{error ?? t("art.meshy.loading", "Loading…")}</div>}
       {actions?.length === 0 && (
-        <div className="model-menu-note">Nothing to do next for this task.</div>
+        <div className="model-menu-note">
+          {t("art.meshy.nothingNext", "Nothing to do next for this task.")}
+        </div>
       )}
       {actions?.map((action) => (
         <button
@@ -203,17 +218,27 @@ export function MeshyNextMenu({ taskId }: { taskId: string }) {
           role="menuitem"
           className="model-menu-item"
           disabled={!action.affordable}
-          title={action.affordable ? undefined : "Not enough Meshy credits"}
+          title={
+            action.affordable
+              ? undefined
+              : t("art.meshy.notEnoughCredits", "Not enough Meshy credits")
+          }
           onClick={() => void requestAction({ kind: "prompt", text: action.message }, "answer")}
         >
           <span>{action.label}</span>
           <span className="model-menu-cost">
-            {action.cost === 0 ? "free" : `${action.cost} cr`}
+            {action.cost === 0
+              ? t("art.meshy.free", "free")
+              : t("art.meshy.credits", "{count} cr", { count: action.cost })}
           </span>
         </button>
       ))}
       {actions && balance !== null && (
-        <div className="model-menu-note">Balance: {balance.toLocaleString()} credits</div>
+        <div className="model-menu-note">
+          {t("art.meshy.balance", "Balance: {count} credits", {
+            count: balance.toLocaleString(),
+          })}
+        </div>
       )}
     </MenuButton>
   );

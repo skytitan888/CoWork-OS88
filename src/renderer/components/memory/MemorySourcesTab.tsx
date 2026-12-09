@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MemorySourcesReport } from "../../../shared/memory-health-types";
 import type { MemoryHubSource } from "../../../shared/memory-hub-types";
 import { hasHostMethod } from "../../host/browser-capabilities";
+import { useI18n } from "../../i18n";
 import "./memory-knowledge.css";
 import "./memory-health.css";
 import { SOURCE_FILTERS } from "./MemoryKnowledgeTab";
@@ -60,13 +61,15 @@ export interface MemorySourcesViewProps {
 
 /** The Sources tab's markup, without data loading (rendered directly in tests). */
 export function MemorySourcesView(props: MemorySourcesViewProps) {
+  const { t } = useI18n();
   const { report } = props;
   return (
     <div className="memory-knowledge memory-health">
       <p className="settings-form-hint">
-        Where CoWork's memory of this workspace comes from. Facts are what CoWork knows about you
-        and the workspace; the archive keeps task history, notes, imports and screen context. Counts
-        only.
+        {t(
+          "mem.sources.hint",
+          "Where ThWork's memory of this workspace comes from. Facts are what ThWork knows about you and the workspace; the archive keeps task history, notes, imports and screen context. Counts only.",
+        )}
       </p>
       <div className="memory-health-toolbar">
         <button
@@ -75,7 +78,9 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
           disabled={props.loading}
           onClick={props.onRefresh}
         >
-          {props.loading ? "Refreshing..." : "Refresh"}
+          {props.loading
+            ? t("mem.sources.refreshing", "Refreshing...")
+            : t("mem.sources.refresh", "Refresh")}
         </button>
       </div>
       {props.error && (
@@ -83,23 +88,26 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
           {props.error}
         </div>
       )}
-      {props.loading && !report ? <div className="settings-loading">Loading sources...</div> : null}
+      {props.loading && !report ? (
+        <div className="settings-loading">{t("mem.sources.loading", "Loading sources...")}</div>
+      ) : null}
       {report && (
         <>
           <section className="memory-knowledge-group" data-group="facts-by-source">
             <h4>
-              Facts by source <span className="memory-knowledge-count">{report.facts.total}</span>
+              {t("mem.sources.factsBySource", "Facts by source")}{" "}
+              <span className="memory-knowledge-count">{report.facts.total}</span>
             </h4>
             {report.facts.bySource.length === 0 ? (
-              <div className="settings-empty">No facts yet.</div>
+              <div className="settings-empty">{t("mem.sources.noFacts", "No facts yet.")}</div>
             ) : (
               <table className="memory-health-table">
                 <thead>
                   <tr>
-                    <th>Source</th>
-                    <th className="memory-health-num">This workspace</th>
-                    <th className="memory-health-num">Global</th>
-                    <th className="memory-health-num">Contacts</th>
+                    <th>{t("mem.sources.colSource", "Source")}</th>
+                    <th className="memory-health-num">{t("mem.sources.colWorkspace", "This workspace")}</th>
+                    <th className="memory-health-num">{t("mem.sources.colGlobal", "Global")}</th>
+                    <th className="memory-health-num">{t("mem.sources.colContacts", "Contacts")}</th>
                     <th />
                   </tr>
                 </thead>
@@ -108,7 +116,7 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
                     <tr key={row.key} data-source={row.key}>
                       <td>
                         <div className="memory-health-name">
-                          {SOURCE_LABELS[row.key] ?? row.key}
+                          {t(`mem.knowledge.source.${row.key}`, SOURCE_LABELS[row.key] ?? row.key)}
                         </div>
                         <div className="memory-health-explain">
                           {SOURCE_EXPLANATIONS[row.key] ?? ""}
@@ -122,7 +130,7 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
                             className="memory-inline-btn"
                             onClick={() => props.onShowSource?.(row.key)}
                           >
-                            Show
+                            {t("mem.sources.show", "Show")}
                           </button>
                         )}
                       </td>
@@ -134,17 +142,17 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
           </section>
 
           <section className="memory-knowledge-group" data-group="facts-by-store">
-            <h4>Facts by producer</h4>
+            <h4>{t("mem.sources.factsByProducer", "Facts by producer")}</h4>
             {report.facts.byStore.length === 0 ? (
-              <div className="settings-empty">No facts yet.</div>
+              <div className="settings-empty">{t("mem.sources.noFacts", "No facts yet.")}</div>
             ) : (
               <table className="memory-health-table">
                 <thead>
                   <tr>
-                    <th>Written by</th>
-                    <th className="memory-health-num">This workspace</th>
-                    <th className="memory-health-num">Global</th>
-                    <th className="memory-health-num">Contacts</th>
+                    <th>{t("mem.sources.writtenBy", "Written by")}</th>
+                    <th className="memory-health-num">{t("mem.sources.colWorkspace", "This workspace")}</th>
+                    <th className="memory-health-num">{t("mem.sources.colGlobal", "Global")}</th>
+                    <th className="memory-health-num">{t("mem.sources.colContacts", "Contacts")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -169,40 +177,53 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
 
           <section className="memory-knowledge-group" data-group="archive">
             <h4>
-              Archive <span className="memory-knowledge-count">{report.archive.total}</span>
+              {t("mem.sources.archive", "Archive")}{" "}
+              <span className="memory-knowledge-count">{report.archive.total}</span>
             </h4>
             <p className="settings-form-hint">
-              Task history of this workspace ({report.archive.private} private). By capture origin:
+              {t("mem.sources.archiveHint", "Task history of this workspace ({count} private). By capture origin:", {
+                count: report.archive.private,
+              })}
             </p>
             <KeyCountList
               rows={report.archive.byOrigin}
               label={(key) => ORIGIN_LABELS[key] ?? key}
-              empty="The archive is empty."
+              empty={t("mem.sources.archiveEmpty", "The archive is empty.")}
             />
-            <p className="settings-form-hint">By type:</p>
+            <p className="settings-form-hint">{t("mem.sources.byType", "By type:")}</p>
             <KeyCountList
               rows={report.archive.byType}
               label={(key) => key.replace(/_/g, " ")}
-              empty="The archive is empty."
+              empty={t("mem.sources.archiveEmpty", "The archive is empty.")}
             />
           </section>
 
           <section className="memory-knowledge-group" data-group="connected">
-            <h4>Imports and connected sources</h4>
+            <h4>{t("mem.sources.importsAndConnected", "Imports and connected sources")}</h4>
             <dl className="memory-health-facts">
-              <dt>Imports (ChatGPT, pasted text)</dt>
+              <dt>{t("mem.sources.imports", "Imports (ChatGPT, pasted text)")}</dt>
               <dd>
-                {report.imports.archiveRows} archive entries, {report.imports.facts} facts
+                {t("mem.sources.importsCounts", "{archiveRows} archive entries, {facts} facts", {
+                  archiveRows: report.imports.archiveRows,
+                  facts: report.imports.facts,
+                })}
               </dd>
-              <dt>Chronicle (screen context)</dt>
+              <dt>{t("mem.sources.chronicle", "Chronicle (screen context)")}</dt>
               <dd>
-                {report.chronicle.enabled ? "On" : "Off"}, {report.chronicle.archiveRows} private
-                archive entries
+                {report.chronicle.enabled
+                  ? t("mem.sources.on", "On")
+                  : t("mem.sources.off", "Off")},{" "}
+                {t("mem.sources.chronicleEntries", "{count} private archive entries", {
+                  count: report.chronicle.archiveRows,
+                })}
               </dd>
-              <dt>Knowledge graph</dt>
+              <dt>{t("mem.sources.knowledgeGraph", "Knowledge graph")}</dt>
               <dd>
-                {report.knowledgeGraph.entities} entities, {report.knowledgeGraph.edges}{" "}
-                relationships, {report.knowledgeGraph.observations} observations
+                {t("mem.sources.graphCounts", "{entities} entities, {edges} relationships, {observations} observations", {
+                  entities: report.knowledgeGraph.entities,
+                  edges: report.knowledgeGraph.edges,
+                  observations: report.knowledgeGraph.observations,
+                })}
               </dd>
             </dl>
             {report.knowledgeGraph.byType.length > 0 && (
@@ -236,6 +257,7 @@ export function MemorySourcesTab({
   const [error, setError] = useState<string | null>(null);
   const generation = useRef(0);
   const available = MEMORY_SOURCES_METHODS.every((method) => hasHostMethod(method));
+  const { t } = useI18n();
 
   const load = useCallback(async () => {
     const current = ++generation.current;
@@ -247,7 +269,9 @@ export function MemorySourcesTab({
       setError(null);
     } catch (loadError) {
       if (current !== generation.current) return;
-      setError(errorMessage(loadError, "Failed to load memory sources."));
+      setError(
+        errorMessage(loadError, t("mem.sources.loadError", "Failed to load memory sources.")),
+      );
     } finally {
       if (current === generation.current) setLoading(false);
     }
@@ -270,7 +294,10 @@ export function MemorySourcesTab({
         />
       ) : (
         <p className="settings-form-hint">
-          Memory sources are not connected to this browser host yet.
+          {t(
+            "mem.sources.notConnected",
+            "Memory sources are not connected to this browser host yet.",
+          )}
         </p>
       )}
       <MemorySourcesLists workspaceId={workspaceId} canDelete={canDelete} />

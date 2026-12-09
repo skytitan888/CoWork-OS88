@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { hasHostMethods } from "../host/browser-capabilities";
 import "./managed-accounts.css";
+import { useI18n } from "../i18n";
 
 type ManagedAccountStatus =
   | "draft"
@@ -86,6 +87,7 @@ export function managedAccountsAvailable(): boolean {
 }
 
 export function ManagedAccountsPanel() {
+  const { t } = useI18n();
   const available = managedAccountsAvailable();
   const [accounts, setAccounts] = useState<ManagedAccountView[]>([]);
   const [draft, setDraft] = useState<ManagedAccountUpsert>(EMPTY_DRAFT);
@@ -217,7 +219,7 @@ export function ManagedAccountsPanel() {
     >
       <div className="settings-section-header">
         <div>
-          <h3 id="managed-accounts-title">Managed accounts</h3>
+          <h3 id="managed-accounts-title">{t("accounts.title", "Managed accounts")}</h3>
           <p className="settings-description">
             Save account references and credentials on the paired host. This form records
             credentials; it does not create provider accounts or verify them. Credential values
@@ -430,7 +432,7 @@ export function ManagedAccountsPanel() {
                   checked={clearSecrets}
                   onChange={(event) => setClearSecrets(event.target.checked)}
                 />
-                <span>Clear all stored credentials when saving</span>
+                <span>{t("accounts.clearAll", "Clear all stored credentials when saving")}</span>
               </label>
             ) : null}
           </div>
@@ -452,7 +454,7 @@ export function ManagedAccountsPanel() {
 
       <div className="settings-subsection">
         <div className="settings-section-header">
-          <h4>Saved account records</h4>
+          <h4>{t("accounts.savedRecords", "Saved account records")}</h4>
           <button
             className="button-secondary button-small"
             onClick={() => void loadAccounts()}
@@ -461,9 +463,9 @@ export function ManagedAccountsPanel() {
             {loading ? "Loading…" : "Refresh"}
           </button>
         </div>
-        {loading ? <p className="settings-description">Loading managed accounts…</p> : null}
+        {loading ? <p className="settings-description">{t("accounts.loading", "Loading managed accounts…")}</p> : null}
         {!loading && accounts.length === 0 ? (
-          <p className="settings-description">No managed account records are saved on this host.</p>
+          <p className="settings-description">{t("accounts.empty", "No managed account records are saved on this host.")}</p>
         ) : null}
         {accounts.map((account) => (
           <div className="managed-accounts-row" key={account.id}>

@@ -15,7 +15,7 @@ describe("CommandOutput minimal variant", () => {
 
   it("renders a shell card with the command pinned above scrolling output", () => {
     const minimalBranch = source.slice(
-      source.indexOf("if (isMinimal)"),
+      source.indexOf("return (\n      <div className={`command-output-minimal"),
       source.indexOf('return (\n    <div className="command-output-container">'),
     );
 
@@ -32,7 +32,7 @@ describe("CommandOutput minimal variant", () => {
 
   it("labels the card with the command it ran and folds it from that label", () => {
     const minimalBranch = source.slice(
-      source.indexOf("if (isMinimal)"),
+      source.indexOf("return (\n      <div className={`command-output-minimal"),
       source.indexOf('return (\n    <div className="command-output-container">'),
     );
 
@@ -46,7 +46,7 @@ describe("CommandOutput minimal variant", () => {
 
   it("lets the command and the output be copied separately", () => {
     const minimalBranch = source.slice(
-      source.indexOf("if (isMinimal)"),
+      source.indexOf("return (\n      <div className={`command-output-minimal"),
       source.indexOf('return (\n    <div className="command-output-container">'),
     );
 
@@ -57,7 +57,7 @@ describe("CommandOutput minimal variant", () => {
 
   it("keeps stop and stdin controls available while a command runs", () => {
     const minimalBranch = source.slice(
-      source.indexOf("if (isMinimal)"),
+      source.indexOf("return (\n      <div className={`command-output-minimal"),
       source.indexOf('return (\n    <div className="command-output-container">'),
     );
 

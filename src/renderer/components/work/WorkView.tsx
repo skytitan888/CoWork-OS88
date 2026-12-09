@@ -23,6 +23,7 @@ import {
 } from "../../utils/work-view";
 import { WorkResultMarkdown } from "./WorkResultMarkdown";
 import "./work-view.css";
+import { useI18n } from "../../i18n";
 
 /** Rows shown per project before "Show all". */
 const GROUP_PREVIEW_ROWS = 8;
@@ -136,6 +137,7 @@ export function WorkView({
   hasMoreTasks,
   onLoadMoreTasks,
 }: WorkViewProps) {
+  const { t } = useI18n();
   const [filters, setFilters] = useState<WorkFilters>(DEFAULT_WORK_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(() => new Set());
@@ -203,11 +205,11 @@ export function WorkView({
         row.archivableTaskIds.map(async (taskId) => archiveMethod(taskId)),
       );
       if (results.some((result) => result.status === "rejected")) {
-        setArchiveError({ rowId: row.id, message: "Some sessions could not be archived." });
+        setArchiveError({ rowId: row.id, message: t("views.work.archivePartial", "Some sessions could not be archived.") });
       }
       await onTasksChanged();
     } catch {
-      setArchiveError({ rowId: row.id, message: "The session list could not be refreshed." });
+      setArchiveError({ rowId: row.id, message: t("views.work.archiveRefreshFailed", "The session list could not be refreshed.") });
     } finally {
       setArchiveConfirmation(null);
       setArchivingRowId(null);
@@ -224,14 +226,14 @@ export function WorkView({
     <main className="main-content calm-view work-view">
       <div className="calm-view-inner work-view-inner">
         <header className="calm-view-header">
-          <h1 className="calm-view-title">Work</h1>
+          <h1 className="calm-view-title">{t("views.work.title", "Work")}</h1>
           <p className="calm-view-subtitle">
-            Everything you and your agents are doing, grouped by project.
+            {t("views.work.subtitle", "Everything you and your agents are doing, grouped by project.")}
           </p>
         </header>
 
         <div className="work-view-toolbar">
-          <div className="work-view-tabs" role="group" aria-label="Status">
+          <div className="work-view-tabs" role="group" aria-label={t("views.work.statusAria", "Status")}>
             {STATUS_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -240,7 +242,7 @@ export function WorkView({
                 aria-pressed={filters.status === tab.id}
                 onClick={() => setFilter("status", tab.id)}
               >
-                {tab.label}
+                {t(`views.work.status.${tab.id}`, tab.label)}
                 <span className="work-view-tab-count">{model.counts[tab.id]}</span>
               </button>
             ))}
@@ -250,32 +252,32 @@ export function WorkView({
               <Search size={15} aria-hidden="true" />
               <input
                 type="search"
-                placeholder="Search work"
-                aria-label="Search work"
+                placeholder={t("views.work.searchPlaceholder", "Search work")}
+                aria-label={t("views.work.searchAria", "Search work")}
                 value={filters.query}
                 onChange={(event) => setFilter("query", event.target.value)}
               />
             </label>
             <label className="work-view-select">
-              <span>Started by</span>
+              <span>{t("views.work.startedBy", "Started by")}</span>
               <select
                 value={filters.origin}
                 onChange={(event) => setFilter("origin", event.target.value as WorkOriginFilter)}
               >
                 {ORIGIN_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>
-                    {option.label}
+                    {t(`views.work.origin.${option.id}`, option.label)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="work-view-select">
-              <span>Owner</span>
+              <span>{t("views.work.owner", "Owner")}</span>
               <select
                 value={filters.actor}
                 onChange={(event) => setFilter("actor", event.target.value)}
               >
-                <option value="anyone">Everyone</option>
+                <option value="anyone">{t("views.work.everyone", "Everyone")}</option>
                 {model.actors.map((name) => (
                   <option key={name} value={name}>
                     {name}
@@ -291,8 +293,8 @@ export function WorkView({
             {model.groups.length === 0 && (
               <p className="work-view-empty">
                 {isFiltered
-                  ? "No work matches these filters."
-                  : "Nothing here yet. Sessions you or your agents start show up here."}
+                  ? t("views.work.emptyFiltered", "No work matches these filters.")
+                  : t("views.work.empty", "Nothing here yet. Sessions you or your agents start show up here.")}
               </p>
             )}
             {visibleGroups.map(({ group, expanded, rows }) => {
@@ -309,8 +311,8 @@ export function WorkView({
                         aria-expanded={expanded}
                         aria-label={
                           expanded
-                            ? `Show fewer sessions in ${group.label}`
-                            : `Show all ${group.rows.length} sessions in ${group.label}`
+                            ? t("views.work.fewerSessions", "Show fewer sessions in {group}", { group: group.label })
+                            : t("views.work.allSessions", "Show all {count} sessions in {group}", { count: group.rows.length, group: group.label })
                         }
                         onClick={() =>
                           setExpandedGroups((current) => {
@@ -321,7 +323,7 @@ export function WorkView({
                           })
                         }
                       >
-                        {expanded ? "Show fewer" : `Show all ${group.rows.length}`}
+                        {expanded ? t("views.work.showFewer", "Show fewer") : t("views.work.showAll", "Show all {count}", { count: group.rows.length })}
                       </button>
                     )}
                   </div>
@@ -340,9 +342,9 @@ export function WorkView({
                           <span className="work-view-row-title">
                             <span>{row.title}</span>
                             {row.runs.length > 1 && (
-                              <span className="work-view-runs" title="Repeated runs of this work">
+                              <span className="work-view-runs" title={t("views.work.runsTitle", "Repeated runs of this work")}>
                                 <Repeat size={11} aria-hidden="true" />
-                                {row.runs.length} runs
+                                {t("views.work.runs", "{count} runs", { count: row.runs.length })}
                               </span>
                             )}
                           </span>
@@ -373,7 +375,7 @@ export function WorkView({
             })}
             {hasMoreTasks && onLoadMoreTasks && (
               <button type="button" className="work-view-more" onClick={onLoadMoreTasks}>
-                Load older sessions
+                {t("views.work.loadOlder", "Load older sessions")}
               </button>
             )}
           </div>
@@ -426,14 +428,18 @@ function WorkDetail({
   onCancelArchive,
   onArchive,
 }: WorkDetailProps) {
+  const { t } = useI18n();
   const task = row.task;
   const outputs = resolveTaskOutputSummaryFromTask(task);
   const outputPaths = outputs ? [...new Set(outputs.created)].slice(0, MAX_OUTPUTS) : [];
   const result = (task.resultSummary || task.semanticSummary || "").trim();
-  const otherSessions = `${archiveCount} other ${archiveCount === 1 ? "session" : "sessions"}`;
+  const otherSessions =
+    archiveCount === 1
+      ? t("views.work.otherSessionsOne", "1 other session")
+      : t("views.work.otherSessionsMany", "{count} other sessions", { count: archiveCount });
 
   return (
-    <aside className="work-view-detail" aria-label="Selected work">
+    <aside className="work-view-detail" aria-label={t("views.work.selectedAria", "Selected work")}>
       <div className="work-view-detail-head">
         <span className={`work-view-status status-${row.status}`}>{row.statusLabel}</span>
         <h2>{row.title}</h2>
@@ -442,43 +448,43 @@ function WorkDetail({
 
       {row.decision && (
         <div className="work-view-decision">
-          <span className="work-view-decision-label">Next decision</span>
+          <span className="work-view-decision-label">{t("views.work.nextDecision", "Next decision")}</span>
           <p>{row.decision.title}</p>
           <button type="button" onClick={() => onOpenTask(task.id)}>
-            Decide in the session
+            {t("views.work.decide", "Decide in the session")}
           </button>
         </div>
       )}
 
       <dl className="work-view-facts">
         <div>
-          <dt>Owner</dt>
+          <dt>{t("views.work.owner", "Owner")}</dt>
           <dd>{row.actor.name}</dd>
         </div>
         <div>
-          <dt>Started by</dt>
+          <dt>{t("views.work.startedBy", "Started by")}</dt>
           <dd>{originFactLabel(row.origin)}</dd>
         </div>
         <div>
-          <dt>Runs on</dt>
+          <dt>{t("views.work.runsOn", "Runs on")}</dt>
           <dd>{row.place.label}</dd>
         </div>
         <div>
-          <dt>Last activity</dt>
+          <dt>{t("views.work.lastActivity", "Last activity")}</dt>
           <dd>{formatDateTime(row.at)}</dd>
         </div>
       </dl>
 
       {result && (
         <section className="work-view-section">
-          <h3>Result</h3>
+          <h3>{t("views.work.result", "Result")}</h3>
           <WorkResultMarkdown className="work-view-result" text={result} />
         </section>
       )}
 
       {outputPaths.length > 0 && (
         <section className="work-view-section">
-          <h3>Outputs</h3>
+          <h3>{t("views.work.outputs", "Outputs")}</h3>
           <ul className="work-view-outputs">
             {outputPaths.map((path) => (
               <li key={path} title={path}>
@@ -488,21 +494,21 @@ function WorkDetail({
             ))}
           </ul>
           {outputs && outputs.outputCount > outputPaths.length && (
-            <span className="work-view-note">{outputs.outputCount - outputPaths.length} more</span>
+            <span className="work-view-note">{t("views.work.more", "{count} more", { count: outputs.outputCount - outputPaths.length })}</span>
           )}
         </section>
       )}
 
       {row.runs.length > 1 && (
         <section className="work-view-section">
-          <h3>{row.runs.length} runs</h3>
+          <h3>{t("views.work.runs", "{count} runs", { count: row.runs.length })}</h3>
           <ul className="work-view-run-list">
             {row.runs.map((run) => (
               <li key={run.task.id}>
                 <button type="button" onClick={() => onOpenTask(run.task.id)}>
                   <span className={`work-view-status status-${run.status}`}>{run.statusLabel}</span>
                   <span className="work-view-run-time">{formatHomeSessionTime(run.at, now)}</span>
-                  {run.task.id === task.id && <span className="work-view-note">Shown</span>}
+                  {run.task.id === task.id && <span className="work-view-note">{t("views.work.shown", "Shown")}</span>}
                 </button>
               </li>
             ))}
@@ -517,21 +523,21 @@ function WorkDetail({
       )}
       <div className="work-view-actions">
         <button type="button" className="primary" onClick={() => onOpenTask(task.id)}>
-          Open session
+          {t("views.work.openSession", "Open session")}
         </button>
         {archiveCount > 0 && !confirmArchive && (
           <button type="button" disabled={archivePending} onClick={onAskArchive}>
-            Archive {otherSessions}
+            {t("views.work.archiveOther", "Archive {sessions}", { sessions: otherSessions })}
           </button>
         )}
         {archiveCount > 0 && confirmArchive && (
           <span className="work-view-confirm">
-            <span>Keep the shown session and archive {otherSessions}?</span>
+            <span>{t("views.work.archiveConfirm", "Keep the shown session and archive {sessions}?", { sessions: otherSessions })}</span>
             <button type="button" className="danger" disabled={archivePending} onClick={onArchive}>
-              {archivePending ? "Archiving…" : "Archive"}
+              {archivePending ? t("views.work.archiving", "Archiving…") : t("views.work.archiveWord", "Archive")}
             </button>
             <button type="button" disabled={archivePending} onClick={onCancelArchive}>
-              Cancel
+              {t("views.work.cancel", "Cancel")}
             </button>
           </span>
         )}

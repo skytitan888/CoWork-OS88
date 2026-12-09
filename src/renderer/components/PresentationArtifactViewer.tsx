@@ -24,6 +24,7 @@ import type {
 import { getPresentationFormatLabel } from "../../shared/presentation-formats";
 import { ATTACHED_FILES_LIST_HEADER } from "../../shared/attachment-summary";
 import { useVoiceInput } from "../hooks/useVoiceInput";
+import { useI18n } from "../i18n";
 import { ModelDropdown } from "./MainContent";
 import type { SpreadsheetTurnContext } from "./SpreadsheetArtifactViewer";
 import { PresentationArtifactCard } from "./PresentationArtifactCard";
@@ -147,6 +148,7 @@ export function PresentationArtifactViewer({
     element: SlideElement;
   } | null>(null);
   const [loading, setLoading] = useState(true);
+  const { t } = useI18n();
   const [renderingImages, setRenderingImages] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileData, setFileData] = useState<ViewerData | null>(null);
@@ -165,7 +167,9 @@ export function PresentationArtifactViewer({
   const fileName = fileData?.fileName || getFileName(filePath);
   const formatLabel = getPresentationFormatLabel(fileName);
   const fullscreenLabel =
-    mode === "fullscreen" ? "Exit full screen" : "Open presentation in full screen";
+    mode === "fullscreen"
+      ? t("art.pres.exitFullscreen", "Exit full screen")
+      : t("art.pres.enterFullscreen", "Open presentation in full screen");
   const voiceInput = useVoiceInput({
     onTranscript: (text) => {
       setVoiceNotice("");
@@ -173,7 +177,7 @@ export function PresentationArtifactViewer({
     },
     onError: (message) => setVoiceNotice(message),
     onNotConfigured: () => {
-      setVoiceNotice("Voice input is not configured.");
+      setVoiceNotice(t("art.voiceNotConfigured", "Voice input is not configured."));
       onOpenSettings?.("voice");
     },
   });
@@ -259,11 +263,13 @@ export function PresentationArtifactViewer({
       .then((result) => {
         if (cancelled) return;
         if (!result.success || !result.data) {
-          setError(result.error || "Failed to load presentation");
+          setError(result.error || t("art.pres.loadFailed", "Failed to load presentation"));
           return;
         }
         if (result.data.fileType !== "pptx" || !result.data.presentationPreview) {
-          setError("In-app preview is only available for PowerPoint presentations.");
+          setError(
+            t("art.pres.pptxOnly", "In-app preview is only available for PowerPoint presentations."),
+          );
           return;
         }
         applyViewerData(result.data);
@@ -274,7 +280,7 @@ export function PresentationArtifactViewer({
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load presentation");
+          setError(err instanceof Error ? err.message : t("art.pres.loadFailed", "Failed to load presentation"));
         }
       })
       .finally(() => {
@@ -296,16 +302,18 @@ export function PresentationArtifactViewer({
   const preview = useMemo(() => fileData?.presentationPreview || null, [fileData]);
   const slideCount = preview?.slideCount ?? 0;
   const renderNotice =
-    renderingImages || preview?.renderStatus === "rendering" ? "Rendering slide previews..." : "";
+    renderingImages || preview?.renderStatus === "rendering"
+      ? t("art.pres.rendering", "Rendering slide previews...")
+      : "";
 
   const handleCopyText = async () => {
     const text = buildPresentationText(preview);
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMessage("Copied");
+      setCopyMessage(t("art.copied", "Copied"));
     } catch {
-      setCopyMessage("Copy failed");
+      setCopyMessage(t("art.copyFailed", "Copy failed"));
     }
   };
 
@@ -323,13 +331,13 @@ export function PresentationArtifactViewer({
   const handleOpenExternal = () =>
     runFileAction(
       () => window.electronAPI.openFile(filePath, workspacePath),
-      "Could not open the presentation in an external app.",
+      t("art.pres.openExternalFailed", "Could not open the presentation in an external app."),
     );
 
   const handleShowInFinder = () =>
     runFileAction(
       () => window.electronAPI.showInFinder(filePath, workspacePath),
-      "Could not show the presentation in its folder.",
+      t("art.pres.showInFolderFailed", "Could not show the presentation in its folder."),
     );
 
   const handleAttachFiles = useCallback(async () => {
@@ -345,7 +353,7 @@ export function PresentationArtifactViewer({
         })),
       ]);
     } catch {
-      setAttachmentError("Failed to add attachments. Please try again.");
+      setAttachmentError(t("art.pres.attachFailed", "Failed to add attachments. Please try again."));
     }
   }, [workspacePath]);
 
@@ -423,7 +431,7 @@ export function PresentationArtifactViewer({
         current.filter((attachment) => !submittedAttachments.includes(attachment)),
       );
     } catch {
-      setAttachmentError("Failed to send message. Please try again.");
+      setAttachmentError(t("art.pres.sendFailed", "Failed to send message. Please try again."));
     } finally {
       setFullscreenSending(false);
     }
@@ -437,11 +445,15 @@ export function PresentationArtifactViewer({
 
   const renderBody = () => {
     if (loading && !preview)
-      return <div className="presentation-artifact-state">Loading presentation...</div>;
+      return <div className="presentation-artifact-state">{t("art.pres.loading", "Loading presentation...")}</div>;
     if (error)
       return <div className="presentation-artifact-state presentation-artifact-error">{error}</div>;
     if (!preview)
-      return <div className="presentation-artifact-state">No presentation preview available.</div>;
+      return (
+        <div className="presentation-artifact-state">
+          {t("art.pres.noPreview", "No presentation preview available.")}
+        </div>
+      );
     return (
       <PresentationViewer
         fileName={fileName}
@@ -505,7 +517,10 @@ export function PresentationArtifactViewer({
           {formatLabel}
           {slideCount ? (
             <span>
-              {slideCount} slide{slideCount === 1 ? "" : "s"}
+              {t("art.pres.slideCount", "{count} slide{plural}", {
+                count: slideCount,
+                plural: slideCount === 1 ? "" : "s",
+              })}
             </span>
           ) : null}
         </div>
@@ -526,28 +541,28 @@ export function PresentationArtifactViewer({
           className="presentation-artifact-viewer-tool-btn"
           onClick={() => void handleCopyText()}
           disabled={!preview}
-          title="Copy slide text and notes"
+          title={t("art.pres.copyText", "Copy slide text and notes")}
         >
           <Copy size={14} />
-          Copy
+          {t("art.copy", "Copy")}
         </button>
         <button
           type="button"
           className="presentation-artifact-viewer-tool-btn"
           onClick={handleOpenExternal}
-          title="Open externally"
+          title={t("art.openExternally", "Open externally")}
         >
           <ExternalLink size={14} />
-          Open
+          {t("art.open", "Open")}
         </button>
         <button
           type="button"
           className="presentation-artifact-viewer-tool-btn"
           onClick={handleShowInFinder}
-          title="Open in folder"
+          title={t("art.openInFolder", "Open in folder")}
         >
           <FolderOpen size={14} />
-          Folder
+          {t("art.folder", "Folder")}
         </button>
         {actionError && (
           <div className="presentation-artifact-viewer-message" role="alert">
@@ -648,8 +663,8 @@ export function PresentationArtifactViewer({
                 <button
                   type="button"
                   className="attachment-btn attachment-btn-left"
-                  title="Attach files"
-                  aria-label="Attach files"
+                  title={t("art.attachFiles", "Attach files")}
+                  aria-label={t("art.attachFiles", "Attach files")}
                   onClick={() => void handleAttachFiles()}
                   disabled={fullscreenSending}
                 >
@@ -658,7 +673,7 @@ export function PresentationArtifactViewer({
                 <div className="mention-autocomplete-wrapper">
                   <textarea
                     className="input-field input-textarea"
-                    placeholder="Ask for follow-up changes"
+                    placeholder={t("art.doc.followUpPlaceholder", "Ask for follow-up changes")}
                     value={fullscreenMessage}
                     readOnly={fullscreenSending}
                     rows={1}
@@ -695,7 +710,7 @@ export function PresentationArtifactViewer({
                     className={`voice-input-btn ${voiceInput.state}`}
                     onClick={() => void voiceInput.toggleRecording()}
                     disabled={voiceInput.state === "processing" || fullscreenSending}
-                    title="Voice input"
+                    title={t("art.voiceInput", "Voice input")}
                   >
                     {voiceInput.state === "recording" ? (
                       <Square size={12} fill="currentColor" strokeWidth={0} aria-hidden="true" />
@@ -711,7 +726,7 @@ export function PresentationArtifactViewer({
                       (!fullscreenMessage.trim() && fullscreenAttachments.length === 0) ||
                       fullscreenSending
                     }
-                    title="Send message"
+                    title={t("art.sendMessage", "Send message")}
                   >
                     <ArrowUp size={16} aria-hidden="true" />
                   </button>
@@ -719,9 +734,11 @@ export function PresentationArtifactViewer({
               </div>
             </div>
             <div className="input-below-actions spreadsheet-viewer-composer-actions">
-              <span className="input-status-workspace">Work in a folder</span>
-              <span className="input-status-mode">Execute</span>
-              <span className="input-status-mode">Auto</span>
+              <span className="input-status-workspace">
+                {t("art.workInFolder", "Work in a folder")}
+              </span>
+              <span className="input-status-mode">{t("art.modeExecute", "Execute")}</span>
+              <span className="input-status-mode">{t("art.modeAuto", "Auto")}</span>
             </div>
           </div>
         </div>

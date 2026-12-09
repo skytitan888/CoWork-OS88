@@ -4,6 +4,7 @@ import { hasHostMethods } from "../host/browser-capabilities";
 import { DesktopOnlyCard } from "./DesktopOnlyCard";
 import { AndroidPhoneSettings } from "./AndroidPhoneSettings";
 import { CuaSpaceSettings } from "./CuaSpaceSettings";
+import { useI18n } from "../i18n";
 
 type ScreenStatus = "granted" | "denied" | "not-determined" | "unknown";
 
@@ -59,6 +60,7 @@ export function ComputerUseSettings() {
 }
 
 function ComputerUseSettingsPanel() {
+  const { t } = useI18n();
   const [platform, setPlatform] = useState<string>("");
   const [status, setStatus] = useState<ComputerUseStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -126,7 +128,7 @@ function ComputerUseSettingsPanel() {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading computer use…</div>;
+    return <div className="settings-loading">{t("settingsx.computeruse.loading", "Loading computer use…")}</div>;
   }
 
   return (
@@ -140,9 +142,7 @@ function ComputerUseSettingsPanel() {
           Computer use
         </h3>
         <p className="settings-description">
-          Native desktop control for the computer running CoWork OS. The agent targets one
-          controlled window at a time through `screenshot()`, then uses screenshot-relative mouse,
-          keyboard, scroll, and typing actions.
+          {t("settingsx.computeruse.desc", "Native desktop control for the computer running CoWork OS. The agent targets one controlled window at a time through `screenshot()`, then uses screenshot-relative mouse, keyboard, scroll, and typing actions.")}
         </p>
       </div>
 
@@ -197,7 +197,7 @@ function ComputerUseSettingsPanel() {
               className="button-secondary"
               onClick={() => void openAccessibility()}
             >
-              Open Accessibility settings
+              {t("settingsx.computeruse.openA11y", "Open Accessibility settings")}
             </button>
           ) : null}
         </div>
@@ -215,7 +215,7 @@ function ComputerUseSettingsPanel() {
           </div>
           {isMac ? (
             <button type="button" className="button-secondary" onClick={() => void openScreen()}>
-              Open Screen Recording settings
+              {t("settingsx.computeruse.openScreen", "Open Screen Recording settings")}
             </button>
           ) : null}
         </div>
@@ -265,7 +265,7 @@ function ComputerUseSettingsPanel() {
             disabled={!status?.activeTaskId || ending}
             onClick={() => void endSession()}
           >
-            {ending ? "Ending…" : "End session"}
+            {ending ? t("settingsx.computeruse.ending", "Ending…") : t("settingsx.computeruse.endSession", "End session")}
           </button>
         </div>
       </div>

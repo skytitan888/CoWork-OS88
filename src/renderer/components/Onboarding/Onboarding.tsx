@@ -846,9 +846,9 @@ export function Onboarding({ onComplete, workspaceId, initialPrompt }: Onboardin
     if (isMicrophonePermissionError) {
       return (
         <div className="onboarding-voice-help" role="note">
-          <p>In System Settings, enable microphone access for CoWork OS.</p>
+          <p>In System Settings, enable microphone access for ThWork OS.</p>
           <p>
-            If CoWork OS is not listed and you launched from `npm run dev`, enable Terminal/Electron
+            If ThWork OS is not listed and you launched from `npm run dev`, enable Terminal/Electron
             access instead.
           </p>
           <p>
@@ -862,9 +862,9 @@ export function Onboarding({ onComplete, workspaceId, initialPrompt }: Onboardin
     if (isSpeechServiceUnavailableError) {
       return (
         <div className="onboarding-voice-help" role="note">
-          <p>Open Privacy & Security {">"} Microphone and ensure CoWork OS is enabled.</p>
+          <p>Open Privacy & Security {">"} Microphone and ensure ThWork OS is enabled.</p>
           <p>
-            If CoWork OS is not listed and you launched from `npm run dev`, enable Terminal/Electron
+            If ThWork OS is not listed and you launched from `npm run dev`, enable Terminal/Electron
             access instead.
           </p>
           <p>
@@ -980,7 +980,7 @@ export function Onboarding({ onComplete, workspaceId, initialPrompt }: Onboardin
         <label className="onboarding-form-label">Your name</label>
         <input
           className="onboarding-input"
-          placeholder="What should CoWork call you?"
+          placeholder="What should ThWork call you?"
           value={profileNameDraft}
           onChange={(e) => setProfileNameDraft(e.target.value)}
         />
@@ -1079,7 +1079,7 @@ export function Onboarding({ onComplete, workspaceId, initialPrompt }: Onboardin
             <label className="onboarding-form-label">Other priority</label>
             <input
               className="onboarding-input"
-              placeholder="Describe another way CoWork should help first"
+              placeholder="Describe another way ThWork should help first"
               value={prioritiesOtherDraft}
               onChange={(e) => setPrioritiesOtherDraft(e.target.value)}
             />
@@ -1412,7 +1412,7 @@ export function Onboarding({ onComplete, workspaceId, initialPrompt }: Onboardin
           <div className="onboarding-recap-status-grid" aria-label="Setup status">
             <div className="onboarding-recap-status-item">
               <span>Assistant</span>
-              <strong>{onboarding.data.assistantName || "CoWork"}</strong>
+              <strong>{onboarding.data.assistantName || "ThWork"}</strong>
             </div>
             <div className="onboarding-recap-status-item">
               <span>Memory</span>
@@ -1428,7 +1428,7 @@ export function Onboarding({ onComplete, workspaceId, initialPrompt }: Onboardin
             <section className="onboarding-recap-card onboarding-recap-card-featured">
               <div className="onboarding-recap-card-copy">
                 <span className="onboarding-recap-row-label">Assistant</span>
-                <strong>{onboarding.data.assistantName || "CoWork"}</strong>
+                <strong>{onboarding.data.assistantName || "ThWork"}</strong>
                 <p>{workspaceSummary.assistantStyle}</p>
               </div>
               <div className="onboarding-recap-edit-actions">
@@ -1443,7 +1443,7 @@ export function Onboarding({ onComplete, workspaceId, initialPrompt }: Onboardin
                 <strong>{providerName}</strong>
                 <p>
                   {onboarding.data.selectedProvider
-                    ? `${providerAccess}. This route powers the same CoWork tools, memory, and workflows.`
+                    ? `${providerAccess}. This route powers the same ThWork tools, memory, and workflows.`
                     : "Connect an account, API, gateway, cloud route, or local model later in Settings."}
                 </p>
               </div>
@@ -1652,7 +1652,7 @@ export function Onboarding({ onComplete, workspaceId, initialPrompt }: Onboardin
             else onboarding.completeOnboarding();
           }}
         >
-          Explore CoWork
+          Explore ThWork
         </button>
         {onboarding.firstResultMode && (
           <button

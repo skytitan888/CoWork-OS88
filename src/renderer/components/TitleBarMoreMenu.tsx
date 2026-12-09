@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
 import "./title-bar-more-menu.css";
+import { useI18n } from "../i18n";
 
 export interface TitleBarMoreMenuItem {
   id: string;
@@ -17,6 +18,7 @@ export interface TitleBarMoreMenuItem {
  */
 export function TitleBarMoreMenu({ items }: { items: TitleBarMoreMenuItem[] }) {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -55,15 +57,15 @@ export function TitleBarMoreMenu({ items }: { items: TitleBarMoreMenuItem[] }) {
         type="button"
         className={`title-bar-btn title-bar-more-btn${open ? " active" : ""}`}
         onClick={() => setOpen((value) => !value)}
-        title="More"
-        aria-label="More"
+        title={t("titlebar.more", "More")}
+        aria-label={t("titlebar.more", "More")}
         aria-haspopup="menu"
         aria-expanded={open}
       >
         <Ellipsis size={18} strokeWidth={2} aria-hidden="true" />
       </button>
       {open && (
-        <div className="title-bar-more-menu" role="menu" aria-label="More">
+        <div className="title-bar-more-menu" role="menu" aria-label={t("titlebar.more", "More")}>
           {items.map((item, index) => (
             <button
               key={item.id}

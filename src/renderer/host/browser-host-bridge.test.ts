@@ -572,7 +572,7 @@ describe("browser host bridge", () => {
   it("polls a compact personality signal while subscribed", async () => {
     vi.useFakeTimers();
     const fakeWindow = stubBrowserWindow();
-    let signal = { agentName: "CoWork", activePersonality: "professional" };
+    let signal = { agentName: "ThWork", activePersonality: "professional" };
     const request = vi.fn(async (method: string) => {
       if (method === "desktop.getPersonalitySettingsChangeSignal") return signal;
       throw new Error(`Unexpected RPC method ${method}`);

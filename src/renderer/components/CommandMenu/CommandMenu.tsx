@@ -31,6 +31,7 @@ import {
   type CommandMenuShortcutSpec,
 } from "./command-menu-model";
 import "./command-menu.css";
+import { useI18n } from "../../i18n";
 
 const MESSAGE_SEARCH_DELAY_MS = 250;
 const MESSAGE_SEARCH_LIMIT = 30;
@@ -109,6 +110,7 @@ export function CommandMenu({
   const [searchingFiles, setSearchingFiles] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const settingsIndex = providedSettingsIndex ?? loadedSettingsIndex;
+  const { t } = useI18n();
 
   // The Settings section list lives in the lazily loaded Settings chunk.
   useEffect(() => {
@@ -306,28 +308,38 @@ export function CommandMenu({
 
   const emptyText = (() => {
     if (scope === "files") {
-      if (!workspaceId) return "Open a workspace to search its files.";
+      if (!workspaceId)
+        return t("cmd.empty.openWorkspaceFiles", "Open a workspace to search its files.");
       if (normalizedQuery.length < MIN_FILE_QUERY_LENGTH) {
-        return `Type at least ${MIN_FILE_QUERY_LENGTH} characters to search files.`;
+        return t("cmd.empty.typeForFiles", "Type at least {min} characters to search files.", {
+          min: MIN_FILE_QUERY_LENGTH,
+        });
       }
-      if (searchingFiles) return "Searching files…";
+      if (searchingFiles) return t("cmd.empty.searchingFiles", "Searching files…");
       return files?.partial
-        ? "No matching files. This folder is very large, so only part of it was searched."
-        : "No matching files";
+        ? t(
+            "cmd.empty.noMatchingFilesPartial",
+            "No matching files. This folder is very large, so only part of it was searched.",
+          )
+        : t("cmd.empty.noMatchingFiles", "No matching files");
     }
-    if (searchingMessages && wantsMessages) return "Searching messages…";
-    if (searchingFiles && wantsFiles) return "Searching files…";
-    if (scope === "messages" && !workspaceId) return "Open a workspace to search its messages.";
+    if (searchingMessages && wantsMessages)
+      return t("cmd.empty.searchingMessages", "Searching messages…");
+    if (searchingFiles && wantsFiles) return t("cmd.empty.searchingFiles", "Searching files…");
+    if (scope === "messages" && !workspaceId)
+      return t("cmd.empty.openWorkspaceMessages", "Open a workspace to search its messages.");
     if (scope === "messages" && normalizedQuery.length < MIN_MESSAGE_QUERY_LENGTH) {
-      return `Type at least ${MIN_MESSAGE_QUERY_LENGTH} characters to search messages.`;
+      return t("cmd.empty.typeForMessages", "Type at least {min} characters to search messages.", {
+        min: MIN_MESSAGE_QUERY_LENGTH,
+      });
     }
-    return "No results";
+    return t("cmd.empty.noResults", "No results");
   })();
   // A very large folder is only partly searched; say so under the file results.
   const showPartialNote = scope === "files" && !!files?.partial && items.length > 0;
   const placeholder = filesAvailable
-    ? "Search sessions, files, actions, settings and messages"
-    : "Search sessions, actions, settings and messages";
+    ? t("cmd.placeholderFiles", "Search sessions, files, actions, settings and messages")
+    : t("cmd.placeholder", "Search sessions, actions, settings and messages");
 
   return (
     <div
@@ -336,7 +348,7 @@ export function CommandMenu({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <ModalDialog className="command-menu" aria-label="Command menu" onClose={onClose}>
+      <ModalDialog className="command-menu" aria-label={t("cmd.ariaCommandMenu", "Command menu")} onClose={onClose}>
         <div className="command-menu-input-row">
           <span className="command-menu-input-icon" aria-hidden="true">
             <Search size={16} strokeWidth={1.75} />
@@ -432,12 +444,12 @@ export function CommandMenu({
           {items.length === 0 && <div className="command-menu-empty">{emptyText}</div>}
           {showPartialNote && (
             <div className="command-menu-note">
-              This folder is very large, so only part of it was searched.
+              {t("cmd.partialNote", "This folder is very large, so only part of it was searched.")}
             </div>
           )}
         </div>
 
-        <div className="command-menu-scopes" role="tablist" aria-label="Search scope">
+        <div className="command-menu-scopes" role="tablist" aria-label={t("cmd.ariaSearchScope", "Search scope")}>
           {scopes.map((entry) => (
             <button
               key={entry.id}
@@ -450,7 +462,7 @@ export function CommandMenu({
                 inputRef.current?.focus();
               }}
             >
-              {entry.label}
+              {t(`cmd.scope.${entry.id}`, entry.label)}
             </button>
           ))}
         </div>

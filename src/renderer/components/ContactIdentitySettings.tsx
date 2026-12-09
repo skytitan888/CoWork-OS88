@@ -6,6 +6,7 @@ import type {
   ContactIdentityHandleType,
   ContactIdentitySearchResult,
 } from "../../shared/mailbox";
+import { useI18n } from "../i18n";
 
 interface ContactIdentitySettingsProps {
   workspaceId?: string;
@@ -43,6 +44,7 @@ const MANUAL_HANDLE_TYPES: Array<{ value: ContactIdentityHandleType; label: stri
 ];
 
 export function ContactIdentitySettings({ workspaceId }: ContactIdentitySettingsProps) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<ContactIdentityCoverageStats | null>(null);
   const [candidates, setCandidates] = useState<ContactIdentityCandidate[]>([]);
@@ -148,15 +150,14 @@ export function ContactIdentitySettings({ workspaceId }: ContactIdentitySettings
   return (
     <div className="more-channels-panel">
       <div className="more-channels-header">
-        <h2>Identity Resolution</h2>
+        <h2>{t("settingsx.contactidentity.title", "Identity Resolution")}</h2>
         <p className="settings-description">
-          Review mailbox-to-channel matches, search explicit handles, and see coverage across Slack,
-          Teams, WhatsApp, Signal, iMessage, and CRM-linked records.
+          {t("settingsx.contactidentity.desc", "Review mailbox-to-channel matches, search explicit handles, and see coverage across Slack, Teams, WhatsApp, Signal, iMessage, and CRM-linked records.")}
         </p>
       </div>
 
       {loading ? (
-        <div className="settings-card">Loading identity coverage…</div>
+        <div className="settings-card">{t("settingsx.contactidentity.loading", "Loading identity coverage…")}</div>
       ) : (
         <div style={{ display: "grid", gap: "16px" }}>
           <div>
@@ -214,7 +215,7 @@ export function ContactIdentitySettings({ workspaceId }: ContactIdentitySettings
                 onClick={() => void runManualSearch(manualSearchQuery)}
                 disabled={manualSearchLoading || !workspaceId || !manualSearchQuery.trim()}
               >
-                {manualSearchLoading ? "Searching..." : "Search"}
+                {manualSearchLoading ? t("settingsx.contactidentity.searching", "Searching...") : t("settingsx.contactidentity.search", "Search")}
               </button>
             </div>
 
@@ -515,7 +516,7 @@ export function ContactIdentitySettings({ workspaceId }: ContactIdentitySettings
                                     }
                                     disabled={busyId === candidate.id}
                                   >
-                                    Confirm
+                                    {t("settingsx.contactidentity.confirm", "Confirm")}
                                   </button>
                                   <button
                                     className="settings-button small danger"
@@ -526,7 +527,7 @@ export function ContactIdentitySettings({ workspaceId }: ContactIdentitySettings
                                     }
                                     disabled={busyId === candidate.id}
                                   >
-                                    Reject
+                                    {t("settingsx.contactidentity.reject", "Reject")}
                                   </button>
                                 </>
                               )}

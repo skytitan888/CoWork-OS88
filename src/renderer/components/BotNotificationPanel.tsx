@@ -9,6 +9,7 @@ import type {
 } from "../../shared/bot-notification";
 import type { BotNotificationPolicy } from "../../shared/types";
 import { hasHostMethods } from "../host/browser-capabilities";
+import { tr, useI18n } from "../i18n";
 
 /** Fired after the per-bot event toggles change, so every surface showing them agrees. */
 export const BOT_NOTIFICATION_POLICY_UPDATED_EVENT = "cowork:bot-notification-policy-updated";
@@ -27,6 +28,7 @@ export function BotNotificationPanel({
     [busy, setBusy] = useState(false),
     [policy, setPolicy] = useState<BotNotificationPolicy | null>(null),
     [savingPolicy, setSavingPolicy] = useState(false);
+  const { t } = useI18n();
   const generation = useRef(0);
   const mounted = useRef(true),
     pending = useRef<BotNotificationUpdate | null>(null),
@@ -63,7 +65,11 @@ export function BotNotificationPanel({
       setError(null);
     } catch (cause) {
       if (mounted.current && generation.current === activeGeneration)
-        setError(cause instanceof Error ? cause.message : "Could not load notification settings.");
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : tr("bots.notify.loadFailed", "Could not load notification settings."),
+        );
     }
   };
   useEffect(() => {
@@ -111,7 +117,11 @@ export function BotNotificationPanel({
       );
     } catch (cause) {
       if (mounted.current)
-        setError(cause instanceof Error ? cause.message : "Could not save notification settings.");
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : tr("bots.notify.saveFailed", "Could not save notification settings."),
+        );
     } finally {
       if (mounted.current) setSavingPolicy(false);
     }
@@ -148,7 +158,7 @@ export function BotNotificationPanel({
     } catch (cause) {
       if (mounted.current && generation.current === activeGeneration) {
         const message =
-          cause instanceof Error ? cause.message : "Could not retry notification delivery.";
+          cause instanceof Error ? cause.message : tr("bots.notify.retryFailed", "Could not retry notification delivery.");
         if (
           [
             "Notification route version changed",
@@ -174,7 +184,7 @@ export function BotNotificationPanel({
     if (!pending.current) {
       const checked = botNotificationOptionsSchema.safeParse(options);
       if (!checked.success) {
-        setError(checked.error.issues[0]?.message ?? "Invalid notification options");
+        setError(checked.error.issues[0]?.message ?? tr("bots.notify.invalidOptions", "Invalid notification options"));
         return;
       }
     }
@@ -194,15 +204,18 @@ export function BotNotificationPanel({
     } catch (cause) {
       if (mounted.current && generation.current === saveGeneration) {
         const message =
-          cause instanceof Error ? cause.message : "Could not save notification settings.";
+          cause instanceof Error ? cause.message : tr("bots.notify.saveFailed", "Could not save notification settings.");
         if (message.includes("Notification route version changed")) {
           pending.current = null;
           await refresh();
           if (mounted.current)
             setError(
-              "Settings changed in another window. Review the current settings before saving.",
+              tr(
+                "bots.notify.changedElsewhere",
+                "Settings changed in another window. Review the current settings before saving.",
+              ),
             );
-        } else setError(message + " Retry uses the same saved request.");
+        } else setError(message + tr("bots.notify.retryNote", " Retry uses the same saved request."));
       }
     } finally {
       if (mounted.current) setBusy(false);
@@ -211,27 +224,27 @@ export function BotNotificationPanel({
   if (!available)
     return (
       <section className="bot-result-card">
-        <h3>Notifications</h3>
-        <p>Notification routing is unavailable in this runtime.</p>
+        <h3>{t("bots.notify.title", "Notifications")}</h3>
+        <p>{t("bots.notify.unavailable", "Notification routing is unavailable in this runtime.")}</p>
       </section>
     );
   return (
-    <section className="bot-notification-card" aria-label="Bot notification routing">
-      <h3>Notifications</h3>
+    <section className="bot-notification-card" aria-label={t("bots.notify.aria", "Bot notification routing")}>
+      <h3>{t("bots.notify.title", "Notifications")}</h3>
       <p className="bot-work-note">
-        Decisions arrive right away. Quiet hours and bundling apply to results and failures.
+        {t("bots.notify.intro", "Decisions arrive right away. Quiet hours and bundling apply to results and failures.")}
       </p>
       {error && <p role="alert">{error}</p>}
       {policy && (
         <fieldset className="bot-notification-events" disabled={savingPolicy}>
-          <legend>Tell me when it</legend>
+          <legend>{t("bots.notify.tellMeWhen", "Tell me when it")}</legend>
           <label>
             <input
               type="checkbox"
               checked={policy.onInputRequired}
               onChange={(e) => void updatePolicy({ onInputRequired: e.target.checked })}
             />
-            needs a decision
+            {t("bots.notify.needsDecision", "needs a decision")}
           </label>
           <label>
             <input
@@ -239,12 +252,12 @@ export function BotNotificationPanel({
               checked={policy.onFinish}
               onChange={(e) => void updatePolicy({ onFinish: e.target.checked })}
             />
-            finishes or fails
+            {t("bots.notify.finishesOrFails", "finishes or fails")}
           </label>
         </fieldset>
       )}
       {!options ? (
-        <p>Loading notification settings…</p>
+        <p>{t("bots.notify.loading", "Loading notification settings…")}</p>
       ) : (
         <fieldset
           disabled={busy || !!pending.current || !!retryPending.current}
@@ -256,12 +269,12 @@ export function BotNotificationPanel({
               checked={options.enabled}
               onChange={(e) => setOptions({ ...options, enabled: e.target.checked })}
             />
-            Also send to the inbox or desktop, with quiet hours and bundling
+            {t("bots.notify.enableInbox", "Also send to the inbox or desktop, with quiet hours and bundling")}
           </label>
           {options.enabled && (
             <>
               <label>
-                Where
+                {t("bots.notify.where", "Where")}
                 <select
                   value={options.destination}
                   onChange={(e) =>
@@ -271,22 +284,24 @@ export function BotNotificationPanel({
                     })
                   }
                 >
-                  <option value="inbox">App inbox</option>
-                  <option value="desktop">App inbox and desktop alert</option>
+                  <option value="inbox">{t("bots.notify.appInbox", "App inbox")}</option>
+                  <option value="desktop">
+                    {t("bots.notify.appInboxDesktop", "App inbox and desktop alert")}
+                  </option>
                 </select>
               </label>
               <label>
-                Results and failures
+                {t("bots.notify.resultsAndFailures", "Results and failures")}
                 <select
                   value={options.digestMinutes}
                   onChange={(e) =>
                     setOptions({ ...options, digestMinutes: Number(e.target.value) })
                   }
                 >
-                  <option value={0}>As they happen</option>
-                  <option value={15}>Bundle every 15 minutes</option>
-                  <option value={60}>Bundle hourly</option>
-                  <option value={1440}>Daily summary</option>
+                  <option value={0}>{t("bots.notify.asHappen", "As they happen")}</option>
+                  <option value={15}>{t("bots.notify.bundle15", "Bundle every 15 minutes")}</option>
+                  <option value={60}>{t("bots.notify.bundleHourly", "Bundle hourly")}</option>
+                  <option value={1440}>{t("bots.notify.dailySummary", "Daily summary")}</option>
                 </select>
               </label>
               <label>
@@ -306,12 +321,12 @@ export function BotNotificationPanel({
                     })
                   }
                 />
-                Quiet hours
+                {t("bots.notify.quietHours", "Quiet hours")}
               </label>
               {options.quietHours && (
                 <>
                   <label>
-                    Quiet from
+                    {t("bots.notify.quietFrom", "Quiet from")}
                     <input
                       type="time"
                       value={options.quietHours.start}
@@ -324,7 +339,7 @@ export function BotNotificationPanel({
                     />
                   </label>
                   <label>
-                    Quiet until
+                    {t("bots.notify.quietUntil", "Quiet until")}
                     <input
                       type="time"
                       value={options.quietHours.end}
@@ -337,7 +352,7 @@ export function BotNotificationPanel({
                     />
                   </label>
                   <label>
-                    Timezone
+                    {t("bots.notify.timezone", "Timezone")}
                     <input
                       value={options.quietHours.timeZone}
                       onChange={(e) =>
@@ -362,7 +377,11 @@ export function BotNotificationPanel({
             disabled={busy || !!retryPending.current}
             onClick={() => void save()}
           >
-            {busy ? "Saving…" : pending.current ? "Retry save" : "Save"}
+            {busy
+              ? t("art.saving", "Saving…")
+              : pending.current
+                ? t("bots.notify.retrySave", "Retry save")
+                : t("art.save", "Save")}
           </button>
         )}
         {/* A save that keeps failing must not lock the form: drop it and reload what is saved. */}
@@ -375,7 +394,7 @@ export function BotNotificationPanel({
               void refresh();
             }}
           >
-            Discard changes
+            {t("bots.notify.discard", "Discard changes")}
           </button>
         )}
       </div>
@@ -384,7 +403,11 @@ export function BotNotificationPanel({
           if ((event.currentTarget as HTMLDetailsElement).open) void refresh();
         }}
       >
-        <summary>Recent notifications{receipts.length ? ` (${receipts.length})` : ""}</summary>
+        <summary>
+          {t("bots.notify.recent", "Recent notifications{count}", {
+            count: receipts.length ? ` (${receipts.length})` : "",
+          })}
+        </summary>
         {receipts.length ? (
           <ul>
             {receipts.slice(0, 10).map((receipt) => (
@@ -403,8 +426,8 @@ export function BotNotificationPanel({
                       onClick={() => void retry(receipt.id)}
                     >
                       {retryPending.current?.intentId === receipt.id
-                        ? "Retry request"
-                        : "Retry notification"}
+                        ? t("bots.notify.retryRequest", "Retry request")
+                        : t("bots.notify.retryNotification", "Retry notification")}
                     </button>
                   )}
                 <p className="bot-work-note">
@@ -416,7 +439,9 @@ export function BotNotificationPanel({
             ))}
           </ul>
         ) : (
-          <p className="bot-work-note">Nothing sent yet in this workspace.</p>
+          <p className="bot-work-note">
+            {t("bots.notify.nothingSent", "Nothing sent yet in this workspace.")}
+          </p>
         )}
       </details>
     </section>

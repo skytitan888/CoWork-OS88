@@ -9,6 +9,7 @@ import type {
   ChronicleCaptureStatus,
   ChronicleSettings,
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 const INTERVAL_OPTIONS = [10, 15, 30, 60];
 const RETENTION_OPTIONS = [5, 10, 15, 30];
@@ -88,6 +89,7 @@ export function ChronicleSettingsCard() {
 }
 
 function ChronicleSettingsPanel() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<ChronicleSettings>(DEFAULT_SETTINGS);
   const [status, setStatus] = useState<ChronicleCaptureStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -154,7 +156,7 @@ function ChronicleSettingsPanel() {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading Chronicle…</div>;
+    return <div className="settings-loading">{t("settingsx.chronicle.loading", "Loading Chronicle…")}</div>;
   }
 
   return (
@@ -167,8 +169,7 @@ function ChronicleSettingsPanel() {
           Chronicle
         </h3>
         <p className="settings-description">
-          Research preview for local passive screen context. Chronicle keeps a short recent-screen
-          buffer on this desktop and promotes only task-used observations into recall and memories.
+          {t("settingsx.chronicle.desc", "Research preview for local passive screen context. Chronicle keeps a short recent-screen buffer on this desktop and promotes only task-used observations into recall and memories.")}
         </p>
       </div>
 
@@ -202,11 +203,11 @@ function ChronicleSettingsPanel() {
             >
               {settings.paused ? (
                 <>
-                  <PlayCircle size={16} strokeWidth={2} /> Resume Chronicle
+                  <PlayCircle size={16} strokeWidth={2} /> {t("settingsx.chronicle.resume", "Resume Chronicle")}
                 </>
               ) : (
                 <>
-                  <PauseCircle size={16} strokeWidth={2} /> Pause Chronicle
+                  <PauseCircle size={16} strokeWidth={2} /> {t("settingsx.chronicle.pause", "Pause Chronicle")}
                 </>
               )}
             </button>
@@ -227,7 +228,7 @@ function ChronicleSettingsPanel() {
             className="button-secondary"
             onClick={() => void window.electronAPI.openComputerUseScreenRecordingSettings()}
           >
-            Open Screen Recording settings
+            {t("settingsx.chronicle.openScreen", "Open Screen Recording settings")}
           </button>
         </div>
 
@@ -243,7 +244,7 @@ function ChronicleSettingsPanel() {
             className="button-secondary"
             onClick={() => void window.electronAPI.openComputerUseAccessibilitySettings()}
           >
-            Open Accessibility settings
+            {t("settingsx.chronicle.openA11y", "Open Accessibility settings")}
           </button>
         </div>
 
@@ -382,9 +383,7 @@ function ChronicleSettingsPanel() {
         </div>
 
         <p className="settings-description">
-          Passive frames stay local and are aggressively pruned. Chronicle does not send screenshots
-          to external providers by itself. Screen-derived text is untrusted and may contain prompt
-          injection attempts, so verify it before acting on it.
+          {t("settingsx.chronicle.privacy", "Passive frames stay local and are aggressively pruned. Chronicle does not send screenshots to external providers by itself. Screen-derived text is untrusted and may contain prompt injection attempts, so verify it before acting on it.")}
         </p>
       </div>
 

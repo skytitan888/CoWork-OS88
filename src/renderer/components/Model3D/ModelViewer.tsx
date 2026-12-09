@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, Box, Grid3x3, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { createModelStage, type ModelStage, type ModelStats } from "./model-stage";
+import { tr, useI18n } from "../../i18n";
 
 export interface ModelFileSource {
   /** Workspace-relative or absolute path of a .glb / .gltf. */
@@ -31,9 +32,17 @@ function formatSize([x, y, z]: [number, number, number]): string {
 }
 
 export function describeStats(stats: ModelStats): string {
-  const parts = [`${formatCount(stats.triangles)} triangles`, formatSize(stats.size)];
+  const parts = [
+    `${formatCount(stats.triangles)} ${tr("art.model.triangles", "triangles")}`,
+    formatSize(stats.size),
+  ];
   if (stats.clips.length) {
-    parts.push(`${stats.clips.length} animation${stats.clips.length === 1 ? "" : "s"}`);
+    parts.push(
+      tr("art.model.animationCount", "{count} animation{s}", {
+        count: stats.clips.length,
+        s: stats.clips.length === 1 ? "" : "s",
+      }),
+    );
   }
   return parts.join(" · ");
 }
@@ -82,6 +91,7 @@ export function ModelViewer({
   className?: string;
   onStats?: (stats: ModelStats) => void;
 }) {
+  const { t } = useI18n();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<ModelStage | null>(null);
   const onStatsRef = useRef(onStats);
@@ -99,7 +109,7 @@ export function ModelViewer({
     const read = window.electronAPI.readModel3d;
     if (!host) return;
     if (!read) {
-      setError("3D models can be viewed in the desktop app.");
+      setError(tr("art.model.desktopOnly", "3D models can be viewed in the desktop app."));
       return;
     }
     let cancelled = false;
@@ -152,7 +162,7 @@ export function ModelViewer({
       {!stats && !error && (
         <div className="model-viewer-status" role="status">
           <span className="model-spinner" aria-hidden="true" />
-          <span>Loading model</span>
+          <span>{t("art.model.loading", "Loading model")}</span>
         </div>
       )}
       {error && (
@@ -164,17 +174,21 @@ export function ModelViewer({
       {stats && showStats && (
         <div
           className="model-viewer-stats"
-          title={`${stats.vertices.toLocaleString()} vertices, ${stats.meshes} meshes, ${stats.materials} materials`}
+          title={t("art.model.statsTitle", "{vertices} vertices, {meshes} meshes, {materials} materials", {
+            vertices: stats.vertices.toLocaleString(),
+            meshes: stats.meshes,
+            materials: stats.materials,
+          })}
         >
           {describeStats(stats)}
         </div>
       )}
       {stats && (
-        <div className="model-viewer-dock" role="toolbar" aria-label="3D view controls">
+        <div className="model-viewer-dock" role="toolbar" aria-label={t("art.model.controls", "3D view controls")}>
           {clips.length > 0 && (
             <>
               {clips.length <= MAX_CLIP_CHIPS ? (
-                <div className="model-clip-chips" role="radiogroup" aria-label="Animation">
+                <div className="model-clip-chips" role="radiogroup" aria-label={t("art.model.animation", "Animation")}>
                   {clips.map((name, index) => (
                     <button
                       key={`${index}-${name}`}
@@ -191,7 +205,7 @@ export function ModelViewer({
               ) : (
                 <select
                   className="model-clip-select"
-                  aria-label="Animation"
+                  aria-label={t("art.model.animation", "Animation")}
                   value={clip}
                   onChange={(event) => playClip(Number(event.target.value))}
                 >
@@ -203,7 +217,7 @@ export function ModelViewer({
                 </select>
               )}
               <ToolButton
-                label={paused ? "Play animation" : "Pause animation"}
+                label={paused ? t("art.model.playAnimation", "Play animation") : t("art.model.pauseAnimation", "Pause animation")}
                 onClick={() => {
                   stageRef.current?.setPaused(!paused);
                   setPaused(!paused);
@@ -215,23 +229,23 @@ export function ModelViewer({
             </>
           )}
           <ToolButton
-            label="Auto-rotate"
+            label={t("art.model.autoRotate", "Auto-rotate")}
             pressed={rotating}
             onClick={() => setRotating((on) => !on)}
           >
             <RotateCw size={15} />
           </ToolButton>
           <ToolButton
-            label="Wireframe"
+            label={t("art.model.wireframe", "Wireframe")}
             pressed={wireframe}
             onClick={() => setWireframe((on) => !on)}
           >
             <Box size={15} />
           </ToolButton>
-          <ToolButton label="Grid" pressed={grid} onClick={() => setGrid((on) => !on)}>
+          <ToolButton label={t("art.model.grid", "Grid")} pressed={grid} onClick={() => setGrid((on) => !on)}>
             <Grid3x3 size={15} />
           </ToolButton>
-          <ToolButton label="Reset view" onClick={() => stageRef.current?.resetView()}>
+          <ToolButton label={t("art.model.resetView", "Reset view")} onClick={() => stageRef.current?.resetView()}>
             <RotateCcw size={15} />
           </ToolButton>
         </div>

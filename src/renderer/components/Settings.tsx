@@ -3,6 +3,7 @@ import type {
   BrowserProviderSignIn,
 } from "../../shared/host-api/provider-sign-in";
 import { hasHostMethods } from "../host/browser-capabilities";
+import { tr, useI18n } from "../i18n";
 import {
   AUTOMATION_SUBTAB_METHOD_REQUIREMENTS,
   AutomationSubtabNavigation,
@@ -1387,7 +1388,17 @@ export const sidebarSearchEntries: Partial<Record<SettingsTab, SidebarSearchEntr
   updates: [{ terms: ["updates", "update", "release notes"] }],
 };
 
-const getSidebarItemLabel = (item: SidebarItem): string => item.label;
+const SETTINGS_GROUP_I18N_KEYS: Record<string, string> = {
+  General: "settings.group.general",
+  "AI & Models": "settings.group.ai-models",
+  Communication: "settings.group.communication",
+  Automations: "settings.group.automations",
+  Integrations: "settings.group.integrations",
+  "Skills & Tools": "settings.group.skills-and-tools",
+  Advanced: "settings.group.advanced",
+};
+const settingsGroupI18nKey = (group: string): string =>
+  SETTINGS_GROUP_I18N_KEYS[group] ?? `settings.group.${group.toLowerCase()}`;
 
 const normalizeSettingsSidebarSearchQuery = (value: string): string => value.trim().toLowerCase();
 
@@ -1421,6 +1432,9 @@ const SettingsSidebar = memo(function SettingsSidebar({
   isMacPlatform,
   onSelect,
 }: SettingsSidebarProps) {
+  const { language, t } = useI18n();
+  const itemLabel = (item: SidebarItem) => t(`settings.tab.${item.tab}`, item.label);
+  const itemGroup = (item: SidebarItem) => t(settingsGroupI18nKey(item.group), item.group);
   const [sidebarSearch, setSidebarSearch] = useState("");
   const sidebarSearchRef = useRef<HTMLInputElement>(null);
   const deferredSidebarSearch = useDeferredValue(sidebarSearch);
@@ -1432,14 +1446,14 @@ const SettingsSidebar = memo(function SettingsSidebar({
       .map((item) => {
         const entries: SidebarSearchEntry[] = [
           {
-            terms: [getSidebarItemLabel(item), item.group],
+            terms: [itemLabel(item), itemGroup(item)],
             target: { tab: item.tab },
           },
           ...(sidebarSearchEntries[item.tab] ?? []),
         ];
         const matchedEntry = findSettingsSidebarSearchEntry(entries, deferredSidebarSearch, [
-          getSidebarItemLabel(item),
-          item.group,
+          itemLabel(item),
+          itemGroup(item),
         ]);
         return {
           item,
@@ -1448,12 +1462,12 @@ const SettingsSidebar = memo(function SettingsSidebar({
         };
       })
       .filter((entry) => entry.matches);
-  }, [deferredSidebarSearch, isMacPlatform]);
+  }, [deferredSidebarSearch, isMacPlatform, language]);
 
   return (
     <div className="settings-sidebar">
       {/* Leaving Settings is the navbar's back button. */}
-      <h1 className="settings-sidebar-title">Settings</h1>
+      <h1 className="settings-sidebar-title">{t("settings.title", "Settings")}</h1>
       <div className="settings-sidebar-search">
         <svg
           width="14"
@@ -1469,8 +1483,8 @@ const SettingsSidebar = memo(function SettingsSidebar({
         <input
           ref={sidebarSearchRef}
           type="text"
-          aria-label="Search settings"
-          placeholder="Search settings..."
+          aria-label={t("settings.searchAria", "Search settings")}
+          placeholder={t("settings.searchPlaceholder", "Search settings...")}
           value={sidebarSearch}
           onChange={(e) => setSidebarSearch(e.target.value)}
         />
@@ -1482,7 +1496,7 @@ const SettingsSidebar = memo(function SettingsSidebar({
               setSidebarSearch("");
               sidebarSearchRef.current?.focus();
             }}
-            aria-label="Clear search"
+            aria-label={t("settings.clearSearch", "Clear search")}
           >
             <svg
               width="12"
@@ -1505,7 +1519,7 @@ const SettingsSidebar = memo(function SettingsSidebar({
               if (!hasSidebarSearch && !acc.seenGroups.has(item.group)) {
                 acc.elements.push(
                   <div key={`group-${item.group}`} className="settings-nav-group-header">
-                    {item.group}
+                    {itemGroup(item)}
                   </div>,
                 );
                 acc.seenGroups.add(item.group);
@@ -1518,7 +1532,7 @@ const SettingsSidebar = memo(function SettingsSidebar({
                   onClick={() => onSelect(item, matchedTarget)}
                 >
                   {item.icon}
-                  {getSidebarItemLabel(item)}
+                  {itemLabel(item)}
                 </button>,
               );
               return acc;
@@ -1527,7 +1541,7 @@ const SettingsSidebar = memo(function SettingsSidebar({
           ).elements
         }
         {hasSidebarSearch && filteredSidebarItems.length === 0 && (
-          <div className="settings-nav-no-results">No matching settings</div>
+          <div className="settings-nav-no-results">{t("settings.noMatch", "No matching settings")}</div>
         )}
       </div>
     </div>
@@ -1606,6 +1620,7 @@ export function Settings({
   onCreateTask,
   onOpenTask,
 }: SettingsProps) {
+  const { t } = useI18n();
   const normalizedInitialTab: SettingsTab =
     initialTab === "tray" || initialTab === "guardrails" || initialTab === "policies"
       ? "system"
@@ -4860,10 +4875,9 @@ export function Settings({
 
   const renderJevSettingsSection = () => (
     <div className="settings-section">
-      <h3>Jev decision support</h3>
+      <h3>{t("settingsx.shell.jevSupport", "Jev decision support")}</h3>
       <p className="settings-description">
-        Configure Jev for typed decisions in CoWork&apos;s collaboration path. Jev can choose an
-        agent team; your configured chat model still runs the agents and writes the response.
+        {t("settingsx.shell.jevSupportDesc", "Configure Jev for typed decisions in CoWork's collaboration path. Jev can choose an agent team; your configured chat model still runs the agents and writes the response.")}
       </p>
       <div className="jev-settings-overview" aria-label="Jev use cases">
         <div className="jev-settings-overview-title">Available in CoWork today</div>
@@ -5455,10 +5469,9 @@ export function Settings({
   const renderImagePanel = () => (
     <div className="llm-provider-panel">
       <div className="llm-provider-header">
-        <h2>Image Provider</h2>
+        <h2>{t("settingsx.shell.imageProvider", "Image Provider")}</h2>
         <p className="settings-description">
-          Choose which service to use for image generation. The selected provider will be used by
-          the image creation tool.
+          {t("settingsx.shell.imageProviderDesc", "Choose which service to use for image generation. The selected provider will be used by the image creation tool.")}
         </p>
       </div>
       <div className="llm-provider-tabs">
@@ -5754,10 +5767,9 @@ export function Settings({
   const renderVideoPanel = () => (
     <div className="llm-provider-panel">
       <div className="llm-provider-header">
-        <h2>Video Provider</h2>
+        <h2>{t("settingsx.shell.videoProvider", "Video Provider")}</h2>
         <p className="settings-description">
-          Choose which service to use for video generation. The selected provider will be used by
-          the video creation tool.
+          {t("settingsx.shell.videoProviderDesc", "Choose which service to use for video generation. The selected provider will be used by the video creation tool.")}
         </p>
       </div>
       <div className="llm-provider-tabs">
@@ -6196,11 +6208,9 @@ export function Settings({
   const renderLLMPanel = () => (
     <div className="llm-provider-panel">
       <div className="llm-provider-header">
-        <h2>Model Access</h2>
+        <h2>{t("settingsx.shell.modelAccess", "Model Access")}</h2>
         <p className="settings-description">
-          Your model sources power the same CoWork OS tools, skills, memory, agents, approvals,
-          artifacts, and workflows. CoWork is free; provider eligibility, limits, and charges remain
-          separate.
+          {t("settingsx.shell.modelAccessDesc", "Your model sources power the same CoWork OS tools, skills, memory, agents, approvals, artifacts, and workflows. CoWork is free; provider eligibility, limits, and charges remain separate.")}
         </p>
       </div>
       <div className="llm-provider-search">
@@ -9536,15 +9546,14 @@ export function Settings({
 
         <div className="settings-content-card">
           <div className="settings-content">
-            <Suspense fallback={<div className="settings-loading">Loading settings...</div>}>
+            <Suspense fallback={<div className="settings-loading">{t("settingsx.shell.loading", "Loading settings...")}</div>}>
               {window.coworkBrowserHost === true &&
               (!BROWSER_SETTINGS_METHODS[activeTab] ||
                 !hasHostMethods(...BROWSER_SETTINGS_METHODS[activeTab]!)) ? (
                 <section className="settings-section" role="status">
-                  <h2>This setting is unavailable on this browser host</h2>
+                  <h2>{t("settingsx.shell.unavailable", "This setting is unavailable on this browser host")}</h2>
                   <p className="settings-description">
-                    The host does not expose this settings service yet. Configure it in the desktop
-                    app. Your saved host settings remain in effect.
+                    {t("settingsx.shell.unavailableDesc", "The host does not expose this settings service yet. Configure it in the desktop app. Your saved host settings remain in effect.")}
                   </p>
                 </section>
               ) : activeTab === "appearance" ? (
@@ -9588,17 +9597,16 @@ export function Settings({
               ) : activeTab === "system" ? (
                 <div className="settings-combined-panel system-security-panel">
                   <div className="system-security-panel-header">
-                    <h2>System &amp; Security</h2>
+                    <h2>{t("settingsx.shell.systemSecurity", "System & Security")}</h2>
                     <p className="settings-description">
-                      Manage local profiles, app presence, safety limits, permissions, and
-                      organization controls from one place.
+                      {t("settingsx.shell.systemSecurityDesc", "Manage local profiles, app presence, safety limits, permissions, and organization controls from one place.")}
                     </p>
                   </div>
                   <SystemSettingsSection
                     className="system-security-section--profiles"
                     icon={<User {...S} />}
-                    title="Profiles"
-                    description="Keep user data isolated, switch profiles, and move profile bundles between machines."
+                    title={t("settingsx.shell.profilesTitle", "Profiles")}
+                    description={t("settingsx.shell.profilesDesc", "Keep user data isolated, switch profiles, and move profile bundles between machines.")}
                   >
                     <ProfileSettings />
                   </SystemSettingsSection>
@@ -9607,59 +9615,59 @@ export function Settings({
                     icon={<Monitor {...S} />}
                     title={
                       platform === "win32"
-                        ? "System Tray"
+                        ? t("settingsx.shell.trayTitleWin", "System Tray")
                         : platform === "darwin"
-                          ? "Menu Bar"
-                          : "Tray"
+                          ? t("settingsx.shell.trayTitleMac", "Menu Bar")
+                          : t("settingsx.shell.trayTitle", "Tray")
                     }
-                    description="Control how CoWork appears in the operating system and when it sends desktop alerts."
+                    description={t("settingsx.shell.trayDesc", "Control how CoWork appears in the operating system and when it sends desktop alerts.")}
                   >
                     <TraySettings />
                   </SystemSettingsSection>
                   <SystemSettingsSection
                     className="system-security-section--safety"
                     icon={<Shield {...S} />}
-                    title="Safety Limits"
-                    description="Set budget, iteration, command, browser, and model guardrails for automated work."
+                    title={t("settingsx.shell.safetyTitle", "Safety Limits")}
+                    description={t("settingsx.shell.safetyDesc", "Set budget, iteration, command, browser, and model guardrails for automated work.")}
                   >
                     <GuardrailSettings />
                   </SystemSettingsSection>
                   <SystemSettingsSection
                     className="system-security-section--permissions"
                     icon={<ShieldCheckIcon {...S} />}
-                    title="Permissions"
-                    description="Tune the default approval experience and manage profile or workspace-specific rules."
+                    title={t("settingsx.shell.permissionsTitle", "Permissions")}
+                    description={t("settingsx.shell.permissionsDesc", "Tune the default approval experience and manage profile or workspace-specific rules.")}
                   >
                     <PermissionSettingsPanel workspaceId={workspaceId} />
                   </SystemSettingsSection>
                   <SystemSettingsSection
                     className="system-security-section--password-managers"
                     icon={<KeyRound {...S} />}
-                    title="Password Managers"
-                    description="Read provider keys and connector secrets from 1Password or Bitwarden instead of storing them in CoWork."
+                    title={t("settingsx.shell.passwordTitle", "Password Managers")}
+                    description={t("settingsx.shell.passwordDesc", "Read provider keys and connector secrets from 1Password or Bitwarden instead of storing them in CoWork.")}
                   >
                     <PasswordManagersSettings />
                   </SystemSettingsSection>
                   <SystemSettingsSection
                     icon={<Shield {...S} />}
-                    title="SPACE sandbox"
-                    description="Choose remote Linux execution and the files it may exchange for this workspace."
+                    title={t("settingsx.shell.spaceTitle", "SPACE sandbox")}
+                    description={t("settingsx.shell.spaceDesc", "Choose remote Linux execution and the files it may exchange for this workspace.")}
                   >
                     <SpaceSandboxSettings workspaceId={workspaceId} />
                   </SystemSettingsSection>
                   <SystemSettingsSection
                     className="system-security-section--admin"
                     icon={<Building2 {...S} />}
-                    title="Admin Policies"
-                    description="Apply organization-level limits for plugin packs, connectors, installation, agents, and security enforcement."
+                    title={t("settingsx.shell.adminTitle", "Admin Policies")}
+                    description={t("settingsx.shell.adminDesc", "Apply organization-level limits for plugin packs, connectors, installation, agents, and security enforcement.")}
                   >
                     <AdminPoliciesPanel />
                   </SystemSettingsSection>
                   <SystemSettingsSection
                     className="system-security-section--agent-security"
                     icon={<ShieldCheckIcon {...S} />}
-                    title="Agent Security"
-                    description="Monitor Numbat runtime health, findings, rules, scans, and external-agent hooks."
+                    title={t("settingsx.shell.agentSecTitle", "Agent Security")}
+                    description={t("settingsx.shell.agentSecDesc", "Monitor Numbat runtime health, findings, rules, scans, and external-agent hooks.")}
                   >
                     <AgentSecurityPanel />
                   </SystemSettingsSection>
@@ -9686,9 +9694,9 @@ export function Settings({
                   return (
                     <div className="more-channels-panel">
                       <div className="more-channels-header">
-                        <h2>More Channels</h2>
+                        <h2>{tr("settings.moreChannelsTitle", "More Channels")}</h2>
                         <p className="settings-description">
-                          Configure additional messaging platforms
+                          {tr("settings.moreChannelsDesc", "Configure additional messaging platforms")}
                         </p>
                       </div>
                       <div className="more-channels-tabs">
@@ -9728,10 +9736,12 @@ export function Settings({
               ) : activeTab === "jev" ? (
                 <div className="more-channels-panel">
                   <div className="more-channels-header">
-                    <h2>Jev</h2>
+                    <h2>{tr("settings.jevTitle", "Jev")}</h2>
                     <p className="settings-description">
-                      Use Jev for automatic agent-team selection in collaborative tasks. It does not
-                      replace your chat model.
+                      {tr(
+                        "settings.jevDesc",
+                        "Use Jev for automatic agent-team selection in collaborative tasks. It does not replace your chat model.",
+                      )}
                     </p>
                   </div>
                   <div className="more-channels-content">{renderJevSettingsSection()}</div>
@@ -9739,9 +9749,9 @@ export function Settings({
               ) : activeTab === "aimodels" ? (
                 <div className="more-channels-panel">
                   <div className="more-channels-header">
-                    <h2>AI & Models</h2>
+                    <h2>{t("settingsx.shell.aiModels", "AI & Models")}</h2>
                     <p className="settings-description">
-                      Configure AI model, image model, video model, and web search
+                      {t("settingsx.shell.aiModelsDesc", "Configure AI model, image model, video model, and web search")}
                     </p>
                   </div>
                   <div className="more-channels-tabs">
@@ -9750,28 +9760,28 @@ export function Settings({
                       onClick={() => setActiveAIModelsSubTab("llm")}
                     >
                       <Layers {...S} />
-                      <span>AI Model</span>
+                      <span>{t("settingsx.shell.tabLlm", "AI Model")}</span>
                     </button>
                     <button
                       className={`more-channels-tab ${activeAIModelsSubTab === "image" ? "active" : ""}`}
                       onClick={() => setActiveAIModelsSubTab("image")}
                     >
                       <ImageIcon {...S} />
-                      <span>Image Model</span>
+                      <span>{t("settingsx.shell.tabImage", "Image Model")}</span>
                     </button>
                     <button
                       className={`more-channels-tab ${activeAIModelsSubTab === "video" ? "active" : ""}`}
                       onClick={() => setActiveAIModelsSubTab("video")}
                     >
                       <Film {...S} />
-                      <span>Video Model</span>
+                      <span>{t("settingsx.shell.tabVideo", "Video Model")}</span>
                     </button>
                     <button
                       className={`more-channels-tab ${activeAIModelsSubTab === "search" ? "active" : ""}`}
                       onClick={() => setActiveAIModelsSubTab("search")}
                     >
                       <Search {...S} />
-                      <span>Web Search</span>
+                      <span>{t("settingsx.shell.tabSearch", "Web Search")}</span>
                     </button>
                   </div>
                   <div className="more-channels-content">
@@ -9780,8 +9790,7 @@ export function Settings({
                       (window.coworkBrowserHost &&
                       !hasHostMethods("getImageSettings", "saveImageSettings") ? (
                         <p role="status">
-                          Image provider configuration is unavailable on this browser host.
-                          Configure it in the desktop app.
+                          {t("settingsx.shell.imageUnavailable", "Image provider configuration is unavailable on this browser host. Configure it in the desktop app.")}
                         </p>
                       ) : (
                         renderImagePanel()
@@ -9790,8 +9799,7 @@ export function Settings({
                       (window.coworkBrowserHost &&
                       !hasHostMethods("getVideoSettings", "saveVideoSettings") ? (
                         <p role="status">
-                          Video provider configuration is unavailable on this browser host.
-                          Configure it in the desktop app.
+                          {t("settingsx.shell.videoUnavailable", "Video provider configuration is unavailable on this browser host. Configure it in the desktop app.")}
                         </p>
                       ) : (
                         renderVideoPanel()
@@ -9800,8 +9808,7 @@ export function Settings({
                       (window.coworkBrowserHost &&
                       !hasHostMethods("getSearchSettings", "saveSearchSettings") ? (
                         <p role="status">
-                          Search provider configuration is unavailable on this browser host.
-                          Configure it in the desktop app.
+                          {t("settingsx.shell.searchUnavailable", "Search provider configuration is unavailable on this browser host. Configure it in the desktop app.")}
                         </p>
                       ) : (
                         <SearchSettings />
@@ -9813,10 +9820,9 @@ export function Settings({
               ) : activeTab === "automations" ? (
                 <div className="more-channels-panel">
                   <div className="more-channels-header">
-                    <h2>Automations</h2>
+                    <h2>{t("settingsx.shell.automations", "Automations")}</h2>
                     <p className="settings-description">
-                      Routines first, then queueing, workflow intelligence, and the lower-level
-                      automation engines that routines compile into
+                      {t("settingsx.shell.automationsDesc", "Routines first, then queueing, workflow intelligence, and the lower-level automation engines that routines compile into")}
                     </p>
                   </div>
                   <AutomationSubtabNavigation
@@ -9879,9 +9885,9 @@ export function Settings({
               ) : activeTab === "skills" ? (
                 <div className="more-channels-panel">
                   <div className="more-channels-header">
-                    <h2>Skills</h2>
+                    <h2>{t("settingsx.shell.skills", "Skills")}</h2>
                     <p className="settings-description">
-                      Manage custom skills and browse the Skill Store
+                      {t("settingsx.shell.skillsDesc", "Manage custom skills and browse the Skill Store")}
                     </p>
                   </div>
                   <div className="more-channels-tabs">
@@ -9896,14 +9902,14 @@ export function Settings({
                       }
                     >
                       <Wrench {...S} />
-                      <span>Custom Skills</span>
+                      <span>{t("settingsx.shell.tabCustomSkills", "Custom Skills")}</span>
                     </button>
                     <button
                       className={`more-channels-tab ${activeSkillsSubTab === "store" ? "active" : ""}`}
                       onClick={() => setActiveSkillsSubTab("store")}
                     >
                       <Store {...S} />
-                      <span>Skill Store</span>
+                      <span>{t("settingsx.shell.tabSkillStore", "Skill Store")}</span>
                     </button>
                   </div>
                   <div className="more-channels-content">
@@ -9912,8 +9918,7 @@ export function Settings({
                         <SkillsSettings />
                       ) : (
                         <p className="settings-description">
-                          Manage custom skill files in the desktop app. Browse installed skills and
-                          catalogs in Skill Store.
+                          {t("settingsx.shell.skillsBrowserNote", "Manage custom skill files in the desktop app. Browse installed skills and catalogs in Skill Store.")}
                         </p>
                       ))}
                     {activeSkillsSubTab === "store" && (
@@ -9928,8 +9933,8 @@ export function Settings({
               ) : activeTab === "integrations" ? (
                 <div className="more-channels-panel">
                   <div className="more-channels-header">
-                    <h2>Integrations</h2>
-                    <p className="settings-description">Git, connectors, and identity</p>
+                    <h2>{t("settingsx.shell.integrations", "Integrations")}</h2>
+                    <p className="settings-description">{t("settingsx.shell.integrationsDesc", "Git, connectors, and identity")}</p>
                   </div>
                   <div className="more-channels-tabs">
                     <button
@@ -9937,21 +9942,21 @@ export function Settings({
                       onClick={() => setActiveIntegrationsSubTab("git")}
                     >
                       <GitBranch {...S} />
-                      <span>Git</span>
+                      <span>{t("settingsx.shell.tabGit", "Git")}</span>
                     </button>
                     <button
                       className={`more-channels-tab ${activeIntegrationsSubTab === "connectors" ? "active" : ""}`}
                       onClick={() => setActiveIntegrationsSubTab("connectors")}
                     >
                       <LayoutGrid {...S} />
-                      <span>Connectors</span>
+                      <span>{t("settingsx.shell.tabConnectors", "Connectors")}</span>
                     </button>
                     <button
                       className={`more-channels-tab ${activeIntegrationsSubTab === "identity" ? "active" : ""}`}
                       onClick={() => setActiveIntegrationsSubTab("identity")}
                     >
                       <UsersRound {...S} />
-                      <span>Identity</span>
+                      <span>{t("settingsx.shell.tabIdentity", "Identity")}</span>
                     </button>
                   </div>
                   <div className="more-channels-content">
@@ -9985,8 +9990,8 @@ export function Settings({
               ) : activeTab === "access" ? (
                 <div className="more-channels-panel">
                   <div className="more-channels-header">
-                    <h2>Access</h2>
-                    <p className="settings-description">Remote access and web access</p>
+                    <h2>{t("settingsx.shell.access", "Access")}</h2>
+                    <p className="settings-description">{t("settingsx.shell.accessDesc", "Remote access and web access")}</p>
                   </div>
                   <div className="more-channels-tabs">
                     <button
@@ -9994,14 +9999,14 @@ export function Settings({
                       onClick={() => setActiveAccessSubTab("controlplane")}
                     >
                       <Monitor {...S} />
-                      <span>Remote Access</span>
+                      <span>{t("settingsx.shell.tabRemoteAccess", "Remote Access")}</span>
                     </button>
                     <button
                       className={`more-channels-tab ${activeAccessSubTab === "webaccess" ? "active" : ""}`}
                       onClick={() => setActiveAccessSubTab("webaccess")}
                     >
                       <Monitor {...S} />
-                      <span>Web Access</span>
+                      <span>{t("settingsx.shell.tabWebAccess", "Web Access")}</span>
                     </button>
                   </div>
                   <div className="more-channels-content">
@@ -10048,7 +10053,7 @@ export function Settings({
               ) : activeTab === "briefing" ? (
                 <BriefingPanel workspaceId={workspaceId} />
               ) : loading ? (
-                <div className="settings-loading">Loading settings...</div>
+                <div className="settings-loading">{t("settingsx.shell.loading", "Loading settings...")}</div>
               ) : (
                 renderLLMPanel()
               )}

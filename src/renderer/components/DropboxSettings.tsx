@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { DropboxSettingsData } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 export function DropboxSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<DropboxSettingsData | null>(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -82,14 +84,14 @@ export function DropboxSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">Loading Dropbox settings...</div>;
+    return <div className="settings-loading">{t("intg.dropbox.loading", "Loading Dropbox settings...")}</div>;
   }
 
   const statusLabel = !status?.configured
-    ? "Missing Token"
+    ? t("intg.dropbox.st.missing", "Missing Token")
     : status.connected
-      ? "Connected"
-      : "Configured";
+      ? t("intg.dropbox.st.connected", "Connected")
+      : t("intg.dropbox.st.configured", "Configured");
 
   const statusClass = !status?.configured
     ? "missing"
@@ -102,16 +104,16 @@ export function DropboxSettings() {
       <div className="settings-section">
         <div className="settings-section-header">
           <div className="settings-title-with-badge">
-            <h3>Connect Dropbox</h3>
+            <h3>{t("intg.dropbox.connectTitle", "Connect Dropbox")}</h3>
             {status && (
               <span
                 className={`dropbox-status-badge ${statusClass}`}
                 title={
                   !status.configured
-                    ? "Access token not configured"
+                    ? t("intg.dropbox.tip.missing", "Access token not configured")
                     : status.connected
-                      ? "Connected to Dropbox"
-                      : "Configured"
+                      ? t("intg.dropbox.tip.connected", "Connected to Dropbox")
+                      : t("intg.dropbox.tip.configured", "Configured")
                 }
               >
                 {statusLabel}
@@ -122,7 +124,7 @@ export function DropboxSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? "Checking..." : "Refresh Status"}
+            {statusLoading ? t("intg.dropbox.checking", "Checking...") : t("intg.dropbox.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
@@ -137,14 +139,14 @@ export function DropboxSettings() {
               window.electronAPI.openExternal("https://www.dropbox.com/developers/apps")
             }
           >
-            Open Dropbox App Console
+            {t("intg.dropbox.openConsole", "Open Dropbox App Console")}
           </button>
         </div>
       </div>
 
       <div className="settings-section">
         <div className="settings-field">
-          <label>Enable Integration</label>
+          <label>{t("intg.dropbox.enableLabel", "Enable Integration")}</label>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -156,7 +158,7 @@ export function DropboxSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Access Token</label>
+          <label>{t("intg.dropbox.lblAccessToken", "Access Token")}</label>
           <input
             type="password"
             className="settings-input"
@@ -170,7 +172,7 @@ export function DropboxSettings() {
         </div>
 
         <div className="settings-field">
-          <label>Timeout (ms)</label>
+          <label>{t("intg.dropbox.lblTimeout", "Timeout (ms)")}</label>
           <input
             type="number"
             className="settings-input"
@@ -187,10 +189,10 @@ export function DropboxSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? "Testing..." : "Test Connection"}
+            {testing ? t("intg.dropbox.testing", "Testing...") : t("intg.dropbox.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : "Save Settings"}
+            {saving ? t("intg.dropbox.saving", "Saving...") : t("intg.dropbox.saveSettings", "Save Settings")}
           </button>
         </div>
 
@@ -206,7 +208,7 @@ export function DropboxSettings() {
       </div>
 
       <div className="settings-section">
-        <h4>Quick Usage</h4>
+        <h4>{t("intg.dropbox.quickUsage", "Quick Usage")}</h4>
         <pre className="settings-info-box">{`// List folder contents
 dropbox_action({
   action: "list_folder",

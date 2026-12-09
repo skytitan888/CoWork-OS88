@@ -5,6 +5,7 @@ import type {
   BrowserAppStatus,
 } from "../../host/services/browser-app-control";
 import type { ManagedDevice } from "../../shared/types";
+import { tr, useI18n } from "../i18n";
 
 type SchedulerStatus = {
   runtime: string;
@@ -14,7 +15,7 @@ type SchedulerStatus = {
 
 async function request<T>(deviceId: string, method: string, params?: unknown): Promise<T> {
   const response = await window.electronAPI.deviceProxyRequest({ deviceId, method, params });
-  if (!response.ok) throw new Error(response.error || "The host did not respond.");
+  if (!response.ok) throw new Error(tr("devices.alwaysOn.noResponse", "The host did not respond."));
   return response.payload as T;
 }
 
@@ -32,7 +33,7 @@ function pairingUrl(status: BrowserAppStatus, link: BrowserAppSignInLink): strin
     !readBrowserAppSignInCode(url.hash) ||
     link.expiresAt <= Date.now()
   ) {
-    throw new Error("The host did not return a valid HTTPS pairing link.");
+    throw new Error(tr("devices.alwaysOn.invalidPairing", "The host did not return a valid HTTPS pairing link."));
   }
   return url.href;
 }
@@ -42,6 +43,7 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
   const [status, setStatus] = useState<BrowserAppStatus>();
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; text: string }>();
+  const { t } = useI18n();
 
   useEffect(() => {
     let active = true;
@@ -74,7 +76,7 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
     } catch (error) {
       setFeedback({
         error: true,
-        text: error instanceof Error ? error.message : "The host action failed.",
+        text: error instanceof Error ? error.message : tr("devices.alwaysOn.actionFailed", "The host action failed."),
       });
     } finally {
       setBusy(false);
@@ -87,7 +89,7 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
     await navigator.clipboard.writeText(pairingUrl(status, link));
     setFeedback({
       error: false,
-      text: "One-use link copied. Open it in the browser you want to pair within 90 seconds.",
+      text: t("devices.alwaysOn.copied", "One-use link copied. Open it in the browser you want to pair within 90 seconds."),
     });
   }
 
@@ -96,27 +98,37 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
   }
 
   return (
-    <section className="dp-support-card" aria-label="Always-on automations">
+    <section className="dp-support-card" aria-label={t("devices.alwaysOn.eyebrow", "Always-on automations")}>
       <div className="dp-support-header">
         <div>
-          <span className="dp-support-eyebrow">Always-on automations</span>
+          <span className="dp-support-eyebrow">
+            {t("devices.alwaysOn.eyebrow", "Always-on automations")}
+          </span>
           <h3>{device.name}</h3>
         </div>
       </div>
       <p>
         {ownsSchedule
-          ? "This host owns its schedules and keeps running when Desktop quits."
-          : "This host is connected, but it did not report an active scheduler."}
+          ? t(
+              "devices.alwaysOn.ownsSchedule",
+              "This host owns its schedules and keeps running when Desktop quits.",
+            )
+          : t(
+              "devices.alwaysOn.noScheduler",
+              "This host is connected, but it did not report an active scheduler.",
+            )}
       </p>
       {canPair ? (
         <p>
-          In the paired browser, open Automations and choose Daily unread email recap. Activity
-          shows the review and delivery for each run.
+          {t(
+            "devices.alwaysOn.pairHint",
+            "In the paired browser, open Automations and choose Daily unread email recap. Activity shows the review and delivery for each run.",
+          )}
         </p>
       ) : status?.enabled ? (
-        <p>Configure the host’s HTTPS address to pair a browser on another device.</p>
+        <p>{t("devices.alwaysOn.httpsHint", "Configure the host’s HTTPS address to pair a browser on another device.")}</p>
       ) : status && !status.canChangeEnabled ? (
-        <p>Enable browser access and an HTTPS address in the host’s configuration.</p>
+        <p>{t("devices.alwaysOn.enableHint", "Enable browser access and an HTTPS address in the host’s configuration.")}</p>
       ) : null}
       <div className="dp-device-actions">
         {canPair && (
@@ -126,7 +138,7 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
             disabled={busy}
             onClick={() => void run(copyPairingLink)}
           >
-            Copy browser pairing link
+            {t("devices.alwaysOn.copyLink", "Copy browser pairing link")}
           </button>
         )}
         {status?.canChangeEnabled && (
@@ -136,7 +148,9 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
             disabled={busy}
             onClick={() => void run(() => setBrowserAccess(!status.enabled))}
           >
-            {status.enabled ? "Turn off browser access" : "Turn on browser access"}
+            {status.enabled
+              ? t("devices.alwaysOn.turnOff", "Turn off browser access")
+              : t("devices.alwaysOn.turnOn", "Turn on browser access")}
           </button>
         )}
       </div>

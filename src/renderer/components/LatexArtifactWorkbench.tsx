@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FileViewerResult } from "../../electron/preload";
 import { PDFDocumentSurface } from "./PDFDocumentSurface";
+import { useI18n } from "../i18n";
 
 type LatexArtifactWorkbenchProps = {
   sourcePath: string;
@@ -29,6 +30,7 @@ export function LatexArtifactWorkbench({
   workspacePath,
   onOpenViewer,
 }: LatexArtifactWorkbenchProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<ActiveTab>("summary");
   const [sourceData, setSourceData] = useState<FileViewerResult["data"] | null>(null);
   const [pdfData, setPdfData] = useState<FileViewerResult["data"] | null>(null);
@@ -49,13 +51,13 @@ export function LatexArtifactWorkbench({
         const response = await window.electronAPI.readFileForViewer(sourcePath, workspacePath);
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setSourceError(response.error || "Failed to load LaTeX source");
+          setSourceError(response.error || t("art.latex.sourceLoadFailed", "Failed to load LaTeX source"));
           return;
         }
         setSourceData(response.data);
       } catch (error: unknown) {
         if (!cancelled) {
-          setSourceError(error instanceof Error ? error.message : "Failed to load LaTeX source");
+          setSourceError(error instanceof Error ? error.message : t("art.latex.sourceLoadFailed", "Failed to load LaTeX source"));
         }
       } finally {
         if (!cancelled) setLoadingSource(false);
@@ -79,18 +81,18 @@ export function LatexArtifactWorkbench({
         });
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setPdfError(response.error || "Failed to load compiled PDF");
+          setPdfError(response.error || t("art.latex.pdfLoadFailed", "Failed to load compiled PDF"));
           return;
         }
         if (response.data.fileType !== "pdf") {
-          setPdfError("Compiled output is not a previewable PDF.");
+          setPdfError(t("art.latex.notPreviewablePdf", "Compiled output is not a previewable PDF."));
           return;
         }
         setPdfData(response.data);
         setPdfPageIndex(0);
       } catch (error: unknown) {
         if (!cancelled) {
-          setPdfError(error instanceof Error ? error.message : "Failed to load compiled PDF");
+          setPdfError(error instanceof Error ? error.message : t("art.latex.pdfLoadFailed", "Failed to load compiled PDF"));
         }
       } finally {
         if (!cancelled) setLoadingPdf(false);
@@ -125,24 +127,25 @@ export function LatexArtifactWorkbench({
         <div className="latex-artifact-title-block">
           <div className="latex-artifact-title">{fileName(pdfPath)}</div>
           <div className="latex-artifact-subtitle">
-            {fileName(sourcePath)} {"->"} compiled PDF
+            {fileName(sourcePath)}
+            {t("art.latex.compiledSuffix", " -> compiled PDF")}
           </div>
         </div>
         <div className="latex-artifact-actions">
           <button type="button" onClick={() => openPath(pdfPath)} className="latex-artifact-action">
-            Open PDF
+            {t("art.latex.openPdf", "Open PDF")}
           </button>
           <button
             type="button"
             onClick={() => showPath(pdfPath)}
             className="latex-artifact-action secondary"
           >
-            Show
+            {t("art.show", "Show")}
           </button>
         </div>
       </div>
 
-      <div className="latex-artifact-tabs" role="tablist" aria-label="LaTeX artifact tabs">
+      <div className="latex-artifact-tabs" role="tablist" aria-label={t("art.latex.tabs", "LaTeX artifact tabs")}>
         {(["summary", "source", "pdf"] as ActiveTab[]).map((tab) => (
           <button
             key={tab}
@@ -152,7 +155,11 @@ export function LatexArtifactWorkbench({
             className={`latex-artifact-tab ${activeTab === tab ? "active" : ""}`}
             onClick={() => setActiveTab(tab)}
           >
-            {tab === "summary" ? "Summary" : tab === "source" ? ".tex source" : "PDF"}
+            {tab === "summary"
+              ? t("art.latex.tabSummary", "Summary")
+              : tab === "source"
+                ? t("art.latex.tabSource", ".tex source")
+                : t("art.latex.tabPdf", "PDF")}
           </button>
         ))}
       </div>
@@ -160,33 +167,41 @@ export function LatexArtifactWorkbench({
       {activeTab === "summary" && (
         <div className="latex-artifact-summary">
           <div className="latex-artifact-summary-row">
-            <span>Source</span>
+            <span>{t("art.latex.source", "Source")}</span>
             <button type="button" onClick={() => openPath(sourcePath)}>
               {fileName(sourcePath)}
             </button>
           </div>
           <div className="latex-artifact-summary-row">
-            <span>PDF</span>
+            <span>{t("art.latex.pdf", "PDF")}</span>
             <button type="button" onClick={() => openPath(pdfPath)}>
               {fileName(pdfPath)}
             </button>
           </div>
           <div className="latex-artifact-summary-row">
-            <span>Size</span>
-            <strong>{formatFileSize(pdfData?.size) || "Unknown"}</strong>
+            <span>{t("art.latex.size", "Size")}</span>
+            <strong>{formatFileSize(pdfData?.size) || t("art.unknown", "Unknown")}</strong>
           </div>
           <div className="latex-artifact-summary-row">
-            <span>Source lines</span>
-            <strong>{sourceLineCount || "Unknown"}</strong>
+            <span>{t("art.latex.sourceLines", "Source lines")}</span>
+            <strong>{sourceLineCount || t("art.unknown", "Unknown")}</strong>
           </div>
-          {loadingPdf && <div className="latex-artifact-loading">Loading PDF metadata...</div>}
+          {loadingPdf && (
+            <div className="latex-artifact-loading">
+              {t("art.latex.loadingPdf", "Loading PDF metadata...")}
+            </div>
+          )}
           {pdfError && <div className="latex-artifact-error">{pdfError}</div>}
         </div>
       )}
 
       {activeTab === "source" && (
         <div className="latex-artifact-source">
-          {loadingSource && <div className="latex-artifact-loading">Loading LaTeX source...</div>}
+          {loadingSource && (
+            <div className="latex-artifact-loading">
+              {t("art.latex.loadingSource", "Loading LaTeX source...")}
+            </div>
+          )}
           {sourceError && <div className="latex-artifact-error">{sourceError}</div>}
           {!loadingSource && !sourceError && (
             <pre className="latex-artifact-source-code">{sourceData?.content || ""}</pre>
@@ -196,7 +211,7 @@ export function LatexArtifactWorkbench({
 
       {activeTab === "pdf" && (
         <div className="latex-artifact-pdf">
-          {loadingPdf && <div className="latex-artifact-loading">Rendering PDF...</div>}
+          {loadingPdf && <div className="latex-artifact-loading">{t("art.latex.renderingPdf", "Rendering PDF...")}</div>}
           {pdfError && <div className="latex-artifact-error">{pdfError}</div>}
           {!loadingPdf && !pdfError && pdfData?.pdfDataBase64 && (
             <>
@@ -206,10 +221,13 @@ export function LatexArtifactWorkbench({
                   onClick={() => setPdfPageIndex((current) => Math.max(0, current - 1))}
                   disabled={pdfPageIndex <= 0}
                 >
-                  Previous
+                  {t("art.previous", "Previous")}
                 </button>
                 <span>
-                  Page {pdfPageCount > 0 ? pdfPageIndex + 1 : "-"} / {pdfPageCount || "-"}
+                  {t("art.latex.pageOf", "Page {current} / {total}", {
+                    current: pdfPageCount > 0 ? pdfPageIndex + 1 : "-",
+                    total: pdfPageCount || "-",
+                  })}
                 </span>
                 <button
                   type="button"
@@ -220,9 +238,9 @@ export function LatexArtifactWorkbench({
                   }
                   disabled={pdfPageCount <= 0 || pdfPageIndex >= pdfPageCount - 1}
                 >
-                  Next
+                  {t("art.next", "Next")}
                 </button>
-                <strong>Zoom to fit</strong>
+                <strong>{t("art.latex.zoomToFit", "Zoom to fit")}</strong>
               </div>
               <PDFDocumentSurface
                 fileName={pdfData.fileName}
@@ -237,8 +255,10 @@ export function LatexArtifactWorkbench({
           )}
           {!loadingPdf && !pdfError && pdfData && !pdfData.pdfDataBase64 && (
             <div className="latex-artifact-error">
-              PDF is too large for inline rendering. Open it externally to inspect the full
-              document.
+              {t(
+                "art.latex.pdfTooLarge",
+                "PDF is too large for inline rendering. Open it externally to inspect the full document.",
+              )}
             </div>
           )}
         </div>

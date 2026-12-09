@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { tr, useI18n } from "../../i18n";
 import { Task, Workspace } from "../../../shared/types";
 import {
   TASK_AUTOMATION_TEMPLATES,
@@ -31,16 +32,16 @@ import {
 } from "./RoutineSchedulePreview";
 
 export const TASK_AUTOMATION_SCHEDULE_LABEL: Record<TaskAutomationSchedulePreset, string> = {
-  every30m: "Every 30m",
-  hourly: "Hourly",
-  daily: "Daily",
-  weekdays: "Weekdays",
-  weekly: "Weekly",
-  custom: "Custom",
+  every30m: tr("auto.task.schedule.every30m", "Every 30m"),
+  hourly: tr("auto.task.schedule.hourly", "Hourly"),
+  daily: tr("auto.task.schedule.daily", "Daily"),
+  weekdays: tr("auto.task.schedule.weekdays", "Weekdays"),
+  weekly: tr("auto.task.schedule.weekly", "Weekly"),
+  custom: tr("auto.task.schedule.custom", "Custom"),
 };
 
 export const TASK_ROUTINE_TRIGGER_LABEL: Record<TaskRoutineTriggerPreset, string> = {
-  manual: "Manual",
+  manual: tr("auto.task.trigger.manual", "Manual"),
   ...TASK_AUTOMATION_SCHEDULE_LABEL,
 };
 
@@ -63,6 +64,7 @@ export function TaskAutomationModal({
   onClose,
   onCreated,
 }: TaskAutomationModalProps) {
+  const { t } = useI18n();
   const [name, setName] = useState(defaultName);
   const [prompt, setPrompt] = useState(defaultPrompt);
   const [runMode, setRunMode] = useState<TaskAutomationRunMode>("chat");
@@ -158,13 +160,17 @@ export function TaskAutomationModal({
         }),
       );
       if (!routine?.id) {
-        setError("Could not create routine.");
+        setError(t("auto.task.err.cannotCreate", "Could not create routine."));
         return;
       }
       await onCreated?.(routine);
       onClose();
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Could not create routine.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : t("auto.task.err.cannotCreate", "Could not create routine."),
+      );
       if (triggerPreset !== "manual") retry();
     } finally {
       setSaving(false);
@@ -205,11 +211,11 @@ export function TaskAutomationModal({
         className="task-automation-modal"
         role="dialog"
         aria-modal="true"
-        aria-label={showTemplates ? "Routine templates" : "Create routine"}
+        aria-label={showTemplates ? t("auto.task.templates", "Routine templates") : t("auto.task.create", "Create routine")}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className="task-automation-modal-header">
-          <h2>{showTemplates ? "Routine templates" : "Create routine"}</h2>
+          <h2>{showTemplates ? t("auto.task.templates", "Routine templates") : t("auto.task.create", "Create routine")}</h2>
           <div className="task-automation-modal-header-actions">
             {!showTemplates && (
               <button
@@ -222,7 +228,7 @@ export function TaskAutomationModal({
                 }}
                 disabled={saving}
               >
-                Clear
+                {t("auto.task.clear", "Clear")}
               </button>
             )}
             <button
@@ -234,12 +240,12 @@ export function TaskAutomationModal({
               }}
               disabled={saving}
             >
-              {showTemplates ? "Create new" : "Use template"}
+              {showTemplates ? t("auto.task.createNew", "Create new") : t("auto.task.useTemplate", "Use template")}
             </button>
             <button
               type="button"
               className="task-automation-close-btn"
-              aria-label="Close"
+              aria-label={t("auto.task.close", "Close")}
               onClick={onClose}
               disabled={saving}
             >
@@ -269,19 +275,19 @@ export function TaskAutomationModal({
             <div className="task-automation-modal-body">
               {task.agentConfig?.botConversation && (
                 <p className="task-automation-bot-note">
-                  Runs as this bot in a separate task. Review the instructions for each run.
+                  {t("auto.task.botNote", "Runs as this bot in a separate task. Review the instructions for each run.")}
                 </p>
               )}
               <textarea
                 className="task-automation-prompt-input"
                 value={prompt}
                 onChange={(event) => setPrompt(event.target.value)}
-                placeholder="Add prompt e.g. look for crashes in $sentry"
+                placeholder={t("auto.task.promptPlaceholder", "Add prompt e.g. look for crashes in $sentry")}
                 disabled={saving}
               />
               {triggerPreset === "custom" && (
                 <label className="task-automation-custom-schedule">
-                  <span>Cron expression</span>
+                  <span>{t("auto.task.cron", "Cron expression")}</span>
                   <input
                     value={customCron}
                     aria-invalid={preview?.status === "invalid" || !selectedSchedule}
@@ -315,13 +321,19 @@ export function TaskAutomationModal({
                     {runMode === "local" && <Folder size={16} aria-hidden="true" />}
                     {runMode === "worktree" && <GitFork size={16} aria-hidden="true" />}
                     <span>
-                      {runMode === "chat" ? "Chat" : runMode === "local" ? "Local" : "Worktree"}
+                      {runMode === "chat"
+                        ? t("auto.task.runMode.chat", "Chat")
+                        : runMode === "local"
+                          ? t("auto.task.runMode.local", "Local")
+                          : t("auto.task.runMode.worktree", "Worktree")}
                     </span>
                     <ChevronDown size={15} aria-hidden="true" />
                   </button>
                   {openMenu === "run" && (
                     <div className="task-automation-popover" role="menu">
-                      <div className="task-automation-popover-title">Run in</div>
+                      <div className="task-automation-popover-title">
+                        {t("auto.task.runIn", "Run in")}
+                      </div>
                       <button
                         type="button"
                         className={`task-automation-popover-item ${runMode === "chat" ? "selected" : ""}`}
@@ -331,7 +343,7 @@ export function TaskAutomationModal({
                         }}
                       >
                         <MessageCircle size={16} aria-hidden="true" />
-                        <span>Chat</span>
+                        <span>{t("auto.task.runMode.chat", "Chat")}</span>
                         {runMode === "chat" && <CheckIcon size={16} aria-hidden="true" />}
                       </button>
                       <button
@@ -343,7 +355,7 @@ export function TaskAutomationModal({
                         }}
                       >
                         <Folder size={16} aria-hidden="true" />
-                        <span>Local</span>
+                        <span>{t("auto.task.runMode.local", "Local")}</span>
                         {runMode === "local" && <CheckIcon size={16} aria-hidden="true" />}
                       </button>
                       {hasWorktree && (
@@ -351,10 +363,10 @@ export function TaskAutomationModal({
                           type="button"
                           className="task-automation-popover-item disabled"
                           disabled
-                          title="Scheduled tasks cannot preserve task worktrees yet."
+                          title={t("auto.task.worktreeDisabled", "Scheduled tasks cannot preserve task worktrees yet.")}
                         >
                           <GitFork size={16} aria-hidden="true" />
-                          <span>Worktree</span>
+                          <span>{t("auto.task.runMode.worktree", "Worktree")}</span>
                         </button>
                       )}
                     </div>
@@ -366,9 +378,9 @@ export function TaskAutomationModal({
                   <input
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    placeholder="Automation name"
+                    placeholder={t("auto.task.namePlaceholder", "Automation name")}
                     disabled={saving}
-                    aria-label="Automation name"
+                    aria-label={t("auto.task.namePlaceholder", "Automation name")}
                   />
                 </label>
 
@@ -389,7 +401,9 @@ export function TaskAutomationModal({
                   </button>
                   {openMenu === "schedule" && (
                     <div className="task-automation-popover schedule" role="menu">
-                      <div className="task-automation-popover-title">Trigger</div>
+                      <div className="task-automation-popover-title">
+                        {t("auto.task.trigger", "Trigger")}
+                      </div>
                       {scheduleOptions.map((option) => (
                         <button
                           key={option}
@@ -416,7 +430,7 @@ export function TaskAutomationModal({
                   onClick={onClose}
                   disabled={saving}
                 >
-                  Cancel
+                  {t("auto.task.cancel", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -424,7 +438,7 @@ export function TaskAutomationModal({
                   onClick={() => void handleSave()}
                   disabled={!canSave}
                 >
-                  {saving ? "Saving" : "Create routine"}
+                  {saving ? t("auto.task.saving", "Saving") : t("auto.task.save", "Create routine")}
                 </button>
               </div>
             </footer>

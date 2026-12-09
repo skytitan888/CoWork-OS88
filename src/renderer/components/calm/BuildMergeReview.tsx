@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { MergeReview, MergeReviewGroup, MergeReviewTask } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 
 /**
  * Build > Merge review (shared-change coordination, agent-first roadmap WP11): worktree builds
@@ -14,6 +15,7 @@ export function BuildMergeReview({
   workspaceId: string;
   onOpenBuild?: (taskId: string) => void;
 }) {
+  const { t } = useI18n();
   const api = window.electronAPI;
   const [review, setReview] = useState<MergeReview | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -25,9 +27,13 @@ export function BuildMergeReview({
       const next = await api.getMergeReview(workspaceId);
       if (next.workspaceId === workspaceId) setReview(next);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not load the merge review.");
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : t("build.merge.loadError", "Could not load the merge review."),
+      );
     }
-  }, [api, workspaceId]);
+  }, [api, workspaceId, t]);
 
   useEffect(() => {
     setReview(null);
@@ -53,10 +59,14 @@ export function BuildMergeReview({
       };
       setMessage(
         result?.success
-          ? `Merged "${task.title}".`
+          ? t("build.merge.merged", 'Merged "{title}".', { title: task.title })
           : result?.conflictFiles?.length
-            ? `"${task.title}" conflicts in ${result.conflictFiles.join(", ")}.`
-            : result?.error || `Could not merge "${task.title}".`,
+            ? t("build.merge.conflicts", '"{title}" conflicts in {files}.', {
+                title: task.title,
+                files: result.conflictFiles.join(", "),
+              })
+            : result?.error ||
+              t("build.merge.mergeFailed", 'Could not merge "{title}".', { title: task.title }),
       );
       await load();
     } finally {
@@ -68,14 +78,24 @@ export function BuildMergeReview({
     if (busy) return;
     const others = group.tasks.filter((task) => task.taskId !== keep.taskId);
     const confirmed = window.confirm(
-      `Remove the other ${others.length} variant worktree${others.length === 1 ? "" : "s"}? ` +
-        "Changes in them that were not merged are lost.",
+      t(
+        "build.merge.confirmDiscard",
+        "Remove the other {count} variant worktree{plural}? Changes in them that were not merged are lost.",
+        {
+          count: others.length,
+          plural: others.length === 1 ? "" : "s",
+        },
+      ),
     );
     if (!confirmed) return;
     setBusy(keep.taskId);
     try {
       for (const task of others) await api.cleanupWorktree(task.taskId);
-      setMessage(`Kept variant ${keep.variant ?? ""} and removed the others.`.replace("  ", " "));
+      setMessage(
+        t("build.merge.kept", "Kept variant {variant} and removed the others.", {
+          variant: keep.variant ?? "",
+        }).replace("  ", " "),
+      );
       await load();
     } finally {
       setBusy(null);
@@ -83,11 +103,14 @@ export function BuildMergeReview({
   };
 
   return (
-    <section className="calm-build-recent calm-build-review" aria-label="Merge review">
+    <section
+      className="calm-build-recent calm-build-review"
+      aria-label={t("build.merge.sectionLabel", "Merge review")}
+    >
       <div className="calm-build-recent-head">
-        <span>merge review</span>
+        <span>{t("build.merge.heading", "merge review")}</span>
         <button type="button" className="calm-build-review-refresh" onClick={() => void load()}>
-          refresh
+          {t("build.merge.refresh", "refresh")}
         </button>
       </div>
       <div className="calm-build-review-body">
@@ -95,7 +118,10 @@ export function BuildMergeReview({
           <div key={group.compareGroupId ?? group.intent} className="calm-build-review-group">
             <div className="calm-build-review-intent">
               {group.compareGroupId
-                ? `Compare · ${group.tasks.length} variants · ${group.intent}`
+                ? t("build.merge.compareGroup", "Compare · {count} variants · {intent}", {
+                    count: group.tasks.length,
+                    intent: group.intent,
+                  })
                 : group.intent}
             </div>
             <ul>
@@ -107,11 +133,23 @@ export function BuildMergeReview({
                     onClick={() => onOpenBuild?.(task.taskId)}
                     disabled={!onOpenBuild}
                   >
-                    {task.variant ? `Variant ${task.variant}` : task.title}
+                    {task.variant
+                      ? t("build.merge.variant", "Variant {n}", { n: task.variant })
+                      : task.title}
                   </button>
                   <span className="calm-build-review-meta">
-                    {task.branch} · {task.status} · +{task.diff.additions} −{task.diff.deletions} in{" "}
-                    {task.diff.files} {task.diff.files === 1 ? "file" : "files"}
+                    {t(
+                      "build.merge.meta",
+                      "{branch} · {status} · +{additions} −{deletions} in {files} {plural}",
+                      {
+                        branch: task.branch,
+                        status: task.status,
+                        additions: task.diff.additions,
+                        deletions: task.diff.deletions,
+                        files: task.diff.files,
+                        plural: task.diff.files === 1 ? "file" : "files",
+                      },
+                    )}
                   </span>
                   <span
                     className={`calm-build-review-check ${
@@ -121,20 +159,24 @@ export function BuildMergeReview({
                   >
                     {task.check
                       ? task.check.passed
-                        ? "check passed"
-                        : "check failed"
-                      : "no check"}
+                        ? t("build.merge.checkPassed", "check passed")
+                        : t("build.merge.checkFailed", "check failed")
+                      : t("build.merge.noCheck", "no check")}
                   </span>
                   <button
                     type="button"
                     className="calm-build-review-action"
                     disabled={Boolean(busy) || task.status !== "completed"}
                     title={
-                      task.status === "completed" ? "Merge into the base branch" : "Still running"
+                      task.status === "completed"
+                        ? t("build.merge.hintMerge", "Merge into the base branch")
+                        : t("build.merge.hintRunning", "Still running")
                     }
                     onClick={() => void merge(task)}
                   >
-                    {busy === task.taskId ? "Working…" : "Merge"}
+                    {busy === task.taskId
+                      ? t("build.merge.working", "Working…")
+                      : t("build.merge.action", "Merge")}
                   </button>
                   {group.compareGroupId && group.tasks.length > 1 && (
                     <button
@@ -143,7 +185,7 @@ export function BuildMergeReview({
                       disabled={Boolean(busy)}
                       onClick={() => void discardOthers(group, task)}
                     >
-                      Keep only this
+                      {t("build.merge.keepOnly", "Keep only this")}
                     </button>
                   )}
                 </li>
@@ -155,21 +197,29 @@ export function BuildMergeReview({
           <div className="calm-build-review-checks" role="status">
             {review.checks.conflicts.map((conflict) => (
               <p key={conflict.taskIds.join(":")} className="tone-error">
-                Would conflict: "{titleOf(conflict.taskIds[0])}" and "{titleOf(conflict.taskIds[1])}
-                " in {conflict.files.join(", ")}
+                {t("build.merge.conflictNote", 'Would conflict: "{a}" and "{b}" in {files}', {
+                  a: titleOf(conflict.taskIds[0]),
+                  b: titleOf(conflict.taskIds[1]),
+                  files: conflict.files.join(", "),
+                })}
               </p>
             ))}
             {review.checks.overlaps.map((overlap) => (
               <p key={overlap.path}>
-                Changed by more than one build: {overlap.path} (
-                {overlap.taskIds.map(titleOf).join(", ")})
+                {t("build.merge.overlapNote", "Changed by more than one build: {path} ({names})", {
+                  path: overlap.path,
+                  names: overlap.taskIds.map(titleOf).join(", "),
+                })}
               </p>
             ))}
           </div>
         )}
         {!review.checks.conflictCheckAvailable && (
           <p className="calm-build-review-note">
-            The conflict check needs Git 2.38 or later; only overlapping files are shown.
+            {t(
+              "build.merge.gitNote",
+              "The conflict check needs Git 2.38 or later; only overlapping files are shown.",
+            )}
           </p>
         )}
         {message && (

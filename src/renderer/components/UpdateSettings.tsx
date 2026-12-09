@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import { Download, CheckCircle, XCircle } from "lucide-react";
 import { transformReleaseNotesUrl } from "../utils/release-notes-markdown";
 import type { UpdateInfo, UpdatePreferences, UpdateProgress } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 interface VersionInfo {
   version: string;
@@ -40,6 +41,7 @@ function describeUpdateCheck(info: UpdateInfo): string {
 }
 
 export function UpdateSettings() {
+  const { t } = useI18n();
   const [versionInfo, setVersionInfo] = useState<VersionInfo | null>(null);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [progress, setProgress] = useState<UpdateProgress | null>(null);
@@ -160,22 +162,18 @@ export function UpdateSettings() {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading version info...</div>;
+    return <div className="settings-loading">{t("settingsx.update.loading", "Loading version info...")}</div>;
   }
 
   return (
     <div className="update-settings">
       <div className="settings-section">
-        <h3>About CoWork OS</h3>
+        <h3>{t("settingsx.update.about", "About CoWork OS")}</h3>
         <p className="settings-description">
-          CoWork OS is the free, open-source AI super app for real work. Its multi-provider agent
-          harness keeps tools, skills, memory, agents, approvals, artifacts, and workflows in one
-          workspace while you use supported accounts, APIs, gateways, cloud credentials, or local
-          models.
+          {t("settingsx.update.aboutDesc", "CoWork OS is the free, open-source AI super app for real work. Its multi-provider agent harness keeps tools, skills, memory, agents, approvals, artifacts, and workflows in one workspace while you use supported accounts, APIs, gateways, cloud credentials, or local models.")}
         </p>
         <p className="settings-description">
-          CoWork OS is MIT-licensed and does not require a CoWork subscription. Model eligibility,
-          limits, and usage charges remain with each provider.
+          {t("settingsx.update.license", "CoWork OS is MIT-licensed and does not require a CoWork subscription. Model eligibility, limits, and usage charges remain with each provider.")}
         </p>
         <div className="update-actions">
           <a
@@ -206,7 +204,7 @@ export function UpdateSettings() {
       </div>
 
       <div className="settings-section">
-        <h3>Current Version</h3>
+        <h3>{t("settingsx.update.currentVersion", "Current Version")}</h3>
         <div className="version-info">
           <div className="version-number">v{versionInfo?.version || "Unknown"}</div>
           {versionInfo?.isDev && <span className="version-badge dev">Development Mode</span>}
@@ -223,13 +221,13 @@ export function UpdateSettings() {
       </div>
 
       <div className="settings-section">
-        <h3>Check for Updates</h3>
+        <h3>{t("settingsx.update.check", "Check for Updates")}</h3>
         <p className="settings-description">
           {versionInfo?.isNpmGlobal
-            ? "Updates will be installed via npm."
+            ? t("settingsx.update.npmNote", "Updates will be installed via npm.")
             : versionInfo?.isGitRepo
-              ? "Updates will be pulled from GitHub and rebuilt automatically."
-              : "Updates will be downloaded and installed automatically."}
+              ? t("settingsx.update.gitNote", "Updates will be pulled from GitHub and rebuilt automatically.")
+              : t("settingsx.update.autoNote", "Updates will be downloaded and installed automatically.")}
         </p>
 
         <div className="update-actions">
@@ -238,7 +236,7 @@ export function UpdateSettings() {
             onClick={handleCheckForUpdates}
             disabled={checking || updating}
           >
-            {checking ? "Checking..." : "Check for Updates"}
+            {checking ? t("settingsx.update.checking", "Checking...") : t("settingsx.update.checkBtn", "Check for Updates")}
           </button>
         </div>
 
@@ -341,7 +339,7 @@ export function UpdateSettings() {
             )}
             {updating && packagedBuild && progress.phase === "downloading" && (
               <button className="button-secondary" onClick={handleCancelDownload}>
-                Cancel
+                {t("settingsx.update.cancel", "Cancel")}
               </button>
             )}
           </div>
@@ -361,23 +359,23 @@ export function UpdateSettings() {
             disabled={updating}
           >
             {versionInfo?.isNpmGlobal
-              ? "Update Now (npm install)"
+              ? t("settingsx.update.npmNow", "Update Now (npm install)")
               : versionInfo?.isGitRepo
-                ? "Update Now (Git Pull + Rebuild)"
-                : "Download & Install Update"}
+                ? t("settingsx.update.gitNow", "Update Now (Git Pull + Rebuild)")
+                : t("settingsx.update.download", "Download & Install Update")}
           </button>
         )}
 
         {updateReady && updateInfo?.supported !== false && (
           <button className="button-primary update-button restart" onClick={handleInstallUpdate}>
-            Restart to Apply Update
+            {t("settingsx.update.restart", "Restart to Apply Update")}
           </button>
         )}
       </div>
 
       {packagedBuild && preferences && (
         <div className="settings-section">
-          <h3>Automatic Updates</h3>
+          <h3>{t("settingsx.update.automatic", "Automatic Updates")}</h3>
           <div className="settings-field">
             <div className="settings-checkbox-label">
               <span>Automatically download updates</span>
@@ -402,7 +400,7 @@ export function UpdateSettings() {
                   className="button-secondary"
                   onClick={() => void savePreferences({ skippedVersion: null })}
                 >
-                  Stop skipping
+                  {t("settingsx.update.stopSkipping", "Stop skipping")}
                 </button>
               </div>
             </div>
@@ -411,7 +409,7 @@ export function UpdateSettings() {
       )}
 
       <div className="settings-section">
-        <h3>Manual Update</h3>
+        <h3>{t("settingsx.update.manual", "Manual Update")}</h3>
         <p className="settings-description">
           You can also manually update by running{" "}
           {versionInfo?.isNpmGlobal ? "this command" : "these commands"} in the terminal:

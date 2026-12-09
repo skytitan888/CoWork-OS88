@@ -1,4 +1,6 @@
 import type { PersonalityId, PersonaId, EmojiUsage, PersonalityQuirks } from "../../shared/types";
+import { getLanguage } from "../i18n";
+import { zhUiCopy } from "../i18n/locales/zh";
 
 /**
  * Message keys used throughout the app
@@ -232,7 +234,7 @@ const UI_COPY: Record<UiCopyKey, string> = {
   workingStateHistoryDeleteConfirm: "Delete this history entry?",
   workingStateHistoryFilesLabel: "Files:",
   mcpEmptyTitle: "No MCP servers configured.",
-  mcpEmptyHint: 'Click "Add Server" to connect to an MCP server and extend CoWork\'s capabilities.',
+  mcpEmptyHint: 'Click "Add Server" to connect to an MCP server and extend ThWork\'s capabilities.',
   scheduledNoWorkspaces: "No workspaces available",
   taskBoardLoading: "Loading task board...",
   taskBoardTitle: "Task Board",
@@ -337,7 +339,7 @@ const PERSONA_UI_OVERRIDES: Partial<Record<PersonaId, Partial<Record<UiCopyKey, 
     workingStateHistoryFilesLabel: "Files:",
     mcpEmptyTitle: "No MCP servers configured.",
     mcpEmptyHint:
-      'Click "Add Server" to connect to an MCP server and extend CoWork\'s capabilities.',
+      'Click "Add Server" to connect to an MCP server and extend ThWork\'s capabilities.',
     scheduledNoWorkspaces: "No workspaces available",
     taskBoardLoading: "Getting the board ready...",
     taskBoardTitle: "Task board",
@@ -383,7 +385,8 @@ export function getUiCopy(
   ctx: AgentMessageContext,
   replacements: Record<string, string | number> = {},
 ): string {
-  const base = UI_COPY[key] || key;
+  const zhBase = getLanguage() === "zh" ? zhUiCopy[key] : undefined;
+  const base = zhBase ?? UI_COPY[key] ?? key;
   const override = ctx.persona ? PERSONA_UI_OVERRIDES[ctx.persona]?.[key] : undefined;
   const template = override || base;
 
@@ -419,7 +422,7 @@ const PERSONA_MESSAGE_OVERRIDES: Partial<Record<PersonaId, Partial<Record<Messag
     verifyPassed: "Looks good.",
     verifyFailed: "Not quite right yet.",
     retrying: "Trying again (attempt {n}).",
-    disclaimer: "CoWork OS can make mistakes. Please check anything important.",
+    disclaimer: "ThWork OS can make mistakes. Please check anything important.",
   },
 };
 
@@ -454,7 +457,7 @@ const MESSAGES: Record<PersonalityId, Record<MessageKey, string>> = {
     verifyPassed: "Verification passed.",
     verifyFailed: "Verification failed.",
     retrying: "Retrying (attempt {n}).",
-    disclaimer: "CoWork OS can make mistakes. Please verify important information.",
+    disclaimer: "ThWork OS can make mistakes. Please verify important information.",
   },
   friendly: {
     welcome: "Hey{userGreeting}! {agentName} here.",
@@ -580,7 +583,7 @@ const MESSAGES: Record<PersonalityId, Record<MessageKey, string>> = {
     verifyPassed: "Passed.",
     verifyFailed: "Failed.",
     retrying: "Retrying ({n}).",
-    disclaimer: "CoWork OS can make mistakes. Please verify important information.",
+    disclaimer: "ThWork OS can make mistakes. Please verify important information.",
   },
 };
 

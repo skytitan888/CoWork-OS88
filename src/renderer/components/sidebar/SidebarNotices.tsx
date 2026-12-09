@@ -10,6 +10,7 @@ import { flushSync } from "react-dom";
 import { ArrowUpRight, Box, CalendarClock, Orbit, Sparkles, X } from "lucide-react";
 import { useRetiredSearchSwitch } from "../../hooks/useRetiredSearchSwitch";
 import { useComposerPredictionAvailable } from "../../hooks/useComposerPredictions";
+import { useI18n, type I18nContext } from "../../i18n";
 import { UseCasesGallery } from "../UseCasesGallery";
 import { requestUseCasesGallery, requestUseCasesGalleryWhenReady } from "../use-cases-events";
 import "./sidebar-notices.css";
@@ -111,8 +112,8 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
   {
     id: "use-cases-gallery-v1",
     icon: Orbit,
-    label: "See how people use CoWork OS",
-    title: "See how people use CoWork OS",
+    label: "See how people use ThWork OS",
+    title: "See how people use ThWork OS",
     description: "Browse examples of real tasks. Pick one and it fills the composer for you.",
     onActivate: (ctx) => {
       // Prefer the gallery centered over the visible composer: a picked example fills it.
@@ -210,7 +211,51 @@ interface DragState {
   moved: boolean;
 }
 
+/**
+ * Card copy for a notice, resolved at render time so a language switch applies
+ * without waiting for a reload. Only copy-heavy notices carry translations;
+ * the rest fall through to the module-level English strings in SIDEBAR_NOTICES.
+ */
+ function noticeCopy(
+   t: I18nContext["t"],
+   notice: SidebarNotice,
+ ): { label: string; title: string; description: string; cta?: string } {
+   switch (notice.id) {
+     case "google-search-ended-v1":
+       return {
+         label: t("notice.google.label", "Google search has ended"),
+         title: t("notice.google.title", "Web search moved off Google"),
+         description: t("notice.google.desc", "Google shut down Custom Search on 1 January 2027, so web search now uses another provider you set up, or DuckDuckGo. Choose a different one in Settings → AI Models → Web Search."),
+         cta: t("notice.google.cta", "Open settings"),
+       };
+     case "composer-predictions-v1":
+       return {
+         label: t("composer.predictionsLabel", "New: Composer predictions"),
+         title: t("composer.predictionsTitle", "Composer predictions"),
+         description: t("composer.predictionsDesc", "Your next message, suggested after a response. Press Tab to accept, then edit and send. Uses your selected LLM provider and consumes tokens. Turn them on or off in Settings → Appearance → Composer."),
+         cta: t("composer.openSettings", "Open settings"),
+       };
+     case "meshy-3d-v1":
+       return {
+         label: t("notice.meshy.label", "New: 3D models with Meshy"),
+         title: t("notice.meshy.title", "3D models with Meshy"),
+         description: t("notice.meshy.desc", "Ask for a game asset, a character or a 3D print. The approval card shows the credit cost first, and the model appears in the chat as a 3D view. Add your Meshy key in Settings → Connectors → Meshy."),
+         cta: t("notice.meshy.cta", "Set up"),
+       };
+     case "use-cases-gallery-v1":
+       return {
+         label: t("notice.gallery.label", "See how people use ThWork OS"),
+         title: t("notice.gallery.title", "See how people use ThWork OS"),
+         description: t("notice.gallery.desc", "Browse examples of real tasks. Pick one and it fills the composer for you."),
+         cta: undefined,
+       };
+     default:
+       return { label: notice.label, title: notice.title, description: notice.description, cta: notice.cta };
+   }
+ }
+
 export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () => void } = {}) {
+  const { t } = useI18n();
   const composerPredictionAvailable = useComposerPredictionAvailable();
   const searchMovedOffRetiredProvider = useRetiredSearchSwitch()?.from === "google";
   const [dismissed, setDismissed] = useState(() => readIds(DISMISSED_KEY));
@@ -242,6 +287,7 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
     .map((id) => visible.find((notice) => notice.id === id))
     .filter((notice): notice is SidebarNotice => Boolean(notice));
   const top = deck[0];
+   const topCopy = top ? noticeCopy(t, top) : null;
   const topIndex = top ? visible.indexOf(top) : -1;
   const isNewDeck = visible.some((notice) => !seenAtMount.has(notice.id));
 
@@ -468,6 +514,7 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
           >
             {deck.slice(0, DECK_DEPTH).map((notice, depth) => {
               const Icon = notice.icon;
+              const copy = noticeCopy(t, notice);
               const isTop = depth === 0;
               const motion =
                 notice.id === returningId && isTop
@@ -479,7 +526,7 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
                 <article
                   key={notice.id}
                   className={`sidebar-notice-card is-depth-${depth}${motion}`}
-                  aria-label={notice.label}
+                  aria-label={copy.label}
                   aria-hidden={isTop ? undefined : true}
                   inert={isTop ? undefined : true}
                   tabIndex={isTop ? 0 : -1}
@@ -507,27 +554,27 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
                     <span className="sidebar-notice-art-icon">
                       <Icon size={22} strokeWidth={1.7} aria-hidden />
                     </span>
-                    {notice.isNew && <span className="sidebar-notice-badge">New</span>}
+                    {notice.isNew && <span className="sidebar-notice-badge">{t("composer.newBadge", "New")}</span>}
                   </div>
                   <button
                     type="button"
                     className="sidebar-notice-dismiss"
                     onClick={() => dismiss(notice.id)}
-                    aria-label={`Dismiss: ${notice.label}`}
+                    aria-label={`Dismiss: ${copy.label}`}
                     title="Dismiss"
                   >
                     <X size={13} />
                   </button>
                   <div className="sidebar-notice-body">
-                    <h3 className="sidebar-notice-title">{notice.title}</h3>
-                    <p className="sidebar-notice-description">{notice.description}</p>
+                    <h3 className="sidebar-notice-title">{copy.title}</h3>
+                    <p className="sidebar-notice-description">{copy.description}</p>
                     <div className="sidebar-notice-footer">
                       <button
                         type="button"
                         className="sidebar-notice-cta"
                         onClick={() => activate(notice)}
                       >
-                        {notice.cta ?? "Explore"}
+                        {copy.cta ?? "Explore"}
                         <ArrowUpRight size={13} aria-hidden="true" />
                       </button>
                       {isTop && visible.length > 1 && (
@@ -552,7 +599,7 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
           </div>
           {visible.length > 1 && (
             <p className="sidebar-notice-status" aria-live="polite">
-              Notice {topIndex + 1} of {visible.length}: {top.label}
+              Notice {topIndex + 1} of {visible.length}: {topCopy?.label}
             </p>
           )}
         </section>

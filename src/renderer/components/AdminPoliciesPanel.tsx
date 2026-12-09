@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useI18n } from "../i18n";
 
 interface AdminPolicies {
   version: number;
@@ -74,6 +75,7 @@ export function ShellSandboxPolicySummary({
 }: {
   runtime: ShellRuntimePolicies | undefined;
 }) {
+  const { t } = useI18n();
   const sandboxTypes = runtime?.allowedSandboxTypes;
   const rows: Array<{ label: string; value: string; effect: string }> = [
     {
@@ -117,7 +119,7 @@ export function ShellSandboxPolicySummary({
 
   return (
     <div className="settings-section">
-      <h3>Shell Sandbox &amp; Network</h3>
+      <h3>{t("settingsx.adminpolicies.sandbox", "Shell Sandbox & Network")}</h3>
       <p className="ap-hint">
         Read-only. Your administrator sets these in policies.json in the CoWork data folder;
         loosening any of them asks for confirmation in a system dialog.
@@ -136,6 +138,7 @@ export function ShellSandboxPolicySummary({
 }
 
 export function AdminPoliciesPanel() {
+  const { t } = useI18n();
   const [policies, setPolicies] = useState<AdminPolicies | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -265,18 +268,17 @@ export function AdminPoliciesPanel() {
   if (loading) {
     return (
       <div className="settings-panel">
-        <h2>Admin Policies</h2>
-        <p className="settings-description">Loading...</p>
+        <h2>{t("settingsx.adminpolicies.title", "Admin Policies")}</h2>
+        <p className="settings-description">{t("settingsx.adminpolicies.loading", "Loading...")}</p>
       </div>
     );
   }
 
   return (
     <div className="settings-panel">
-      <h2>Admin Policies</h2>
+      <h2>{t("settingsx.adminpolicies.title2", "Admin Policies")}</h2>
       <p className="settings-description">
-        Configure organization-level policies for plugin packs, connectors, and agents. These
-        policies apply to all users in the organization.
+        {t("settingsx.adminpolicies.desc", "Configure organization-level policies for plugin packs, connectors, and agents. These policies apply to all users in the organization.")}
       </p>
 
       {error && <div className="ap-message ap-error">{error}</div>}
@@ -284,7 +286,7 @@ export function AdminPoliciesPanel() {
 
       {/* Organization Settings */}
       <div className="settings-section">
-        <h3>Organization</h3>
+        <h3>{t("settingsx.adminpolicies.org", "Organization")}</h3>
         <div className="ap-field">
           <label className="ap-label">Organization Name</label>
           <input
@@ -313,7 +315,7 @@ export function AdminPoliciesPanel() {
 
       {/* Pack Policies */}
       <div className="settings-section">
-        <h3>Plugin Pack Policies</h3>
+        <h3>{t("settingsx.adminpolicies.pluginPacks", "Plugin Pack Policies")}</h3>
         <div className="ap-field">
           <label className="ap-label">Blocked Packs</label>
           <input
@@ -355,7 +357,7 @@ export function AdminPoliciesPanel() {
 
       {/* Connector Policies */}
       <div className="settings-section">
-        <h3>Connector Policies</h3>
+        <h3>{t("settingsx.adminpolicies.connectors", "Connector Policies")}</h3>
         <div className="ap-field">
           <label className="ap-label">Blocked Connectors</label>
           <input
@@ -375,7 +377,7 @@ export function AdminPoliciesPanel() {
 
       {/* Agent Policies */}
       <div className="settings-section">
-        <h3>Agent Policies</h3>
+        <h3>{t("settingsx.adminpolicies.agents", "Agent Policies")}</h3>
         <div className="ap-row">
           <div className="ap-field ap-field-half">
             <label className="ap-label">Max Heartbeat Frequency (sec)</label>
@@ -404,7 +406,7 @@ export function AdminPoliciesPanel() {
       </div>
 
       <div className="settings-section">
-        <h3>Agent Security Runtime</h3>
+        <h3>{t("settingsx.adminpolicies.securityRuntime", "Agent Security Runtime")}</h3>
         <label className="ap-toggle-row">
           <input
             type="checkbox"
@@ -534,7 +536,7 @@ export function AdminPoliciesPanel() {
 
       {/* Installation Policies */}
       <div className="settings-section">
-        <h3>Installation Permissions</h3>
+        <h3>{t("settingsx.adminpolicies.installation", "Installation Permissions")}</h3>
         <label className="ap-toggle-row">
           <input
             type="checkbox"
@@ -564,10 +566,10 @@ export function AdminPoliciesPanel() {
       {/* Save */}
       <div className="ap-actions">
         <button type="button" className="button-primary" onClick={handleSave} disabled={saving}>
-          {saving ? "Saving..." : "Save Policies"}
+          {saving ? t("settingsx.adminpolicies.saving", "Saving...") : t("settingsx.adminpolicies.save", "Save Policies")}
         </button>
         <button type="button" className="button-secondary" onClick={load}>
-          Reset
+          {t("settingsx.adminpolicies.reset", "Reset")}
         </button>
         {policies && (
           <span className="ap-updated">

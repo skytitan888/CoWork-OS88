@@ -4,6 +4,7 @@ import { ChatGPTImportWizard } from "../ChatGPTImportWizard";
 import { PromptMemoryImportWizard } from "../PromptMemoryImportWizard";
 import type { MemoryRepoController } from "./MemoryRepoCard";
 import { SettingsFeedback } from "./SettingsRow";
+import { useI18n } from "../../i18n";
 
 export interface MemoryImportButtonsProps {
   /** Memory is in use in this workspace (imports go into it). */
@@ -22,20 +23,19 @@ export interface MemoryImportButtonsProps {
   onFolder: () => void;
 }
 
-const MEMORY_OFF = "Turn on Use memory for this workspace to import.";
-
-/** The row of import buttons (secondary, one per source). */
 export function MemoryImportButtons(props: MemoryImportButtonsProps) {
+  const { t } = useI18n();
+  const memoryOff = t("mem.import.memoryOff", "Turn on Use memory for this workspace to import.");
   return (
-    <div className="memory-settings-button-row" role="group" aria-label="Import memory">
+    <div className="memory-settings-button-row" role="group" aria-label={t("mem.import.groupLabel", "Import memory")}>
       <button
         type="button"
         className="settings-button"
         disabled={!props.memoryInUse}
-        title={!props.memoryInUse ? MEMORY_OFF : "Paste what another assistant remembers about you"}
+        title={!props.memoryInUse ? memoryOff : t("mem.import.fromAssistantHint", "Paste what another assistant remembers about you")}
         onClick={props.onFromAssistant}
       >
-        From another assistant
+        {t("mem.import.fromAssistant", "From another assistant")}
       </button>
       <button
         type="button"
@@ -45,14 +45,17 @@ export function MemoryImportButtons(props: MemoryImportButtonsProps) {
         disabled={!props.memoryInUse || !props.canImportChatGPT}
         title={
           !props.canImportChatGPT
-            ? "File-based conversation import is not connected to this browser host yet. Use From another assistant."
+            ? t(
+                "mem.import.chatgptNotConnected",
+                "File-based conversation import is not connected to this browser host yet. Use From another assistant.",
+              )
             : !props.memoryInUse
-              ? MEMORY_OFF
-              : "Import the conversations of a ChatGPT data export"
+              ? memoryOff
+              : t("mem.import.chatgptHint", "Import the conversations of a ChatGPT data export")
         }
         onClick={props.onChatGPT}
       >
-        ChatGPT export
+        {t("mem.import.chatgptExport", "ChatGPT export")}
       </button>
       {props.canImportFolder && (
         <button
@@ -61,12 +64,17 @@ export function MemoryImportButtons(props: MemoryImportButtonsProps) {
           disabled={!props.folderReady || props.folderBusy}
           title={
             props.folderReady
-              ? "Bring markdown notes (another agent's memory folder, any notes folder) into the memory folder inbox"
-              : "Turn on the memory folder to import notes into it."
+              ? t(
+                  "mem.import.folderHint",
+                  "Bring markdown notes (another agent's memory folder, any notes folder) into the memory folder inbox",
+                )
+              : t("mem.import.folderOff", "Turn on the memory folder to import notes into it.")
           }
           onClick={props.onFolder}
         >
-          {props.importingFolder ? "Importing..." : "Folder of notes"}
+          {props.importingFolder
+            ? t("mem.import.importing", "Importing...")
+            : t("mem.import.folderOfNotes", "Folder of notes")}
         </button>
       )}
     </div>
@@ -88,19 +96,23 @@ export function MemoryImportSection({
   /** The memory folder, where the host has it. */
   repo: MemoryRepoController | null;
 }) {
+  const { t } = useI18n();
   const [panel, setPanel] = useState<"assistant" | "chatgpt" | null>(null);
   const [notice, setNotice] = useState<{ tone: "success"; text: string } | null>(null);
   const imported = () =>
     setNotice({
       tone: "success",
-      text: "Import finished. Imported memories are listed in the Sources tab.",
+      text: t("mem.import.done", "Import finished. Imported memories are listed in the Sources tab."),
     });
   const canImportFolder = Boolean(repo?.canImport) && hasHostMethod("importMemoryRepoFolder");
 
   return (
     <>
       <p className="settings-form-hint">
-        Bring in what other assistants know about you, a ChatGPT export, or a folder of notes.
+        {t(
+          "mem.import.hint",
+          "Bring in what other assistants know about you, a ChatGPT export, or a folder of notes.",
+        )}
       </p>
       <MemoryImportButtons
         memoryInUse={memoryInUse}

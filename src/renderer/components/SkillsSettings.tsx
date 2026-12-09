@@ -3,12 +3,14 @@ import { FolderOpen, RefreshCw, Plus } from "lucide-react";
 import { CustomSkill, SkillParameter } from "../../shared/types";
 import { getEmojiIcon } from "../utils/emoji-icon-map";
 import { announceMessageShortcutsChanged } from "../utils/message-slash-options";
+import { useI18n } from "../i18n";
 
 interface SkillsSettingsProps {
   onSkillSelect?: (skill: CustomSkill) => void;
 }
 
 export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
+  const { t } = useI18n();
   const [skills, setSkills] = useState<CustomSkill[]>([]);
   const [externalSkillDirectories, setExternalSkillDirectories] = useState<string[]>([]);
   const [externalSkillDirectoryInput, setExternalSkillDirectoryInput] = useState("");
@@ -160,7 +162,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
   );
 
   if (loading) {
-    return <div className="settings-loading">Loading skills...</div>;
+    return <div className="settings-loading">{t("settingsx.skills.loading", "Loading skills...")}</div>;
   }
 
   // Edit/Create form
@@ -181,25 +183,24 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
     <div className="skills-settings">
       <div className="settings-section">
         <div className="settings-section-header">
-          <h3>Custom Skills</h3>
+          <h3>{t("settingsx.skills.customTitle", "Custom Skills")}</h3>
           <div className="settings-section-actions">
             <button className="btn-secondary btn-sm" onClick={handleOpenFolder}>
               <FolderOpen size={14} strokeWidth={2} />
-              Open Folder
+              {t("settingsx.skills.openFolder", "Open Folder")}
             </button>
             <button className="btn-secondary btn-sm" onClick={handleReload}>
               <RefreshCw size={14} strokeWidth={2} />
-              Reload
+              {t("settingsx.skills.reload", "Reload")}
             </button>
             <button className="btn-primary btn-sm" onClick={handleCreate}>
               <Plus size={14} strokeWidth={2} />
-              New Skill
+              {t("settingsx.skills.new", "New Skill")}
             </button>
           </div>
         </div>
         <p className="settings-description">
-          Create custom prompt templates for things we do often. Skills are stored as JSON files and
-          can be shared or version controlled.
+          {t("settingsx.skills.customDesc", "Create custom prompt templates for things we do often. Skills are stored as JSON files and can be shared or version controlled.")}
         </p>
         <div className="form-group">
           <label>External Skill Directories</label>

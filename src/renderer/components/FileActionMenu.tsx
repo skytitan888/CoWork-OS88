@@ -4,6 +4,7 @@ import { Copy, ExternalLink, FolderOpen, PanelRight, RefreshCw } from "lucide-re
 import { getSidePanelViewerKind } from "../utils/open-file-in-panel";
 import { useKeepFileCurrent } from "./KeepFileCurrent/keep-file-current-context";
 import "./file-action-menu.css";
+import { useI18n } from "../i18n";
 
 type FileActionMenuState = { path: string; x: number; y: number };
 
@@ -20,6 +21,7 @@ function FileActionMenu({
   onOpenInPanel?: (path: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [position, setPosition] = useState({ top: state.y, left: state.x });
   const { path } = state;
@@ -77,13 +79,13 @@ function FileActionMenu({
       ref={menuRef}
       className="file-action-menu"
       role="menu"
-      aria-label={`Actions for ${path.split(/[\\/]/).pop() || path}`}
+      aria-label={t("views.fileaction.aria", "Actions for {name}", { name: path.split(/[\\\\/]/).pop() || path })}
       style={{ top: position.top, left: position.left }}
     >
       {onOpenInPanel && (
         <button type="button" role="menuitem" onClick={() => run(() => onOpenInPanel(path))}>
           <PanelRight size={14} aria-hidden="true" />
-          {opensInPanel ? "Open in side panel" : "Preview"}
+          {opensInPanel ? t("views.fileaction.openSidePanel", "Open in side panel") : t("views.fileaction.preview", "Preview")}
         </button>
       )}
       <button
@@ -92,7 +94,7 @@ function FileActionMenu({
         onClick={() => run(() => window.electronAPI.openFile(path, workspacePath))}
       >
         <ExternalLink size={14} aria-hidden="true" />
-        Open with default app
+        {t("views.fileaction.defaultApp", "Open with default app")}
       </button>
       <button
         type="button"
@@ -100,12 +102,12 @@ function FileActionMenu({
         onClick={() => run(() => window.electronAPI.showInFinder(path, workspacePath))}
       >
         <FolderOpen size={14} aria-hidden="true" />
-        Show in Finder
+        {t("views.fileaction.finder", "Show in Finder")}
       </button>
       {keepCurrent?.canKeepCurrent(path) && (
         <button type="button" role="menuitem" onClick={() => run(() => keepCurrent.open(path))}>
           <RefreshCw size={14} aria-hidden="true" />
-          {kept ? "Kept current…" : "Keep current…"}
+          {kept ? t("views.fileaction.keptCurrent", "Kept current…") : t("views.fileaction.keepCurrent", "Keep current…")}
         </button>
       )}
       <div className="file-action-menu-separator" role="separator" />
@@ -115,7 +117,7 @@ function FileActionMenu({
         onClick={() => run(() => navigator.clipboard.writeText(path))}
       >
         <Copy size={14} aria-hidden="true" />
-        Copy path
+        {t("views.fileaction.copyPath", "Copy path")}
       </button>
     </div>,
     document.body,

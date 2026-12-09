@@ -10,6 +10,7 @@ import { MCIntelligenceTab } from "./MCIntelligenceTab";
 import { MCOpsTab } from "./MCOpsTab";
 import { MCDetailPanel } from "./MCDetailPanel";
 import { AgentTeamsPanel } from "../AgentTeamsPanel";
+import { useI18n } from "../../i18n";
 
 interface MissionControlPanelProps {
   onOpenTask?: (id: string) => void;
@@ -34,6 +35,7 @@ export function MissionControlPanel({
   agentsLabel,
 }: MissionControlPanelProps) {
   const data = useMissionControlData(initialCompanyId, initialIssueId);
+  const { t } = useI18n(); // subscribe: re-render on UI language switch so getUiCopy picks it up
 
   const {
     loading,
@@ -61,7 +63,7 @@ export function MissionControlPanel({
       <MCTopBar data={data} onOpenAgents={onOpenAgents} agentsLabel={agentsLabel} />
       {!hasHostMethod("getAllHeartbeatStatus") && (
         <p role="status" className="settings-description">
-          This host does not run agent heartbeats. Heartbeat status and controls are unavailable.
+          {t("mc.panel.noHeartbeats", "This host does not run agent heartbeats. Heartbeat status and controls are unavailable.")}
         </p>
       )}
 
@@ -100,7 +102,7 @@ export function MissionControlPanel({
               }}
             >
               <button className="mc-v2-icon-btn" onClick={() => setTeamsOpen(false)}>
-                Close
+                {t("mc.panel.close", "Close")}
               </button>
             </div>
           </div>

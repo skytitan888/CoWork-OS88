@@ -6,6 +6,7 @@ import { PersonalityInstructionsTab } from "./personality/PersonalityInstruction
 import { PersonalityStyleTab } from "./personality/PersonalityStyleTab";
 import { PersonalityAdvancedTab } from "./personality/PersonalityAdvancedTab";
 import { PersonalityMemoryTab } from "./personality/PersonalityMemoryTab";
+import { useI18n } from "../i18n";
 import { PersonalityTasteTab } from "./personality/PersonalityTasteTab";
 
 type TabId =
@@ -27,6 +28,7 @@ export function PersonalitySettings({
   onSettingsChanged,
   onOpenMemoryHub,
 }: PersonalitySettingsProps) {
+  const { t } = useI18n();
   const [config, setConfig] = useState<PersonalityConfigV2 | null>(null);
   const configRef = useRef<PersonalityConfigV2 | null>(null);
   // The response style as loaded: saves send it so main can tell a style the user changed
@@ -150,17 +152,17 @@ export function PersonalitySettings({
   };
 
   if (loading || !config) {
-    return <div className="settings-loading">Loading personality settings...</div>;
+    return <div className="settings-loading">{t("settingsx.personality.loading", "Loading personality settings...")}</div>;
   }
 
   const tabs: { id: TabId; label: string }[] = [
-    { id: "identity", label: "Identity" },
-    { id: "memory", label: "Memory" },
-    { id: "personality", label: "Personality" },
-    { id: "instructions", label: "Instructions" },
-    { id: "style", label: "Style" },
-    { id: "taste", label: "Taste" },
-    { id: "advanced", label: "Advanced" },
+    { id: "identity", label: t("settingsx.personality.tabIdentity", "Identity") },
+    { id: "memory", label: t("settingsx.personality.tabMemory", "Memory") },
+    { id: "personality", label: t("settingsx.personality.tabPersonality", "Personality") },
+    { id: "instructions", label: t("settingsx.personality.tabInstructions", "Instructions") },
+    { id: "style", label: t("settingsx.personality.tabStyle", "Style") },
+    { id: "taste", label: t("settingsx.personality.tabTaste", "Taste") },
+    { id: "advanced", label: t("settingsx.personality.tabAdvanced", "Advanced") },
   ];
 
   return (

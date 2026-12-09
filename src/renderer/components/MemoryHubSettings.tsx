@@ -10,6 +10,7 @@ import { MemorySettingsTab, type MemorySettingsLinkTab } from "./memory/MemorySe
 import type { MemoryHubSource } from "../../shared/memory-hub-types";
 import "./memory/memory-knowledge.css";
 import { hasHostMethod } from "../host/browser-capabilities";
+import { useI18n } from "../i18n";
 
 const DEFAULT_FEATURES: MemoryFeaturesSettings = {
   contextPackInjectionEnabled: true,
@@ -36,6 +37,7 @@ export function MemoryHubSettings(props?: {
   /** Switch the app Settings to another tab (Chronicle lives in Tools). */
   onOpenSettingsTab?: (tab: MemorySettingsLinkTab) => void;
 }) {
+  const { t } = useI18n();
   const [botOrigin] = useState(() => peekBotMemoryContext());
   const [features, setFeatures] = useState<MemoryFeaturesSettings | null>(null);
   const [saving, setSaving] = useState(false);
@@ -158,7 +160,7 @@ export function MemoryHubSettings(props?: {
   if (loading || !features) {
     return (
       <div className="settings-section">
-        <div className="settings-loading">Loading memory settings...</div>
+        <div className="settings-loading">{t("settingsx.memoryhub.loading", "Loading memory settings...")}</div>
       </div>
     );
   }
@@ -171,7 +173,7 @@ export function MemoryHubSettings(props?: {
   // Workspace picker first (it scopes every view below), then the view tabs.
   const hubHeader = (
     <>
-      <h2 className="settings-section-title">Memory</h2>
+      <h2 className="settings-section-title">{t("settingsx.memoryhub.title", "Memory")}</h2>
       {workspaces.length === 0 ? (
         <p className="settings-form-hint">No workspaces found.</p>
       ) : (

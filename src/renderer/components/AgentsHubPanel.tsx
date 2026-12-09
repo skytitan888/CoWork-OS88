@@ -28,7 +28,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { BotGlyph } from "./BotGlyph";
-import { BotsHome, templateMascot, type BotsHomeProps } from "./BotsHome";
+import { BotsHome, localizedTemplateCopy, templateMascot, type BotsHomeProps } from "./BotsHome";
 import { BotMascot } from "./bot-mascot/BotMascot";
 import type {
   AgentTemplate,
@@ -78,6 +78,7 @@ import { resolveBotMascot } from "../../shared/bot-mascots";
 import { hasHostMethod, hasHostMethods } from "../host/browser-capabilities";
 import { scrollBehavior } from "../utils/motion";
 import "./agents-hub-dark.css";
+import { useI18n } from "../i18n";
 
 type SkillLite = {
   id: string;
@@ -630,11 +631,11 @@ export function makeBlankDraft(workspaces: Workspace[]): AgentDraft {
   return {
     workflowBrief: "",
     name: "New Agent",
-    subtitle: "Private in CoWork OS",
+    subtitle: "Private in ThWork OS",
     description: "",
     icon: "🤖",
     color: "#1570ef",
-    systemPrompt: "You are a focused CoWork OS agent.",
+    systemPrompt: "You are a focused ThWork OS agent.",
     operatingNotes: "",
     starterPrompts: [],
     missingConnections: [],
@@ -818,8 +819,8 @@ export function getEffectiveApprovalPreview(
     gatedActions,
     sharedSummary,
     chatgptSummary: autoApproveReadOnly
-      ? "In CoWork OS, the agent can research and gather context on its own, then pause for sensitive follow-through."
-      : "In CoWork OS, the agent will pause more often and rely on explicit approvals before continuing.",
+      ? "In ThWork OS, the agent can research and gather context on its own, then pause for sensitive follow-through."
+      : "In ThWork OS, the agent will pause more often and rely on explicit approvals before continuing.",
     slackSummary: surfaces.includes("slack")
       ? autoApproveReadOnly
         ? "In Slack, the agent can answer quickly from trusted context, but sensitive follow-through still pauses for approval."
@@ -1032,6 +1033,7 @@ export function AgentsHubPanel({
   onOpenSettings,
   onOpenTask,
 }: AgentsHubPanelProps) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -2022,7 +2024,7 @@ export function AgentsHubPanel({
         <div className="agents-toolbar">
           <button className="agents-link-btn" onClick={() => setStudioDraft(null)}>
             <ChevronLeft size={16} />
-            Back to Agents
+            {t("bots.hub.back", "Back to Agents")}
           </button>
           <button className="agents-primary-btn" onClick={handleSaveDraft} disabled={saving}>
             <Save size={16} />
@@ -2124,7 +2126,7 @@ export function AgentsHubPanel({
                   <span>Channels</span>
                   <strong>
                     {(studioDraft.deployment.surfaces || ["chatgpt"])
-                      .map((surface) => (surface === "chatgpt" ? "CoWork OS" : "Slack"))
+                      .map((surface) => (surface === "chatgpt" ? "ThWork OS" : "Slack"))
                       .join(" · ")}
                   </strong>
                   <p>
@@ -2421,7 +2423,7 @@ export function AgentsHubPanel({
                     })
                   }
                 >
-                  Add {label}
+                  {t("bots.hub.add", "Add {label}", { label })}
                 </button>
               ))}
             </div>
@@ -2665,7 +2667,7 @@ export function AgentsHubPanel({
             <h3>Deploy</h3>
             <div className="agents-chip-grid">
               {[
-                { id: "chatgpt", label: "CoWork OS" },
+                { id: "chatgpt", label: "ThWork OS" },
                 { id: "slack", label: "Slack" },
               ].map((surface) => (
                 <button
@@ -2702,7 +2704,7 @@ export function AgentsHubPanel({
             </div>
             <button className="agents-secondary-btn" onClick={handleAddSlackTarget}>
               <MessageSquare size={16} />
-              Add Slack deployment
+              {t("bots.hub.addSlack", "Add Slack deployment")}
             </button>
             <div className="agents-list">
               {studioDraft.channelTargets.map((target) => (
@@ -2785,8 +2787,7 @@ export function AgentsHubPanel({
               ))}
               {studioDraft.channelTargets.length === 0 && (
                 <span className="agents-empty-note">
-                  No Slack deployment configured. Add a workspace/channel to publish replies and
-                  progress where work already happens.
+                  {t("bots.hub.slackEmpty", "No Slack deployment configured. Add a workspace/channel to publish replies and progress where work already happens.")}
                 </span>
               )}
             </div>
@@ -2966,7 +2967,7 @@ export function AgentsHubPanel({
             </label>
             <div className="agents-surface-preview-grid">
               <div className="agents-surface-preview-card">
-                <strong>CoWork OS behavior</strong>
+                <strong>ThWork OS behavior</strong>
                 <p>{approvalPreview.chatgptSummary}</p>
               </div>
               <div className="agents-surface-preview-card">
@@ -3055,7 +3056,7 @@ export function AgentsHubPanel({
                 }
               >
                 <ImageIcon size={16} />
-                Add profile
+                {t("bots.hub.addProfile", "Add profile")}
               </button>
             </div>
             {!canCreateImageProfile ? (
@@ -3154,7 +3155,7 @@ export function AgentsHubPanel({
                 setStudioDraft(makeBlankDraft(workspaces));
               }}
             >
-              Start blank
+              {t("bots.hub.startBlank", "Start blank")}
             </button>
             <button
               className="agents-link-btn agents-create-screen-blank"
@@ -3167,7 +3168,7 @@ export function AgentsHubPanel({
                 }
               }}
             >
-              Skip to builder
+              {t("bots.hub.skipToBuilder", "Skip to builder")}
             </button>
           </div>
         </div>
@@ -3247,7 +3248,7 @@ export function AgentsHubPanel({
                   <BotGlyph size={28} />
                 </div>
                 <div>
-                  <span>{builderPlan.subtitle || "Private in CoWork OS"}</span>
+                  <span>{builderPlan.subtitle || "Private in ThWork OS"}</span>
                   <h2>{builderPlan.name}</h2>
                   <p>{builderPlan.description}</p>
                 </div>
@@ -3364,7 +3365,7 @@ export function AgentsHubPanel({
 
               <div className="agents-builder-plan-actions">
                 <button className="agents-secondary-btn" onClick={handleEditBuilderPlan}>
-                  Edit plan
+                  {t("bots.hub.editPlan", "Edit plan")}
                 </button>
                 <button
                   className="agents-primary-btn"
@@ -3386,6 +3387,7 @@ export function AgentsHubPanel({
             <div className="agents-create-screen-suggestions">
               {quickCreateTemplates.map((template) => {
                 const TemplateGlyph = getTemplateGlyph(template);
+                const copy = localizedTemplateCopy(t, template);
                 return (
                   <button
                     key={template.id}
@@ -3395,8 +3397,8 @@ export function AgentsHubPanel({
                     <span className="agents-create-screen-row-icon">
                       <TemplateGlyph size={18} />
                     </span>
-                    <strong>{template.name}</strong>
-                    <span>{template.description}</span>
+                    <strong>{copy.name}</strong>
+                    <span>{copy.description}</span>
                   </button>
                 );
               })}
@@ -3524,7 +3526,7 @@ export function AgentsHubPanel({
                 disabled={!canEditSelectedAgent}
               >
                 <CalendarDays size={16} />
-                Edit schedule
+                {t("bots.hub.editSchedule", "Edit schedule")}
               </button>
               <button
                 onClick={() => void handlePublishAgent(selectedAgent.id)}
@@ -3575,7 +3577,7 @@ export function AgentsHubPanel({
                     }}
                     disabled={!canEditSelectedAgent}
                   >
-                    Edit agent
+                    {t("bots.hub.editAgent", "Edit agent")}
                   </button>
                   <button
                     role="menuitem"
@@ -3585,7 +3587,7 @@ export function AgentsHubPanel({
                     }}
                     disabled={!canEditSelectedAgent}
                   >
-                    Configure schedule
+                    {t("bots.hub.configureSchedule", "Configure schedule")}
                   </button>
                   {onOpenMissionControl ? (
                     <button
@@ -3595,7 +3597,7 @@ export function AgentsHubPanel({
                         onOpenMissionControl();
                       }}
                     >
-                      Open Mission Control
+                      {t("bots.hub.openMissionControl", "Open Mission Control")}
                     </button>
                   ) : null}
                 </div>
@@ -3631,7 +3633,7 @@ export function AgentsHubPanel({
                 disabled={!canEditSelectedAgent}
               >
                 <Wrench size={16} />
-                Edit agent
+                {t("bots.hub.editAgent", "Edit agent")}
               </button>
             </div>
             {agentRunError ? <p className="agents-agent-action-error">{agentRunError}</p> : null}
@@ -3646,7 +3648,7 @@ export function AgentsHubPanel({
                 disabled={!canEditSelectedAgent}
               >
                 <MessageSquare size={20} />
-                <strong>CoWork OS</strong>
+                <strong>ThWork OS</strong>
                 <span>Edit this agent</span>
               </button>
               {(studio?.deployment?.surfaces || []).includes("slack") && slackTargets[0] ? (
@@ -3766,7 +3768,7 @@ export function AgentsHubPanel({
                   disabled={!canEditSelectedAgent}
                 >
                   <Plus size={15} />
-                  Add tool
+                  {t("bots.hub.addTool", "Add tool")}
                 </button>
                 {toolStatusNote ? (
                   <span className="agents-agent-inline-note">{toolStatusNote}</span>
@@ -3792,7 +3794,7 @@ export function AgentsHubPanel({
                   disabled={!canEditSelectedAgent}
                 >
                   <Plus size={15} />
-                  Add skill
+                  {t("bots.hub.addSkill", "Add skill")}
                 </button>
               </div>
             </div>
@@ -3883,9 +3885,9 @@ export function AgentsHubPanel({
           onClick={() => toggleWorkspaceAgents(!workspaceAgentsOpen)}
         >
           <span>
-            <strong>Workspace agents</strong>
+            <strong>{t("bots.hub.workspaceAgents", "Workspace agents")}</strong>
             <span>
-              Agents you share with a team or deploy to Slack
+              {t("bots.hub.sharedTitle", "Agents you share with a team or deploy to Slack")}
               {loading ? "" : ` · ${visibleAgentCount}`}
             </span>
           </span>
@@ -3953,7 +3955,7 @@ export function AgentsHubPanel({
               <div className="agents-library-header">
                 <div className="agents-row-actions">
                   <button className="agents-secondary-btn" onClick={handleOpenCreateComposer}>
-                    Create agent
+                    {t("bots.hub.createAgent", "Create agent")}
                   </button>
                 </div>
                 <div className="agents-tab-row agents-tab-row-primary agents-directory-tabs">
@@ -4011,7 +4013,7 @@ export function AgentsHubPanel({
                             ) : null}
                             {missingPacks.length > 0 || missingConnectors.length > 0 ? (
                               <span className="agents-template-warning">
-                                Missing setup: {missingPacks.length + missingConnectors.length}
+                                {t("bots.hub.missingSetup", "Missing setup: {count}", { count: missingPacks.length + missingConnectors.length })}
                               </span>
                             ) : null}
                           </div>
@@ -4068,7 +4070,7 @@ export function AgentsHubPanel({
                             </span>
                           ) : (
                             <span className="agents-library-card-count muted">
-                              Stats unavailable
+                              {t("bots.hub.statsUnavailable", "Stats unavailable")}
                             </span>
                           )}
                         </div>

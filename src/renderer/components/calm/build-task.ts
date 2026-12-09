@@ -1,6 +1,7 @@
 import type { Task } from "../../../shared/types";
 import { BUILD_PROMPT_MARKER } from "../../../shared/build-task";
 import type { AccessProfileDefinition } from "../../../shared/access-profiles";
+import { tr } from "../../i18n";
 
 /**
  * Appended to every prompt started from the Build view. It steers the agent
@@ -24,7 +25,10 @@ export function getBuildComputerPolicyIssue(
 ): string | null {
   if (computer === "host") return null;
   return profile.network !== "enabled" || (profile.domainRules?.length ?? 0) > 0
-    ? "Fresh computers need an Access profile with network on and no domain rules. Choose one from the access menu before starting."
+    ? tr(
+        "build.policy.freshComputer",
+        "Fresh computers need an Access profile with network on and no domain rules. Choose one from the access menu before starting.",
+      )
     : null;
 }
 

@@ -10,6 +10,7 @@ import {
   SkillStatusReport,
   SkillStatusEntry,
 } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 const compactNumberFormatter = new Intl.NumberFormat("en", {
   notation: "compact",
@@ -131,6 +132,7 @@ export function SkillHubBrowser({
   onClose,
   initialSelection,
 }: SkillHubBrowserProps) {
+  const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
   const [clawHubQuery, setClawHubQuery] = useState("");
   const [searches, setSearches] = useState<Partial<Record<SkillCatalog, CatalogSearch>>>({});
@@ -710,7 +712,7 @@ export function SkillHubBrowser({
           <div>
             <h4>Browse ClawHub</h4>
             <p className="settings-description">
-              Search live ClawHub skills and install them directly.
+              {t("settingsx.skillhub.searchDesc", "Search live ClawHub skills and install them directly.")}
             </p>
           </div>
         </div>
@@ -747,7 +749,7 @@ export function SkillHubBrowser({
             <div>
               <h4>Top Downloads</h4>
               <p className="settings-description">
-                The 10 most-downloaded public ClawHub skills right now.
+                {t("settingsx.skillhub.topDesc", "The 10 most-downloaded public ClawHub skills right now.")}
               </p>
             </div>
           </div>
@@ -782,7 +784,7 @@ export function SkillHubBrowser({
     return (
       <div className="skillhub-tab">
         <div className="settings-section-header">
-          <h3>Installed Skills</h3>
+          <h3>{t("settingsx.skillhub.installed", "Installed Skills")}</h3>
           <div className="settings-section-actions">
             <button
               className="button-secondary button-small"
@@ -805,7 +807,7 @@ export function SkillHubBrowser({
               <div>
                 <h4>Quarantined Imports</h4>
                 <p className="settings-description">
-                  These skill imports were stored safely and blocked from activation.
+                  {t("settingsx.skillhub.quarantined", "These skill imports were stored safely and blocked from activation.")}
                 </p>
               </div>
             </div>
@@ -946,7 +948,7 @@ export function SkillHubBrowser({
 
   const renderStatusTab = () => {
     if (!skillStatus) {
-      return <div className="settings-empty">Loading skill status...</div>;
+      return <div className="settings-empty">{t("settingsx.skillhub.loadingStatus", "Loading skill status...")}</div>;
     }
     const staleCopies = (skillStatus.shadowedSkills || []).filter(
       (entry) => entry.reason === "stale_bundled_copy",
@@ -1025,7 +1027,7 @@ export function SkillHubBrowser({
   };
 
   if (isLoadingStatus) {
-    return <div className="settings-loading">Loading skills...</div>;
+    return <div className="settings-loading">{t("settingsx.skillhub.loading", "Loading skills...")}</div>;
   }
 
   return (
@@ -1035,7 +1037,7 @@ export function SkillHubBrowser({
           <div>
             <h3>SkillHub</h3>
             <p className="settings-description">
-              Manage curated skills, browse ClawHub, and import third-party skill bundles.
+              {t("settingsx.skillhub.desc", "Manage curated skills, browse ClawHub, and import third-party skill bundles.")}
             </p>
           </div>
           <div className="settings-section-actions">
@@ -1057,8 +1059,7 @@ export function SkillHubBrowser({
 
       {!hasHostMethods("installSkillFromRegistry", "uninstallSkill") && (
         <p className="settings-description" role="status">
-          Browse skills and check their status here. Install, import, remove, or rescan skills in
-          the desktop app.
+          {t("settingsx.skillhub.browseNote", "Browse skills and check their status here. Install, import, remove, or rescan skills in the desktop app.")}
         </p>
       )}
 

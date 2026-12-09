@@ -35,7 +35,9 @@ describe("Sidebar creation controls", () => {
     expect(sessionHandler).toContain("onNewSession();");
     expect(sessionHandler).toContain("onSelectTask(null);");
     expect(sessionHandler).not.toContain("handleAddWorkspace");
-    expect(source).toContain('{ kind: "session", label: "New", onClick: handleNewTask }');
+    expect(source).toContain(
+      '{ kind: "session", label: localize("sidebar.newTask", "New"), onClick: handleNewTask };',
+    );
     expect(source).toMatch(
       /className="sidebar-panel-row sidebar-panel-new"\s+onClick=\{primaryAction.onClick\}/,
     );

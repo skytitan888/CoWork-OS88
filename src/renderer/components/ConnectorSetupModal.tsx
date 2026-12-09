@@ -1,4 +1,5 @@
 import { ModalDialog } from "./ModalDialog";
+import { useI18n } from "../i18n";
 import { useMemo, useState } from "react";
 import { invokeMcpApi } from "../host/browser-mcp-bridge";
 import {
@@ -32,6 +33,7 @@ export function ConnectorSetupModal({
   onClose,
   onSaved,
 }: ConnectorSetupModalProps) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<"oauth" | "manual">("oauth");
   const [saving, setSaving] = useState(false);
   const [oauthBusy, setOauthBusy] = useState(false);
@@ -151,7 +153,7 @@ export function ConnectorSetupModal({
       onSaved();
       onClose();
     } catch (error: Any) {
-      setOauthError(error.message || "Failed to save credentials");
+      setOauthError(error.message || t("views.connsetup.err.saveCredentials", "Failed to save credentials"));
     } finally {
       setSaving(false);
     }
@@ -178,7 +180,7 @@ export function ConnectorSetupModal({
         SALESFORCE_LOGIN_URL: sfLoginUrl,
       });
     } catch (error: Any) {
-      setOauthError(error.message || "Salesforce OAuth failed");
+      setOauthError(error.message || t("views.connsetup.err.salesforce", "Salesforce OAuth failed"));
     } finally {
       setOauthBusy(false);
     }
@@ -206,7 +208,7 @@ export function ConnectorSetupModal({
       }
       setJiraOauthTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
     } catch (error: Any) {
-      setOauthError(error.message || "Jira OAuth failed");
+      setOauthError(error.message || t("views.connsetup.err.jira", "Jira OAuth failed"));
     } finally {
       setOauthBusy(false);
     }
@@ -230,7 +232,7 @@ export function ConnectorSetupModal({
         HUBSPOT_CLIENT_SECRET: hubspotClientSecret,
       });
     } catch (error: Any) {
-      setOauthError(error.message || "HubSpot OAuth failed");
+      setOauthError(error.message || t("views.connsetup.err.hubspot", "HubSpot OAuth failed"));
     } finally {
       setOauthBusy(false);
     }
@@ -258,7 +260,7 @@ export function ConnectorSetupModal({
         ZENDESK_API_TOKEN: "",
       });
     } catch (error: Any) {
-      setOauthError(error.message || "Zendesk OAuth failed");
+      setOauthError(error.message || t("views.connsetup.err.zendesk", "Zendesk OAuth failed"));
     } finally {
       setOauthBusy(false);
     }
@@ -285,7 +287,7 @@ export function ConnectorSetupModal({
         GOOGLE_SCOPES: result.scopes?.join(" ") || "",
       });
     } catch (error: Any) {
-      setOauthError(error.message || "Google OAuth failed");
+      setOauthError(error.message || t("views.connsetup.err.google", "Google OAuth failed"));
     } finally {
       setOauthBusy(false);
     }
@@ -333,7 +335,7 @@ export function ConnectorSetupModal({
 
   const handleJiraOauthSave = async () => {
     if (!jiraOauthTokens || !selectedJiraResource) {
-      setOauthError("Select a Jira site before saving.");
+      setOauthError(t("views.connsetup.jiraSelectSiteError", "Select a Jira site before saving."));
       return;
     }
     const cloudBase = `https://api.atlassian.com/ex/jira/${selectedJiraResource.id}`;
@@ -352,13 +354,13 @@ export function ConnectorSetupModal({
     <div className="mcp-modal-overlay" onClick={onClose}>
       <ModalDialog
         onClose={onClose}
-        aria-label={`${serverName} setup`}
+        aria-label={t("views.connsetup.ariaLabel", "{name} setup", { name: serverName })}
         className="mcp-modal connector-setup-modal"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mcp-modal-header">
           <div className="registry-details-title">
-            <h3>{serverName} Setup</h3>
+            <h3>{t("views.connsetup.title", "{name} Setup", { name: serverName })}</h3>
           </div>
           <button className="mcp-modal-close" onClick={onClose}>
             <svg
@@ -375,7 +377,7 @@ export function ConnectorSetupModal({
         </div>
         <div className="mcp-modal-content">
           <div className="settings-field">
-            <label>Setup Method</label>
+            <label>{t("views.connsetup.setupMethod", "Setup Method")}</label>
             <div className="connector-mode-toggle">
               <button
                 className={`button-small ${mode === "oauth" ? "button-primary" : "button-secondary"}`}
@@ -387,7 +389,7 @@ export function ConnectorSetupModal({
                 className={`button-small ${mode === "manual" ? "button-primary" : "button-secondary"}`}
                 onClick={() => setMode("manual")}
               >
-                Manual Token
+                {t("views.connsetup.manualToken", "Manual Token")}
               </button>
             </div>
           </div>
@@ -395,7 +397,7 @@ export function ConnectorSetupModal({
           {mode === "oauth" && isSalesforce && (
             <>
               <div className="settings-field">
-                <label>Client ID</label>
+                <label>{t("views.connsetup.clientId", "Client ID")}</label>
                 <input
                   className="settings-input"
                   value={sfClientId}
@@ -403,7 +405,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Client Secret</label>
+                <label>{t("views.connsetup.clientSecret", "Client Secret")}</label>
                 <input
                   className="settings-input"
                   type="password"
@@ -412,16 +414,16 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Login URL</label>
+                <label>{t("views.connsetup.loginUrl", "Login URL")}</label>
                 <input
                   className="settings-input"
                   value={sfLoginUrl}
                   onChange={(e) => setSfLoginUrl(e.target.value)}
                 />
-                <p className="settings-hint">Use https://test.salesforce.com for sandbox orgs.</p>
+                <p className="settings-hint">{t("views.connsetup.hint.salesforceSandbox", "Use https://test.salesforce.com for sandbox orgs.")}</p>
               </div>
               <div className="settings-field">
-                <label>Scopes</label>
+                <label>{t("views.connsetup.scopes", "Scopes")}</label>
                 <input
                   className="settings-input"
                   value={sfScopes}
@@ -435,7 +437,7 @@ export function ConnectorSetupModal({
                   onClick={handleSalesforceOAuth}
                   disabled={oauthBusy || !sfClientId || !sfClientSecret}
                 >
-                  {oauthBusy ? "Authorizing..." : "Authorize Salesforce"}
+                  {oauthBusy ? t("views.connsetup.authorizing", "Authorizing...") : t("views.connsetup.authorize", "Authorize {name}", { name: "Salesforce" })}
                 </button>
               </div>
             </>
@@ -444,7 +446,7 @@ export function ConnectorSetupModal({
           {mode === "oauth" && isJira && (
             <>
               <div className="settings-field">
-                <label>Client ID</label>
+                <label>{t("views.connsetup.clientId", "Client ID")}</label>
                 <input
                   className="settings-input"
                   value={jiraClientId}
@@ -452,7 +454,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Client Secret</label>
+                <label>{t("views.connsetup.clientSecret", "Client Secret")}</label>
                 <input
                   className="settings-input"
                   type="password"
@@ -461,7 +463,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Scopes</label>
+                <label>{t("views.connsetup.scopes", "Scopes")}</label>
                 <input
                   className="settings-input"
                   value={jiraScopes}
@@ -475,19 +477,19 @@ export function ConnectorSetupModal({
                   onClick={handleJiraOAuth}
                   disabled={oauthBusy || !jiraClientId || !jiraClientSecret}
                 >
-                  {oauthBusy ? "Authorizing..." : "Authorize Jira"}
+                  {oauthBusy ? t("views.connsetup.authorizing", "Authorizing...") : t("views.connsetup.authorize", "Authorize {name}", { name: "Jira" })}
                 </button>
               </div>
 
               {jiraResources.length > 0 && (
                 <div className="settings-field">
-                  <label>Select Jira Site</label>
+                  <label>{t("views.connsetup.selectJiraSite", "Select Jira Site")}</label>
                   <select
                     className="settings-input"
                     value={selectedJiraResourceId}
                     onChange={(e) => setSelectedJiraResourceId(e.target.value)}
                   >
-                    <option value="">Choose a site</option>
+                    <option value="">{t("views.connsetup.chooseSite", "Choose a site")}</option>
                     {jiraResources.map((resource) => (
                       <option key={resource.id} value={resource.id}>
                         {resource.name} ({resource.url})
@@ -504,7 +506,7 @@ export function ConnectorSetupModal({
                     onClick={handleJiraOauthSave}
                     disabled={!selectedJiraResourceId || saving}
                   >
-                    {saving ? "Saving..." : "Save Jira Connection"}
+                    {saving ? t("views.connsetup.saving", "Saving...") : t("views.connsetup.saveJiraConnection", "Save Jira Connection")}
                   </button>
                 </div>
               )}
@@ -514,7 +516,7 @@ export function ConnectorSetupModal({
           {mode === "oauth" && isHubSpot && (
             <>
               <div className="settings-field">
-                <label>Client ID</label>
+                <label>{t("views.connsetup.clientId", "Client ID")}</label>
                 <input
                   className="settings-input"
                   value={hubspotClientId}
@@ -522,7 +524,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Client Secret</label>
+                <label>{t("views.connsetup.clientSecret", "Client Secret")}</label>
                 <input
                   className="settings-input"
                   type="password"
@@ -531,7 +533,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Scopes</label>
+                <label>{t("views.connsetup.scopes", "Scopes")}</label>
                 <input
                   className="settings-input"
                   value={hubspotScopes}
@@ -545,7 +547,7 @@ export function ConnectorSetupModal({
                   onClick={handleHubSpotOAuth}
                   disabled={oauthBusy || !hubspotClientId || !hubspotClientSecret}
                 >
-                  {oauthBusy ? "Authorizing..." : "Authorize HubSpot"}
+                  {oauthBusy ? t("views.connsetup.authorizing", "Authorizing...") : t("views.connsetup.authorize", "Authorize {name}", { name: "HubSpot" })}
                 </button>
               </div>
             </>
@@ -554,16 +556,16 @@ export function ConnectorSetupModal({
           {mode === "oauth" && isZendesk && (
             <>
               <div className="settings-field">
-                <label>Subdomain</label>
+                <label>{t("views.connsetup.subdomain", "Subdomain")}</label>
                 <input
                   className="settings-input"
                   value={zendeskSubdomain}
                   onChange={(e) => setZendeskSubdomain(e.target.value)}
-                  placeholder="your-company"
+                  placeholder={t("views.connsetup.ph.subdomain", "your-company")}
                 />
               </div>
               <div className="settings-field">
-                <label>Client ID</label>
+                <label>{t("views.connsetup.clientId", "Client ID")}</label>
                 <input
                   className="settings-input"
                   value={zendeskClientId}
@@ -571,7 +573,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Client Secret</label>
+                <label>{t("views.connsetup.clientSecret", "Client Secret")}</label>
                 <input
                   className="settings-input"
                   type="password"
@@ -580,7 +582,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Scopes</label>
+                <label>{t("views.connsetup.scopes", "Scopes")}</label>
                 <input
                   className="settings-input"
                   value={zendeskScopes}
@@ -596,7 +598,7 @@ export function ConnectorSetupModal({
                     oauthBusy || !zendeskClientId || !zendeskClientSecret || !zendeskSubdomain
                   }
                 >
-                  {oauthBusy ? "Authorizing..." : "Authorize Zendesk"}
+                  {oauthBusy ? t("views.connsetup.authorizing", "Authorizing...") : t("views.connsetup.authorize", "Authorize {name}", { name: "Zendesk" })}
                 </button>
               </div>
             </>
@@ -605,7 +607,7 @@ export function ConnectorSetupModal({
           {mode === "oauth" && isGoogle && (
             <>
               <div className="settings-field">
-                <label>Client ID</label>
+                <label>{t("views.connsetup.clientId", "Client ID")}</label>
                 <input
                   className="settings-input"
                   value={googleClientId}
@@ -613,7 +615,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Client Secret</label>
+                <label>{t("views.connsetup.clientSecret", "Client Secret")}</label>
                 <input
                   className="settings-input"
                   type="password"
@@ -654,7 +656,7 @@ export function ConnectorSetupModal({
                   onClick={handleGoogleOAuth}
                   disabled={oauthBusy || !googleClientId || !googleClientSecret}
                 >
-                  {oauthBusy ? "Authorizing..." : `Authorize ${serverName}`}
+                  {oauthBusy ? t("views.connsetup.authorizing", "Authorizing...") : t("views.connsetup.authorize", "Authorize {name}", { name: serverName })}
                 </button>
               </div>
             </>
@@ -663,7 +665,7 @@ export function ConnectorSetupModal({
           {mode === "manual" && isSalesforce && (
             <>
               <div className="settings-field">
-                <label>Instance URL</label>
+                <label>{t("views.connsetup.instanceUrl", "Instance URL")}</label>
                 <input
                   className="settings-input"
                   value={sfInstanceUrl}
@@ -671,7 +673,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Access Token</label>
+                <label>{t("views.connsetup.accessToken", "Access Token")}</label>
                 <textarea
                   className="settings-textarea"
                   rows={3}
@@ -685,7 +687,7 @@ export function ConnectorSetupModal({
                   onClick={handleManualSave}
                   disabled={!sfInstanceUrl || !sfAccessToken || saving}
                 >
-                  {saving ? "Saving..." : "Save Salesforce Credentials"}
+                  {saving ? t("views.connsetup.saving", "Saving...") : t("views.connsetup.saveCredentials", "Save {name} Credentials", { name: "Salesforce" })}
                 </button>
               </div>
             </>
@@ -694,7 +696,7 @@ export function ConnectorSetupModal({
           {mode === "manual" && isJira && (
             <>
               <div className="settings-field">
-                <label>Base URL</label>
+                <label>{t("views.connsetup.baseUrl", "Base URL")}</label>
                 <input
                   className="settings-input"
                   value={jiraBaseUrl}
@@ -702,7 +704,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Email</label>
+                <label>{t("views.connsetup.email", "Email")}</label>
                 <input
                   className="settings-input"
                   value={jiraEmail}
@@ -710,7 +712,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>API Token</label>
+                <label>{t("views.connsetup.apiToken", "API Token")}</label>
                 <textarea
                   className="settings-textarea"
                   rows={3}
@@ -724,7 +726,7 @@ export function ConnectorSetupModal({
                   onClick={handleManualSave}
                   disabled={!jiraBaseUrl || !jiraEmail || !jiraApiToken || saving}
                 >
-                  {saving ? "Saving..." : "Save Jira Credentials"}
+                  {saving ? t("views.connsetup.saving", "Saving...") : t("views.connsetup.saveCredentials", "Save {name} Credentials", { name: "Jira" })}
                 </button>
               </div>
             </>
@@ -733,7 +735,7 @@ export function ConnectorSetupModal({
           {mode === "manual" && isHubSpot && (
             <>
               <div className="settings-field">
-                <label>Access Token</label>
+                <label>{t("views.connsetup.accessToken", "Access Token")}</label>
                 <textarea
                   className="settings-textarea"
                   rows={3}
@@ -747,7 +749,7 @@ export function ConnectorSetupModal({
                   onClick={handleManualSave}
                   disabled={!hubspotAccessToken || saving}
                 >
-                  {saving ? "Saving..." : "Save HubSpot Credentials"}
+                  {saving ? t("views.connsetup.saving", "Saving...") : t("views.connsetup.saveCredentials", "Save {name} Credentials", { name: "HubSpot" })}
                 </button>
               </div>
             </>
@@ -756,16 +758,16 @@ export function ConnectorSetupModal({
           {mode === "manual" && isZendesk && (
             <>
               <div className="settings-field">
-                <label>Subdomain</label>
+                <label>{t("views.connsetup.subdomain", "Subdomain")}</label>
                 <input
                   className="settings-input"
                   value={zendeskSubdomain}
                   onChange={(e) => setZendeskSubdomain(e.target.value)}
-                  placeholder="your-company"
+                  placeholder={t("views.connsetup.ph.subdomain", "your-company")}
                 />
               </div>
               <div className="settings-field">
-                <label>Email</label>
+                <label>{t("views.connsetup.email", "Email")}</label>
                 <input
                   className="settings-input"
                   value={zendeskEmail}
@@ -773,7 +775,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>API Token</label>
+                <label>{t("views.connsetup.apiToken", "API Token")}</label>
                 <textarea
                   className="settings-textarea"
                   rows={3}
@@ -782,7 +784,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Access Token (optional)</label>
+                <label>{t("views.connsetup.accessTokenOptional", "Access Token (optional)")}</label>
                 <textarea
                   className="settings-textarea"
                   rows={3}
@@ -796,7 +798,7 @@ export function ConnectorSetupModal({
                   onClick={handleManualSave}
                   disabled={!zendeskSubdomain || !zendeskEmail || !zendeskApiToken || saving}
                 >
-                  {saving ? "Saving..." : "Save Zendesk Credentials"}
+                  {saving ? t("views.connsetup.saving", "Saving...") : t("views.connsetup.saveCredentials", "Save {name} Credentials", { name: "Zendesk" })}
                 </button>
               </div>
             </>
@@ -805,7 +807,7 @@ export function ConnectorSetupModal({
           {mode === "manual" && isGoogle && (
             <>
               <div className="settings-field">
-                <label>Access Token</label>
+                <label>{t("views.connsetup.accessToken", "Access Token")}</label>
                 <textarea
                   className="settings-textarea"
                   rows={3}
@@ -814,7 +816,7 @@ export function ConnectorSetupModal({
                 />
               </div>
               <div className="settings-field">
-                <label>Refresh Token (optional)</label>
+                <label>{t("views.connsetup.refreshTokenOptional", "Refresh Token (optional)")}</label>
                 <textarea
                   className="settings-textarea"
                   rows={3}
@@ -828,7 +830,7 @@ export function ConnectorSetupModal({
                   onClick={handleManualSave}
                   disabled={!googleAccessToken || saving}
                 >
-                  {saving ? "Saving..." : `Save ${serverName} Credentials`}
+                  {saving ? t("views.connsetup.saving", "Saving...") : t("views.connsetup.saveCredentials", "Save {name} Credentials", { name: serverName })}
                 </button>
               </div>
             </>

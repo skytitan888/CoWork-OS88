@@ -13,6 +13,7 @@ import { useIsCalmTheme } from "../../hooks/useIsCalmTheme";
 import { useInboxUnreadCount } from "../../hooks/useInboxUnreadCount";
 import { useDismissable } from "../calm/useDismissable";
 import { useMenuKeyboard } from "../calm/useMenuKeyboard";
+import { useI18n } from "../../i18n";
 import {
   getSidebarRailLayout,
   getSidebarRailShortcutTargets,
@@ -130,7 +131,8 @@ function RailButton({
   onDragEnd: () => void;
   onKeyboardMove: (delta: -1 | 1) => void;
 }) {
-  const name = destination.label;
+  const { t } = useI18n();
+  const name = t(destination.i18nKey, destination.label);
   return (
     <button
       type="button"
@@ -150,7 +152,7 @@ function RailButton({
       onDrop={onDrop}
       onDragEnd={onDragEnd}
       aria-current={active ? "page" : undefined}
-      aria-label={badge > 0 ? `${name}, ${badge} unread` : name}
+      aria-label={badge > 0 ? `${name}, ${t("rail.unread", "{count} unread", { count: badge })}` : name}
       aria-keyshortcuts={shortcut?.keys}
       data-tooltip={shortcut ? `${name} (${shortcut.label})` : name}
       data-destination={destination.id}
@@ -178,6 +180,7 @@ function SidebarRailComponent({
   initialRailOrder,
 }: SidebarRailProps) {
   const isCalm = useIsCalmTheme();
+  const { t: moreMenuT } = useI18n();
   const isBrowserHost = typeof window !== "undefined" && window.coworkBrowserHost === true;
   const inboxUnreadCount = useInboxUnreadCount(workspaceId);
   const [pinnedIds, setPinnedIds] = useState<SidebarDestinationId[]>(
@@ -338,7 +341,7 @@ function SidebarRailComponent({
             aria-haspopup="menu"
             aria-expanded={moreOpen}
             aria-label="More"
-            data-tooltip={moreOpen ? undefined : "More"}
+            data-tooltip={moreOpen ? undefined : moreMenuT("sidebar.more", "More")}
           >
             <RailItemContent icon={Ellipsis} active={activeIsHiddenInMore} />
           </button>
@@ -346,7 +349,7 @@ function SidebarRailComponent({
             <div
               className="task-item-menu sidebar-workspace-menu sidebar-rail-menu"
               role="menu"
-              aria-label="More destinations"
+              aria-label={moreMenuT("sidebar.moreDestinations", "More destinations")}
             >
               {layout.more.map((destination) => {
                 const Icon = destination.icon;
@@ -363,7 +366,7 @@ function SidebarRailComponent({
                       }}
                     >
                       <Icon size={16} />
-                      <span>{destination.label}</span>
+                      <span>{moreMenuT(destination.i18nKey, destination.label)}</span>
                     </button>
                     <button
                       type="button"
@@ -371,8 +374,14 @@ function SidebarRailComponent({
                       className={`sidebar-rail-pin${pinned ? " pinned" : ""}`}
                       onClick={() => handleTogglePin(destination.id)}
                       aria-checked={pinned}
-                      aria-label={`Pin ${destination.label} to the sidebar`}
-                      title={pinned ? "Unpin from sidebar" : "Pin to sidebar"}
+                      aria-label={moreMenuT("sidebar.pinAction", "Pin {label} to the sidebar", {
+                        label: moreMenuT(destination.i18nKey, destination.label),
+                      })}
+                      title={
+                        pinned
+                          ? moreMenuT("sidebar.unpinFromSidebar", "Unpin from sidebar")
+                          : moreMenuT("sidebar.pinToSidebar", "Pin to sidebar")
+                      }
                     >
                       {pinned ? <PinOff size={14} /> : <Pin size={14} />}
                     </button>
@@ -389,7 +398,7 @@ function SidebarRailComponent({
                     onClick={resetRailOrder}
                   >
                     <RotateCcw size={16} />
-                    <span>Reset sidebar order</span>
+                    <span>{moreMenuT("sidebar.resetOrder", "Reset sidebar order")}</span>
                   </button>
                 </>
               )}

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- ThWork OS App Icon (Light Mode) -->
+  <defs>
+    <linearGradient id="bgGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f0f4f8"/>
+    </linearGradient>
+    <linearGradient id="tGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1565c0"/>
+      <stop offset="100%" stop-color="#4527a0"/>
+    </linearGradient>
+    <filter id="shadowL" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+  
+  <!-- Background: rounded square -->
+  <rect width="128" height="128" rx="28" fill="url(#bgGradL)" filter="url(#shadowL)"/>
+  
+  <!-- Subtle inner border -->
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+  
+  <!-- Main "T" letterform -->
+  <g>
+    <rect x="28" y="32" width="72" height="14" rx="4" fill="url(#tGradL)"/>
+    <rect x="57" y="46" width="14" height="44" rx="4" fill="url(#tGradL)"/>
+  </g>
+  
+  <!-- Agent nodes -->
+  <circle cx="38" cy="88" r="5" fill="#1565c0" opacity="0.8"/>
+  <circle cx="64" cy="96" r="5" fill="#4527a0" opacity="0.8"/>
+  <circle cx="90" cy="88" r="5" fill="#1565c0" opacity="0.8"/>
+  
+  <!-- Connection lines -->
+  <line x1="43" y1="90" x2="59" y2="94" stroke="rgba(21,101,192,0.3)" stroke-width="1.5"/>
+  <line x1="69" y1="94" x2="85" y2="90" stroke="rgba(69,39,160,0.3)" stroke-width="1.5"/>
+  
+  <!-- Brand text -->
+  <text x="64" y="114" text-anchor="middle" font-family="'SF Pro Display', -apple-system, 'Segoe UI', sans-serif" font-weight="600" font-size="11" fill="rgba(0,0,0,0.4)" letter-spacing="2">ThWork</text>
+</svg>

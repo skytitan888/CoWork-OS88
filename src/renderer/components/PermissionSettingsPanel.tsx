@@ -22,6 +22,7 @@ import {
   type AccessProfileId,
 } from "../../shared/access-profiles";
 import type { BuiltinToolsSettings as BuiltinToolsSettingsData } from "../../electron/agent/tools/builtin-settings";
+import { useI18n } from "../i18n";
 
 type RuleDraft = {
   effect: "allow" | "deny" | "ask";
@@ -150,6 +151,7 @@ export function PermissionUnsavedChangesBar({
   onSave: () => void;
   onDiscard: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div
       className={`permission-unsaved-bar${error ? " permission-unsaved-bar--error" : ""}`}
@@ -170,7 +172,7 @@ export function PermissionUnsavedChangesBar({
           onClick={onDiscard}
           disabled={saving}
         >
-          Discard
+          {t("settingsx.permission.discard", "Discard")}
         </button>
         <button
           type="button"
@@ -178,7 +180,7 @@ export function PermissionUnsavedChangesBar({
           onClick={onSave}
           disabled={saving}
         >
-          {saving ? "Saving..." : "Save changes"}
+          {saving ? t("settingsx.permission.saving", "Saving...") : t("settingsx.permission.save", "Save changes")}
         </button>
       </div>
     </div>
@@ -298,6 +300,7 @@ export function detectApprovalExperiencePreset(
 }
 
 export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanelProps) {
+  const { t } = useI18n();
   const fullAccessConfirmation = useFullAccessConfirmation();
   const [settings, setSettings] = useState<PermissionSettingsData>(DEFAULT_SETTINGS);
   // What main last stored or returned; `settings` differing from it means unsaved edits.
@@ -602,18 +605,17 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
   const inheritanceOptions = [...BUILTIN_ACCESS_PROFILES, ...(settings.accessProfiles || [])];
 
   if (loading) {
-    return <div className="settings-loading">Loading permission settings...</div>;
+    return <div className="settings-loading">{t("settingsx.permission.loading", "Loading permission settings...")}</div>;
   }
 
   return (
     <div className="settings-section">
       {fullAccessConfirmation.dialog}
       <div className="settings-section-header">
-        <h3>Permissions</h3>
+        <h3>{t("settingsx.permission.title", "Permissions")}</h3>
       </div>
       <p className="settings-description">
-        Configure task access profiles, the legacy permission fallback, global profile rules, and
-        workspace-local rules for the current workspace.
+        {t("settingsx.permission.desc", "Configure task access profiles, the legacy permission fallback, global profile rules, and workspace-local rules for the current workspace.")}
       </p>
 
       <div className="settings-subsection">
@@ -636,14 +638,14 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
             onClick={() => void applyApprovalPreset("fewer_prompts")}
             disabled={saving || !builtinSettings}
           >
-            Use fewer prompts
+            {t("settingsx.permission.fewerPrompts", "Use fewer prompts")}
           </button>
           <button
             className="button-small button-secondary"
             onClick={() => void applyApprovalPreset("standard")}
             disabled={saving || !builtinSettings}
           >
-            Restore standard prompts
+            {t("settingsx.permission.restoreStandard", "Restore standard prompts")}
           </button>
         </div>
       </div>
@@ -1013,7 +1015,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
               onClick={addCustomProfile}
               disabled={saving}
             >
-              Add custom profile
+              {t("settingsx.permission.addProfile", "Add custom profile")}
             </button>
             <button
               className="button-secondary access-profile-form-submit"
@@ -1200,10 +1202,10 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                 Cancel
               </button>
               <button className="button-secondary" onClick={loadSettings}>
-                Reload
+                {t("settingsx.permission.reload", "Reload")}
               </button>
               <button className="button-primary" onClick={addRule} disabled={!canAddRule}>
-                Add Rule
+                {t("settingsx.permission.addRule", "Add Rule")}
               </button>
             </div>
           </>
@@ -1246,7 +1248,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
               className="button-small button-secondary"
               onClick={() => setWorkspaceRuleRetry((retry) => retry + 1)}
             >
-              Retry workspace rules
+              {t("settingsx.permission.retryRules", "Retry workspace rules")}
             </button>
           </>
         ) : workspaceListing.rules.length === 0 ? (

@@ -1,4 +1,5 @@
 import type { CommandMenuShortcutSpec } from "./command-menu-model";
+import { tr } from "../../i18n";
 
 /**
  * The keyboard shortcuts the app offers, for the command menu's Shortcuts scope and
@@ -308,7 +309,7 @@ const SHORTCUTS: readonly ShortcutDefinition[] = [
 export function buildKeyboardShortcuts(isMac: boolean): CommandMenuShortcutSpec[] {
   return SHORTCUTS.flatMap(({ keys, ...rest }) => {
     const shown = isMac ? keys.mac : keys.other;
-    return shown ? [{ ...rest, keys: shown }] : [];
+    return shown ? [{ ...rest, title: tr(`cmd.kb.${rest.id}`, rest.title), keys: shown }] : [];
   });
 }
 

@@ -39,7 +39,7 @@ describe("Agent settings dialog", () => {
 
   it("calls the setting Seniority and doesn't describe it as a permission", () => {
     const editor = source("../AgentRoleEditor.tsx");
-    expect(editor).toContain("<label>Seniority</label>");
+    expect(editor).toContain('t("bots.role.seniority", "Seniority")');
     expect(editor).not.toContain("Autonomy Level");
     expect(editor).not.toContain("Requires approval for most actions");
     expect(editor).toContain("Seniority isn't a permission.");

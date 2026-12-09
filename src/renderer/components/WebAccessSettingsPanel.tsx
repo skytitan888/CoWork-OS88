@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Globe, Copy, Check, ExternalLink, Link2, LogOut } from "lucide-react";
+import { useI18n } from "../i18n";
 
 interface WebAccessConfig {
   enabled: boolean;
@@ -42,6 +43,7 @@ function secondsLeft(expiresAt: number): number {
 }
 
 export const WebAccessSettingsPanel: React.FC = () => {
+  const { t } = useI18n();
   const [config, setConfig] = useState<WebAccessConfig>({
     enabled: false,
     port: 3847,
@@ -164,7 +166,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
         window as Any
       ).electronAPI.openWebAccessBrowserApp();
       if (result.opened) {
-        setNotice("Opened CoWork OS in your browser.");
+        setNotice("Opened ThWork OS in your browser.");
         return;
       }
       // On this system other local accounts can read the command line a browser starts with.
@@ -207,16 +209,15 @@ export const WebAccessSettingsPanel: React.FC = () => {
     <div className="settings-section">
       <h2 className="settings-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <Globe size={18} />
-        Web Access
+        {t("settingsx.webaccess.title", "Web Access")}
       </h2>
       <p className="settings-description">
-        Use CoWork OS from a web browser. Web Access runs a listener on this computer; turn on the
-        full app to open your workspace, chats, files, Git and terminal in any browser.
+        {t("settingsx.webaccess.desc", "Use ThWork OS from a web browser. Web Access runs a listener on this computer; turn on the full app to open your workspace, chats, files, Git and terminal in any browser.")}
       </p>
 
       <div className="settings-group">
         <div className="settings-section-header">
-          <span className="settings-label">Enable Web Access</span>
+          <span className="settings-label">{t("intg.webaccess.enableLabel", "Enable Web Access")}</span>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -231,7 +232,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
         {config.enabled && (
           <>
             <div className="settings-field">
-              <label>Port</label>
+              <label>{t("intg.webaccess.lblPort", "Port")}</label>
               <input
                 type="number"
                 value={config.port}
@@ -242,7 +243,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
             </div>
 
             <div className="settings-field">
-              <label>Access URL</label>
+              <label>{t("intg.webaccess.lblAccessUrl", "Access URL")}</label>
               <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
                 <code
                   style={{
@@ -263,7 +264,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
 
             {config.token && (
               <div className="settings-field">
-                <label>Access Token</label>
+                <label>{t("intg.webaccess.lblAccessToken", "Access Token")}</label>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <code
                     style={{
@@ -282,7 +283,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
                   </code>
                   <button className="settings-button small" onClick={copyToken}>
                     {copied ? <Check size={12} /> : <Copy size={12} />}
-                    {copied ? "Copied" : "Copy"}
+                    {copied ? t("settingsx.webaccess.copied", "Copied") : t("settingsx.webaccess.copy", "Copy")}
                   </button>
                 </div>
               </div>
@@ -290,9 +291,9 @@ export const WebAccessSettingsPanel: React.FC = () => {
 
             {status && (
               <div className="settings-field">
-                <label>Status</label>
+                <label>{t("intg.webaccess.lblStatus", "Status")}</label>
                 <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
-                  {status.connectedClients} connected client(s)
+                  {t("intg.webaccess.connectedClients", "{count} connected client(s)", { count: status.connectedClients })}
                   {status.startedAt && (
                     <> &middot; Started {new Date(status.startedAt).toLocaleTimeString()}</>
                   )}
@@ -301,7 +302,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
             )}
 
             <div className="settings-section-header">
-              <span className="settings-label">Full app in the browser</span>
+              <span className="settings-label">{t("intg.webaccess.fullApp", "Full app in the browser")}</span>
               <label className="settings-toggle">
                 <input
                   type="checkbox"
@@ -313,7 +314,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
               </label>
             </div>
             <p className="settings-hint">
-              Serves the whole CoWork OS app at <code>/app/</code>. A browser signs in with a
+              Serves the whole ThWork OS app at <code>/app/</code>. A browser signs in with a
               one-use link from this computer, never with a password or the access token.
             </p>
 
@@ -321,7 +322,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
               <>
                 {status?.browserApplication && (
                   <div className="settings-field">
-                    <label>Browser app</label>
+                    <label>{t("intg.webaccess.browserApp", "Browser app")}</label>
                     <div className="web-access-actions">
                       <button
                         type="button"
@@ -330,7 +331,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
                         onClick={() => void openInBrowser()}
                       >
                         <ExternalLink size={12} />
-                        Open in browser
+                        {t("settingsx.webaccess.open", "Open in browser")}
                       </button>
                       <button
                         type="button"
@@ -339,7 +340,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
                         onClick={() => void copyLink()}
                       >
                         <Link2 size={12} />
-                        Copy sign-in link
+                        {t("settingsx.webaccess.copyLink", "Copy sign-in link")}
                       </button>
                       <button
                         type="button"
@@ -348,14 +349,14 @@ export const WebAccessSettingsPanel: React.FC = () => {
                         onClick={() => void signOutAll()}
                       >
                         <LogOut size={12} />
-                        Sign out all browsers
+                        {t("settingsx.webaccess.signOutAll", "Sign out all browsers")}
                       </button>
                     </div>
                     <div className="web-access-app-meta">
                       <code>{appUrl}</code> &middot;{" "}
                       {signedInBrowsers === 1
-                        ? "1 browser signed in"
-                        : `${signedInBrowsers} browsers signed in`}
+                        ? t("intg.webaccess.oneBrowserSignedIn", "1 browser signed in")
+                        : t("intg.webaccess.browsersSignedIn", "{count} browsers signed in", { count: signedInBrowsers })}
                     </div>
                     {notice && (
                       <p className="settings-hint" role="status">
@@ -379,7 +380,7 @@ export const WebAccessSettingsPanel: React.FC = () => {
                 )}
 
                 <div className="settings-field">
-                  <label htmlFor="web-access-public-origin">Public HTTPS address</label>
+                  <label htmlFor="web-access-public-origin">{t("intg.webaccess.publicHttps", "Public HTTPS address")}</label>
                   <input
                     id="web-access-public-origin"
                     type="url"
@@ -408,14 +409,14 @@ export const WebAccessSettingsPanel: React.FC = () => {
 
                 {status?.browserApplication && (
                   <div className="settings-field">
-                    <label>Pairing code</label>
+                    <label>{t("intg.webaccess.pairingCode", "Pairing code")}</label>
                     <div className="web-access-actions">
                       <button
                         type="button"
                         className="settings-button small"
                         onClick={() => void createPairingCode()}
                       >
-                        Generate pairing code
+                        {t("settingsx.webaccess.pairing", "Generate pairing code")}
                       </button>
                     </div>
                     {pairing && (

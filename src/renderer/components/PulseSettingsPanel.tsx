@@ -5,6 +5,7 @@ import type {
   PulsePublicSettings,
   PulseSendOutcome,
 } from "../../shared/pulse";
+import { useI18n } from "../i18n";
 
 function formatDate(value: number | null): string {
   return value ? new Date(value).toLocaleString() : "Never";
@@ -52,6 +53,7 @@ function describeError(code: string | undefined): string {
 }
 
 export function PulseSettingsPanel() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<PulsePublicSettings | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +101,7 @@ export function PulseSettingsPanel() {
     }
   };
 
-  if (!settings) return <div className="settings-loading">Loading CoWork Pulse…</div>;
+  if (!settings) return <div className="settings-loading">{t("settingsx.pulse.loading", "Loading CoWork Pulse…")}</div>;
 
   const deletionPending = settings.deletion.state === "pending";
   const preview = settings.preview;
@@ -112,19 +114,13 @@ export function PulseSettingsPanel() {
       <div className="settings-section">
         <h3>CoWork Pulse</h3>
         <p className="settings-description">
-          Help us understand whether installations reach value and return to useful work. Pulse is
-          off by default and keeps one content-free daily aggregate record per fully consented UTC
-          day; failed or unconfirmed requests may be retried with the same record.
+          {t("settingsx.pulse.desc", "Help us understand whether installations reach value and return to useful work. Pulse is off by default and keeps one content-free daily aggregate record per fully consented UTC day; failed or unconfirmed requests may be retried with the same record.")}
         </p>
         <p className="settings-description">
-          It never sends prompts, responses, file names or contents, commands, URLs, workspace or
-          task IDs, custom tool names, model/provider routes, account data, hostnames, or raw
-          errors.
+          {t("settingsx.pulse.privacy", "It never sends prompts, responses, file names or contents, commands, URLs, workspace or task IDs, custom tool names, model/provider routes, account data, hostnames, or raw errors.")}
         </p>
         <p className="settings-description">
-          Separately, automatic update checks may ask CoWork's update endpoint first, sending only
-          your version, operating-system family, CPU family, and app surface, with no Pulse ID.
-          Checking manually goes directly to GitHub.
+          {t("settingsx.pulse.updateNote", "Separately, automatic update checks may ask CoWork's update endpoint first, sending only your version, operating-system family, CPU family, and app surface, with no Pulse ID. Checking manually goes directly to GitHub.")}
         </p>
         <div className="update-actions">
           {deletionPending ? (
@@ -133,7 +129,7 @@ export function PulseSettingsPanel() {
               disabled={busy}
               onClick={() => void mutate(() => window.electronAPI.deletePulseRemoteData())}
             >
-              Retry remote deletion
+              {t("settingsx.pulse.retryDelete", "Retry remote deletion")}
             </button>
           ) : (
             <button
@@ -143,7 +139,7 @@ export function PulseSettingsPanel() {
                 void mutate(() => window.electronAPI.setPulseEnabled(!settings.enabled))
               }
             >
-              {settings.enabled ? "Turn off Pulse" : "Opt in to Pulse"}
+              {settings.enabled ? t("settingsx.pulse.turnOff", "Turn off Pulse") : t("settingsx.pulse.optIn", "Opt in to Pulse")}
             </button>
           )}
           {settings.enabled && (
@@ -153,7 +149,7 @@ export function PulseSettingsPanel() {
               title={canSend ? undefined : "No eligible day is waiting to be sent"}
               onClick={() => void sendNow()}
             >
-              Send now
+              {t("settingsx.pulse.sendNow", "Send now")}
             </button>
           )}
         </div>
@@ -169,7 +165,7 @@ export function PulseSettingsPanel() {
       </div>
 
       <div className="settings-section">
-        <h3>What would be sent</h3>
+        <h3>{t("settingsx.pulse.whatSent", "What would be sent")}</h3>
         <p className="settings-description">
           {previewHeading(preview)} The deletion credential is encrypted locally and is never
           displayed here.
@@ -182,7 +178,7 @@ export function PulseSettingsPanel() {
       </div>
 
       <div className="settings-section">
-        <h3>Status and control</h3>
+        <h3>{t("settingsx.pulse.statusControl", "Status and control")}</h3>
         <p className="settings-description">
           Consent: {settings.consentState} · Last sent: {formatDate(settings.lastSentAt)} · Last
           error: {settings.lastErrorCode || "None"}
@@ -205,7 +201,7 @@ export function PulseSettingsPanel() {
               }
             }}
           >
-            Rotate installation ID
+            {t("settingsx.pulse.rotate", "Rotate installation ID")}
           </button>
           <button
             className="button-secondary"
@@ -220,7 +216,7 @@ export function PulseSettingsPanel() {
               }
             }}
           >
-            Delete remote Pulse data
+            {t("settingsx.pulse.deleteRemote", "Delete remote Pulse data")}
           </button>
         </div>
       </div>

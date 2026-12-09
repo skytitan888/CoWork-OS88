@@ -1,4 +1,5 @@
 import { WebhookChannelSettings, type WebhookChannelField } from "./WebhookChannelSettings";
+import { useI18n } from "../i18n";
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 
@@ -65,16 +66,15 @@ export function TwilioSmsSettings({
 }: {
   onStatusChange?: (connected: boolean) => void;
 }) {
+  const { t } = useI18n();
   return (
     <WebhookChannelSettings
       channelType="twilio_sms"
-      title="Twilio SMS"
+      title={t("settingsx.twiliosms.title", "Twilio SMS")}
       defaultName="Twilio SMS"
       description={
         <>
-          Sends and receives SMS/MMS through Twilio. Inbound messages and delivery receipts arrive
-          as signed webhooks, so the port below must be reachable at the public HTTPS base URL.
-          Contacts who reply STOP are recorded but never answered.
+          {t("settingsx.twiliosms.desc", "Sends and receives SMS/MMS through Twilio. Inbound messages and delivery receipts arrive as signed webhooks, so the port below must be reachable at the public HTTPS base URL. Contacts who reply STOP are recorded but never answered.")}
         </>
       }
       fields={FIELDS}

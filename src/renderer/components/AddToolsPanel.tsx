@@ -6,6 +6,7 @@ import { invokeMcpApi } from "../host/browser-mcp-bridge";
 import { NATIVE_INTEGRATIONS } from "./native-integration-catalog";
 import { getAddToolsRouteAvailability } from "./add-tools-route-availability";
 import "./add-tools.css";
+import { useI18n } from "../i18n";
 
 export type AddToolsRoute = {
   tab:
@@ -99,7 +100,7 @@ const PATHS: Array<{
   {
     route: { tab: "tools" },
     name: "Built-in tools",
-    description: "Manage tools included with CoWork, including computer use.",
+    description: "Manage tools included with ThWork, including computer use.",
     setup: "Review tool controls and local prerequisites in Built-in Tools.",
   },
 ];
@@ -188,6 +189,7 @@ function missingSkillRequirements(skill: SkillStatusEntry): string | undefined {
 }
 
 export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [installed, setInstalled] = useState<DiscoveryEntry[]>([]);
   const [catalogSearch, setCatalogSearch] = useState<DiscoverySearch | null>(null);
@@ -214,9 +216,9 @@ export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
       ]);
       if (cancelled) return;
       const nextErrors: string[] = [];
-      if (!packs) nextErrors.push("Feature Pack status is unavailable");
-      if (!skills) nextErrors.push("Skill status is unavailable");
-      if (!settings || !statuses) nextErrors.push("MCP connection status is unavailable");
+      if (!packs) nextErrors.push(t("views.addtools.errPackStatus", "Feature Pack status is unavailable"));
+      if (!skills) nextErrors.push(t("views.addtools.errSkillStatus", "Skill status is unavailable"));
+      if (!settings || !statuses) nextErrors.push(t("views.addtools.errMcpStatus", "MCP connection status is unavailable"));
       const entries: DiscoveryEntry[] = [];
       for (const pack of packs ?? []) {
         const attention = Boolean(pack.policyBlocked || pack.state === "error");
@@ -313,10 +315,10 @@ export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
       ]);
       if (cancelled) return;
       const nextErrors: string[] = [];
-      if (!packs) nextErrors.push("Feature Pack registry is unavailable");
-      if (term && !skills) nextErrors.push("Skill Store search is unavailable");
-      if (term && !clawHubSkills) nextErrors.push("ClawHub search is unavailable");
-      if (!registry) nextErrors.push("MCP registry is unavailable");
+      if (!packs) nextErrors.push(t("views.addtools.errPackRegistry", "Feature Pack registry is unavailable"));
+      if (term && !skills) nextErrors.push(t("views.addtools.errSkillSearch", "Skill Store search is unavailable"));
+      if (term && !clawHubSkills) nextErrors.push(t("views.addtools.errClawHub", "ClawHub search is unavailable"));
+      if (!registry) nextErrors.push(t("views.addtools.errMcpRegistry", "MCP registry is unavailable"));
       const entries: DiscoveryEntry[] = [];
       for (const pack of packs?.results ?? []) {
         entries.push({
@@ -407,16 +409,16 @@ export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
     <div className="add-tools-panel">
       <div className="add-tools-header">
         <div>
-          <h2>Add tools</h2>
-          <p>Discover what CoWork can use, then finish setup in the right place.</p>
+          <h2>{t("settingsx.addtools.title", "Add tools")}</h2>
+          <p>{t("views.addtools.subtitle", "Discover what ThWork can use, then finish setup in the right place.")}</p>
         </div>
         <button
           type="button"
           className="add-tools-refresh"
           onClick={() => setRefreshKey((key) => key + 1)}
-          aria-label="Refresh tool status"
+          aria-label={t("views.addtools.refreshAria", "Refresh tool status")}
         >
-          <RefreshCw size={16} /> Refresh
+          <RefreshCw size={16} /> {t("settingsx.addtools.refresh", "Refresh")}
         </button>
       </div>
 
@@ -426,8 +428,8 @@ export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search packs, skills, connectors, channels, and MCP servers"
-          aria-label="Search tools"
+          placeholder={t("views.addtools.searchPlaceholder", "Search packs, skills, connectors, channels, and MCP servers")}
+          aria-label={t("views.addtools.searchAria", "Search tools")}
         />
       </div>
 
@@ -447,9 +449,9 @@ export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
               disabled={availability.kind === "unavailable"}
               title={availability.kind === "unavailable" ? availability.message : undefined}
             >
-              <strong>{path.name}</strong>
-              <span>{path.description}</span>
-              <small>{availability.message || path.setup}</small>
+              <strong>{t(`views.addtools.pathName.${path.route.tab}`, path.name)}</strong>
+              <span>{t(`views.addtools.pathDesc.${path.route.tab}`, path.description)}</span>
+              <small>{availability.message || t(`views.addtools.pathSetup.${path.route.tab}`, path.setup)}</small>
               {availability.kind !== "unavailable" && <ArrowRight size={16} aria-hidden="true" />}
             </button>
           );
@@ -458,22 +460,21 @@ export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
 
       {notices.length > 0 && (
         <div className="add-tools-notice" role="status">
-          {notices.join(". ")}. Open the relevant setup screen or refresh to check again.
+          {notices.join(". ")}{t("views.addtools.noticeSuffix", ". Open the relevant setup screen or refresh to check again.")}
         </div>
       )}
       <div className="add-tools-results-heading">
         <div>
-          <h3>{term ? "Search results" : "Tools to explore"}</h3>
+          <h3>{term ? t("views.addtools.searchResults", "Search results") : t("views.addtools.explore", "Tools to explore")}</h3>
           <p>
-            Labels reflect catalog or setup state. They do not confirm that an action will succeed.
+            {t("views.addtools.resultsNote", "Labels reflect catalog or setup state. They do not confirm that an action will succeed.")}
           </p>
         </div>
-        {loading && <span role="status">Loading…</span>}
+        {loading && <span role="status">{t("views.addtools.loading", "Loading…")}</span>}
       </div>
       {results.length === 0 && !loading ? (
         <p className="add-tools-empty">
-          No results were returned. A catalog may have no matches or its search may be unavailable;
-          open the full catalog to verify.
+          {t("views.addtools.empty", "No results were returned. A catalog may have no matches or its search may be unavailable; open the full catalog to verify.")}
         </p>
       ) : (
         <div className="add-tools-results">
@@ -524,8 +525,8 @@ export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
       <div className="add-tools-permissions">
         <span>
           {window.coworkBrowserHost === true
-            ? "Tool permissions and approvals are managed separately. System & Security settings are available in the desktop app."
-            : "Tool permissions and approvals are managed separately from installation."}
+            ? t("views.addtools.permissionsDesktop", "Tool permissions and approvals are managed separately. System & Security settings are available in the desktop app.")
+            : t("views.addtools.permissions", "Tool permissions and approvals are managed separately from installation.")}
         </span>
         <button
           type="button"
@@ -533,11 +534,11 @@ export function AddToolsPanel({ onNavigate }: AddToolsPanelProps) {
           disabled={window.coworkBrowserHost === true}
           title={
             window.coworkBrowserHost === true
-              ? "System & Security settings are available in the desktop app"
+              ? t("views.addtools.systemTitle", "System & Security settings are available in the desktop app")
               : undefined
           }
         >
-          Review System &amp; Security <ArrowRight size={14} />
+          {t("views.addtools.reviewSystem", "Review System & Security")} <ArrowRight size={14} />
         </button>
       </div>
     </div>

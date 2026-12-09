@@ -15,6 +15,7 @@ import {
 import { ModalDialog } from "../ModalDialog";
 import "../confirm-dialog.css";
 import "./keep-file-current.css";
+import { useI18n } from "../../i18n";
 
 const EVERY_LABEL: Record<KeepCurrentEvery, string> = {
   hourly: "Every hour",
@@ -71,6 +72,7 @@ export function KeepFileCurrentDialog({
   onClose,
   onChanged,
 }: KeepFileCurrentDialogProps) {
+  const { t } = useI18n();
   const titleId = useId();
   const [every, setEvery] = useState<KeepCurrentEvery>(kept?.settings.every ?? "daily");
   const [time, setTime] = useState(kept?.settings.time ?? DEFAULT_KEEP_CURRENT_TIME);
@@ -179,7 +181,7 @@ export function KeepFileCurrentDialog({
             ? kept.enabled
               ? `${describeKeepCurrentEvery(kept.settings)}, the agent updates this file. ${describeLastRun(lastRun)}`
               : `Updating this file is paused in Routines. ${describeLastRun(lastRun)}`
-            : "The agent updates this file on a schedule, the same way it made it. Updates run while CoWork is open."}
+            : "The agent updates this file on a schedule, the same way it made it. Updates run while ThWork is open."}
         </p>
 
         <div className="keep-current-fields">
@@ -306,7 +308,7 @@ export function KeepFileCurrentDialog({
             onClick={() => void save()}
             disabled={busy || !timeValid}
           >
-            {kept ? "Save" : "Keep current"}
+            {kept ? t("keep.current.save","Save") : t("keep.current.keep","Keep current")}
           </button>
         </div>
       </ModalDialog>

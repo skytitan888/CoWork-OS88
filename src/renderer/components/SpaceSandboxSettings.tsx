@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import type { SpaceSandboxConfig, Workspace } from "../../shared/types";
 import { isSpaceRelativePath, isSpaceTemplate } from "../../shared/space-sandbox";
 import "./space-sandbox-settings.css";
+import { useI18n } from "../i18n";
 
 export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) {
+  const { t } = useI18n();
   const selection = useRef(0);
   const [workspace, setWorkspace] = useState<Workspace>();
   const [enabled, setEnabled] = useState(false);
@@ -91,7 +93,7 @@ export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) 
   if (window.coworkBrowserHost === true)
     return (
       <p className="settings-description">
-        Configure SPACE in the desktop app on the host that runs commands.
+        {t("settingsx.spacesandbox.desc", "Configure SPACE in the desktop app on the host that runs commands.")}
       </p>
     );
   if (!workspace || workspace.id !== workspaceId)
@@ -103,9 +105,7 @@ export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) 
   return (
     <div className="settings-section space-sandbox-settings">
       <p className="settings-description">
-        Run this workspace’s code in an isolated Linux environment on your configured SPACE server.
-        Requires administrator setup. Selected input files leave this computer. Other files stay
-        local.
+        {t("settingsx.spacesandbox.enableDesc", "Run this workspace’s code in an isolated Linux environment on your configured SPACE server. Requires administrator setup. Selected input files leave this computer. Other files stay local.")}
       </p>
       <div className="space-sandbox-enable">
         <span>Use SPACE for {workspace.name}</span>
@@ -158,9 +158,7 @@ export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) 
             />
           </label>
           <p className="settings-description">
-            Enter one workspace-relative file per line. Outputs must be new files in existing
-            folders. Each command starts fresh. Network access, background processes, and changes to
-            existing local files are unavailable.
+            {t("settingsx.spacesandbox.filesDesc", "Enter one workspace-relative file per line. Outputs must be new files in existing folders. Each command starts fresh. Network access, background processes, and changes to existing local files are unavailable.")}
           </p>
         </>
       )}
@@ -170,7 +168,7 @@ export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) 
           disabled={saving || (!enabled && workspace.permissions.sandboxType !== "space")}
           onClick={() => void save()}
         >
-          {saving ? "Saving…" : "Save sandbox selection"}
+          {saving ? t("settingsx.spacesandbox.saving", "Saving…") : t("settingsx.spacesandbox.save", "Save sandbox selection")}
         </button>
       </div>
       {message && <p role="status">{message}</p>}

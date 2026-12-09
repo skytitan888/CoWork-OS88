@@ -1,4 +1,5 @@
 import { hasHostMethod } from "../host/browser-capabilities";
+import { tr } from "../i18n";
 import {
   Fragment,
   memo,
@@ -414,11 +415,11 @@ function getCollaborativeAgentStatusKind(task: Task): CollaborativeAgentStatusKi
 }
 
 function getCollaborativeAgentStatusLabel(kind: CollaborativeAgentStatusKind, task: Task): string {
-  if (kind === "completed") return "Done";
-  if (kind === "failed") return task.status === "cancelled" ? "Cancelled" : "Failed";
-  if (kind === "warning") return "Needs review";
-  if (kind === "running") return "Running";
-  return "Pending";
+  if (kind === "completed") return tr("views.rightpanel.status.done", "Done");
+  if (kind === "failed") return task.status === "cancelled" ? tr("views.rightpanel.status.cancelled", "Cancelled") : tr("views.rightpanel.status.failed", "Failed");
+  if (kind === "warning") return tr("views.rightpanel.status.needsReview", "Needs review");
+  if (kind === "running") return tr("views.rightpanel.status.running", "Running");
+  return tr("views.rightpanel.status.pending", "Pending");
 }
 
 function getLatestUsageTotals(events: TaskEvent[]): CollaborativeAgentUsage {
@@ -545,7 +546,7 @@ const CostSection = memo(function CostSection({
       {expanded && (
         <div className="cli-section-content">
           {summary.hasUsage ? (
-            <div className="collab-agents-stat-grid" aria-label="Task cost">
+            <div className="collab-agents-stat-grid" aria-label={tr("views.rightpanel.aria.taskCost", "Task cost")}>
               <div>
                 <span>{finished ? "Total" : "Spent so far"}</span>
                 <strong
@@ -583,7 +584,7 @@ const CostSection = memo(function CostSection({
           {summary.costLimit !== null && summary.hasUsage ? (
             <div
               role="meter"
-              aria-label="Share of cost cap used"
+              aria-label={tr("views.rightpanel.aria.costCapShare", "Share of cost cap used")}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(ratio * 100)}
@@ -1339,7 +1340,7 @@ const FolderSection = memo(
                       type="button"
                       className="cli-file-more"
                       aria-label={`More actions for ${file.path.split("/").pop() || file.path}`}
-                      title="Open with another app, show in Finder…"
+                      title={tr("views.rightpanel.fileMenu.openWith", "Open with another app, show in Finder…")}
                       onClick={(event) => {
                         event.stopPropagation();
                         openFileActionMenuAt(event.currentTarget, file.path);
@@ -1638,7 +1639,7 @@ const ContextSection = memo(
                 <div className="cli-context-group">
                   <div className="cli-context-label">
                     <span className="terminal-only"># tools_used:</span>
-                    <span className="modern-only">Tools used</span>
+                    <span className="modern-only">{tr("views.rightpanel.toolsUsed", "Tools used")}</span>
                   </div>
                   <div className="cli-context-tool-usage-list">
                     {toolUsage.map((tool, index) => (
@@ -1655,7 +1656,7 @@ const ContextSection = memo(
                 <div className="cli-context-group">
                   <div className="cli-context-label">
                     <span className="terminal-only"># files_read:</span>
-                    <span className="modern-only">Files read</span>
+                    <span className="modern-only">{tr("views.rightpanel.filesRead", "Files read")}</span>
                   </div>
                   {/* Same four-row window as Tools used; the rest scroll. */}
                   <div className="cli-context-file-list">
@@ -1792,7 +1793,7 @@ const CollaborativeAgentsSection = memo(
                   <strong>{totals.total} background agents</strong>
                   <span>{statusSummary || "No status yet"}</span>
                 </div>
-                <div className="collab-agents-stat-grid" aria-label="Sub-agent totals">
+                <div className="collab-agents-stat-grid" aria-label={tr("views.rightpanel.aria.subAgentTotals", "Sub-agent totals")}>
                   <div>
                     <span>Runtime</span>
                     <strong>{formatRightPanelDuration(totals.wallDurationMs)}</strong>
@@ -1892,7 +1893,7 @@ const CollaborativeAgentsSection = memo(
                       type="button"
                       className={`collab-agent-summary-row ${row.statusKind}`}
                       onClick={() => openAgent?.(row.task.id)}
-                      title="Open this agent"
+                      title={tr("views.rightpanel.openAgent", "Open this agent")}
                     >
                       {content}
                     </button>
@@ -2706,7 +2707,7 @@ function RightPanelComponent({
   };
 
   const preservedOutputsTooltip =
-    "Completed with preserved outputs. CoWork kept the files and summary it produced, even though some checks or steps did not fully finish.";
+    "Completed with preserved outputs. ThWork kept the files and summary it produced, even though some checks or steps did not fully finish.";
 
   return (
     <div className="right-panel cli-panel">
@@ -2838,7 +2839,7 @@ function RightPanelComponent({
 
       {/* Below the other sections, in the panel's free space. */}
       {task ? (
-        <ComputerUseLiveCard taskId={task.id} agentName={agentContext.agentName || "CoWork"} />
+        <ComputerUseLiveCard taskId={task.id} agentName={agentContext.agentName || "ThWork"} />
       ) : null}
 
       {/* Footer note */}
@@ -2849,7 +2850,7 @@ function RightPanelComponent({
         </span>
         <span className="cli-footer-text">
           <span className="terminal-only">{agentContext.getUiCopy("rightFooterText")}</span>
-          <span className="modern-only">Local work only</span>
+          <span className="modern-only">{tr("views.rightpanel.localWorkOnly", "Local work only")}</span>
         </span>
       </div>
 

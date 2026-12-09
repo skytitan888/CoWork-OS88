@@ -62,7 +62,7 @@ describe("bot details rail", () => {
 describe("bot details rail dismissal", () => {
   it("offers a close control in the rail header", () => {
     expect(railSource).toContain("onClose?: () => void;");
-    expect(railSource).toContain('aria-label="Hide bot details"');
+    expect(railSource).toContain('t("views.botsrail.hide", "Hide bot details")');
   });
 
   it("hides the rail when the shared right panel is collapsed", () => {

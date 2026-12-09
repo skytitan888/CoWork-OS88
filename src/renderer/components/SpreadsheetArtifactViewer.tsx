@@ -33,6 +33,7 @@ import type {
 import { getSpreadsheetFormatLabel } from "../../shared/spreadsheet-formats";
 import { ATTACHED_FILES_LIST_HEADER } from "../../shared/attachment-summary";
 import { useVoiceInput } from "../hooks/useVoiceInput";
+import { tr } from "../i18n";
 import { ModelDropdown } from "./MainContent";
 import { SpreadsheetArtifactCard } from "./SpreadsheetArtifactCard";
 import { FileTypeIcon } from "./FileTypeIcon";
@@ -360,6 +361,7 @@ export function SpreadsheetArtifactViewer({
   onUnsavedChange,
 }: SpreadsheetArtifactViewerProps) {
   const [loading, setLoading] = useState(true);
+  const t = (key: string, fallback: string, params?: Record<string, string | number>) => tr(key, fallback, params);
   const [error, setError] = useState<string | null>(null);
   const [fileData, setFileData] = useState<ViewerData | null>(null);
   const [workbookSession, setWorkbookSession] = useState<SpreadsheetWorkbookSession | null>(null);
@@ -406,7 +408,7 @@ export function SpreadsheetArtifactViewer({
       setVoiceNotice(message);
     },
     onNotConfigured: () => {
-      setVoiceNotice("Voice input is not configured.");
+      setVoiceNotice(t("art.voiceNotConfigured", "Voice input is not configured."));
       onOpenSettings?.("voice");
     },
   });
@@ -433,11 +435,11 @@ export function SpreadsheetArtifactViewer({
       const result = await window.electronAPI.readFileForViewer(filePath, workspacePath);
       if (cancelled) return;
       if (!result.success || !result.data) {
-        setError(result.error || "Failed to load spreadsheet");
+        setError(result.error || t("art.sheet.loadFailed", "Failed to load spreadsheet"));
         return;
       }
       if (result.data.fileType !== "xlsx" && result.data.fileType !== "csv") {
-        setError("File is not a spreadsheet.");
+        setError(t("art.sheet.notSpreadsheet", "File is not a spreadsheet."));
         return;
       }
       setFileData(result.data);
@@ -480,7 +482,7 @@ export function SpreadsheetArtifactViewer({
     loadWorkbook()
       .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load spreadsheet");
+        setError(err instanceof Error ? err.message : t("art.sheet.loadFailed", "Failed to load spreadsheet"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -504,12 +506,12 @@ export function SpreadsheetArtifactViewer({
   }, [preview]);
 
   useEffect(() => {
-    if (saveMessage !== "Copied" && saveMessage !== "Saved") return;
+    if (saveMessage !== t("art.copied", "Copied") && saveMessage !== t("art.saved", "Saved")) return;
     const timeout = window.setTimeout(() => {
       setSaveMessage((current) => (current === saveMessage ? "" : current));
     }, 2200);
     return () => window.clearTimeout(timeout);
-  }, [saveMessage]);
+  }, [saveMessage, t]);
 
   const activeSheet =
     editablePreview?.sheets[activeSheetIndex] || editablePreview?.sheets[0] || null;
@@ -529,7 +531,9 @@ export function SpreadsheetArtifactViewer({
   const visibleRowCount = Math.max(activeSheet?.rowCount || 0, mode === "fullscreen" ? 26 : 18);
   const normalizedSelectedRange = normalizeRange(selectedRange);
   const fullscreenLabel =
-    mode === "fullscreen" ? "Exit full screen" : "Open spreadsheet in full screen";
+    mode === "fullscreen"
+      ? t("art.sheet.exitFullscreen", "Exit full screen")
+      : t("art.sheet.enterFullscreen", "Open spreadsheet in full screen");
   const formatLabel = getSpreadsheetFormatLabel(fileName);
   const activeSheetId =
     workbookSession?.sheets[activeSheetIndex]?.id || workbookSession?.activeSheetId;
@@ -688,16 +692,16 @@ export function SpreadsheetArtifactViewer({
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setSaveMessage("Copied");
+      setSaveMessage(t("art.copied", "Copied"));
     } catch {
-      setSaveMessage("Copy failed");
+      setSaveMessage(t("art.copyFailed", "Copy failed"));
     }
   };
 
   const updateCellValue = (row: number, column: number, value: string) => {
     if (saving) return;
     if (isSpreadsheetReadOnly) {
-      setSaveMessage("Read-only");
+      setSaveMessage(t("art.sheet.readOnly", "Read-only"));
       return;
     }
     const position = { row, column };
@@ -713,7 +717,7 @@ export function SpreadsheetArtifactViewer({
   const startEditing = (position: CellPosition, initialValue?: string) => {
     if (saving) return;
     if (isSpreadsheetReadOnly) {
-      setSaveMessage("Read-only");
+      setSaveMessage(t("art.sheet.readOnly", "Read-only"));
       return;
     }
     const cell = activeSheet?.rows[position.row - 1]?.[position.column - 1] || null;
@@ -754,7 +758,7 @@ export function SpreadsheetArtifactViewer({
   const addRows = (count = 1) => {
     if (saving) return;
     if (isSpreadsheetStructureReadOnly) {
-      setSaveMessage("Structural edits unavailable");
+      setSaveMessage(t("art.sheet.structureUnavailable", "Structural edits unavailable"));
       return;
     }
     if (activeSheetId && activeSheet) {
@@ -779,7 +783,7 @@ export function SpreadsheetArtifactViewer({
   const addColumns = (count = 1) => {
     if (saving) return;
     if (isSpreadsheetStructureReadOnly) {
-      setSaveMessage("Structural edits unavailable");
+      setSaveMessage(t("art.sheet.structureUnavailable", "Structural edits unavailable"));
       return;
     }
     if ((activeSheet?.columnCount || 0) >= MAX_EDITABLE_COLUMNS) return;
@@ -806,7 +810,7 @@ export function SpreadsheetArtifactViewer({
   const pasteTabularData = (text: string) => {
     if (saving) return;
     if (isSpreadsheetReadOnly) {
-      setSaveMessage("Read-only");
+      setSaveMessage(t("art.sheet.readOnly", "Read-only"));
       return;
     }
     if (!selectedCell || !text.trim()) return;
@@ -923,7 +927,7 @@ export function SpreadsheetArtifactViewer({
   const handleSave = async () => {
     if (!editablePreview || saving) return;
     if (isSpreadsheetReadOnly) {
-      setSaveMessage("Read-only");
+      setSaveMessage(t("art.sheet.readOnly", "Read-only"));
       return;
     }
     let previewToSave = editablePreview;
@@ -955,7 +959,7 @@ export function SpreadsheetArtifactViewer({
               setWorkbookSession(null);
               currentSession = null;
             } else {
-              setSaveMessage(applyResult.error || "Save failed");
+              setSaveMessage(applyResult.error || t("art.saveFailed", "Save failed"));
               return;
             }
           } else {
@@ -975,7 +979,7 @@ export function SpreadsheetArtifactViewer({
             if (saveResult.error === "Spreadsheet session not found") {
               setWorkbookSession(null);
             } else {
-              setSaveMessage(saveResult.error || "Save failed");
+              setSaveMessage(saveResult.error || t("art.saveFailed", "Save failed"));
               return;
             }
           } else {
@@ -993,7 +997,7 @@ export function SpreadsheetArtifactViewer({
             }
             setPendingPatches([]);
             setDirty(false);
-            setSaveMessage("Saved");
+            setSaveMessage(t("art.saved", "Saved"));
             return;
           }
         }
@@ -1004,16 +1008,16 @@ export function SpreadsheetArtifactViewer({
         preview: previewToSave,
       });
       if (!result.success || !result.data) {
-        setSaveMessage(result.error || "Save failed");
+        setSaveMessage(result.error || t("art.saveFailed", "Save failed"));
         return;
       }
       setFileData(result.data);
       setEditablePreview(result.data.spreadsheetPreview || previewToSave);
       setPendingPatches([]);
       setDirty(false);
-      setSaveMessage("Saved");
+      setSaveMessage(t("art.saved", "Saved"));
     } catch (err: unknown) {
-      setSaveMessage(err instanceof Error ? err.message : "Save failed");
+      setSaveMessage(err instanceof Error ? err.message : t("art.saveFailed", "Save failed"));
     } finally {
       setSaving(false);
     }
@@ -1032,7 +1036,7 @@ export function SpreadsheetArtifactViewer({
         })),
       ]);
     } catch {
-      setAttachmentError("Failed to add attachments. Please try again.");
+      setAttachmentError(t("art.sheet.attachFailed", "Failed to add attachments. Please try again."));
     }
   }, [workspacePath]);
 
@@ -1126,7 +1130,7 @@ export function SpreadsheetArtifactViewer({
         current.filter((attachment) => !submittedAttachments.includes(attachment)),
       );
     } catch {
-      setAttachmentError("Failed to send message. Please try again.");
+      setAttachmentError(t("art.sheet.sendFailed", "Failed to send message. Please try again."));
     } finally {
       setFullscreenSending(false);
     }
@@ -1162,7 +1166,7 @@ export function SpreadsheetArtifactViewer({
               onClose,
             })
           }
-          title="Close spreadsheet"
+          title={t("art.sheet.close", "Close spreadsheet")}
         >
           <X size={17} />
         </button>
@@ -1170,7 +1174,7 @@ export function SpreadsheetArtifactViewer({
 
       <div className="spreadsheet-viewer-titlebar">
         <div className="spreadsheet-viewer-format">{formatLabel}</div>
-        <label className="spreadsheet-viewer-zoom" title="Zoom">
+        <label className="spreadsheet-viewer-zoom" title={t("art.zoom", "Zoom")}>
           <select
             value={zoom}
             onChange={(event) => {
@@ -1190,9 +1194,13 @@ export function SpreadsheetArtifactViewer({
           className="spreadsheet-viewer-tool-btn"
           onClick={() => addRows(1)}
           disabled={saving || isSpreadsheetStructureReadOnly}
-          title={isSpreadsheetStructureReadOnly ? "Structural edits unavailable" : "Add row"}
+          title={
+            isSpreadsheetStructureReadOnly
+              ? t("art.sheet.structureUnavailable", "Structural edits unavailable")
+              : t("art.sheet.addRows", "Add row")
+          }
         >
-          + Row
+          {t("art.sheet.addRowBtn", "+ Row")}
         </button>
         <button
           type="button"
@@ -1203,19 +1211,23 @@ export function SpreadsheetArtifactViewer({
             isSpreadsheetStructureReadOnly ||
             (activeSheet?.columnCount || 0) >= MAX_EDITABLE_COLUMNS
           }
-          title={isSpreadsheetStructureReadOnly ? "Structural edits unavailable" : "Add column"}
+          title={
+            isSpreadsheetStructureReadOnly
+              ? t("art.sheet.structureUnavailable", "Structural edits unavailable")
+              : t("art.sheet.addColumns", "Add column")
+          }
         >
-          + Col
+          {t("art.sheet.addColumnBtn", "+ Col")}
         </button>
         <button
           type="button"
           className="spreadsheet-viewer-tool-btn"
           onClick={() => void copySelectionToClipboard()}
           disabled={!normalizedSelectedRange}
-          title="Copy selected cells"
+          title={t("art.sheet.copyCells", "Copy selected cells")}
         >
           <Copy size={14} />
-          Copy
+          {t("art.copy", "Copy")}
         </button>
         <button
           type="button"
@@ -1225,10 +1237,14 @@ export function SpreadsheetArtifactViewer({
           }}
           onClick={handleSave}
           disabled={isSpreadsheetReadOnly || (!dirty && !editingCell) || saving || !editablePreview}
-          title={isSpreadsheetReadOnly ? "This workbook is read-only" : "Save workbook"}
+          title={
+            isSpreadsheetReadOnly
+              ? t("art.sheet.readOnlyWorkbook", "This workbook is read-only")
+              : t("art.sheet.saveWorkbook", "Save workbook")
+          }
         >
           <Save size={15} />
-          {saving ? "Saving…" : "Save"}
+          {saving ? t("art.saving", "Saving…") : t("art.save", "Save")}
         </button>
         {saveMessage && <div className="spreadsheet-viewer-save-message">{saveMessage}</div>}
       </div>
@@ -1254,7 +1270,7 @@ export function SpreadsheetArtifactViewer({
 
       {pendingFormulaResults && (
         <div className="spreadsheet-viewer-calculation-notice" role="status">
-          Save to recalculate formulas
+          {t("art.sheet.recalcNote", "Save to recalculate formulas")}
         </div>
       )}
 
@@ -1296,11 +1312,11 @@ export function SpreadsheetArtifactViewer({
         }}
       >
         {loading ? (
-          <div className="spreadsheet-viewer-state">Loading spreadsheet...</div>
+          <div className="spreadsheet-viewer-state">{t("art.sheet.loading", "Loading spreadsheet...")}</div>
         ) : error ? (
           <div className="spreadsheet-viewer-state spreadsheet-viewer-error">{error}</div>
         ) : !activeSheet ? (
-          <div className="spreadsheet-viewer-state">No sheet data available.</div>
+          <div className="spreadsheet-viewer-state">{t("art.sheet.noSheetData", "No sheet data available.")}</div>
         ) : (
           <table
             className="spreadsheet-viewer-grid"
@@ -1311,7 +1327,7 @@ export function SpreadsheetArtifactViewer({
                 <th
                   className="spreadsheet-viewer-corner"
                   onClick={selectAllVisibleSheet}
-                  title="Select all cells"
+                  title={t("art.sheet.selectAll", "Select all cells")}
                 />
                 {Array.from({ length: visibleColumnCount }, (_, columnIndex) => (
                   <th
@@ -1329,7 +1345,9 @@ export function SpreadsheetArtifactViewer({
                       minWidth: `${Math.max(64, (activeSheet.columnWidths[columnIndex] || 10) * 8) * zoomScale}px`,
                     }}
                     onClick={() => selectColumn(columnIndex + 1)}
-                    title={`Select column ${spreadsheetColumnLetter(columnIndex)}`}
+                    title={t("art.sheet.selectColumn", "Select column {name}", {
+                      name: spreadsheetColumnLetter(columnIndex),
+                    })}
                   >
                     {spreadsheetColumnLetter(columnIndex)}
                   </th>
@@ -1352,7 +1370,7 @@ export function SpreadsheetArtifactViewer({
                           : "spreadsheet-viewer-row-header"
                       }
                       onClick={() => selectRow(rowIndex + 1)}
-                      title={`Select row ${rowIndex + 1}`}
+                      title={t("art.sheet.selectRow", "Select row {name}", { name: rowIndex + 1 })}
                     >
                       {rowIndex + 1}
                     </th>
@@ -1401,9 +1419,15 @@ export function SpreadsheetArtifactViewer({
                           }
                           title={
                             dirty && cell?.formula
-                              ? `=${cell.formula} (result pending; save to recalculate)`
+                              ? `=${cell.formula} (${t(
+                                  "art.sheet.formulaResultPending",
+                                  "result pending; save to recalculate",
+                                )})`
                               : cell?.formulaPending
-                                ? `=${cell.formula} (no saved result; Excel calculates it when the file is opened)`
+                                ? `=${cell.formula} (${t(
+                                    "art.sheet.formulaNoSavedResult",
+                                    "no saved result; Excel calculates it when the file is opened",
+                                  )})`
                                 : cell?.formula
                                   ? `=${cell.formula}`
                                   : cell?.value
@@ -1517,14 +1541,16 @@ export function SpreadsheetArtifactViewer({
             {pointedRange && activeSheet && (
               <div className="spreadsheet-viewer-pointer">
                 <span>
-                  Asking about {activeSheet.name}!{spreadsheetRangeAddress(pointedRange)}
+                  {t("art.sheet.askingAbout", "Asking about {name}", {
+                    name: `${activeSheet.name}!${spreadsheetRangeAddress(pointedRange)}`,
+                  })}
                 </span>
                 <button
                   type="button"
                   className="spreadsheet-viewer-pointer-clear"
                   onClick={() => setSelectionPointed(false)}
-                  aria-label="Don't point at these cells"
-                  title="Don't point at these cells"
+                  aria-label={t("art.sheet.dontPoint", "Don't point at these cells")}
+                  title={t("art.sheet.dontPoint", "Don't point at these cells")}
                 >
                   <X size={12} aria-hidden="true" />
                 </button>
@@ -1553,8 +1579,8 @@ export function SpreadsheetArtifactViewer({
                 <button
                   type="button"
                   className="attachment-btn attachment-btn-left"
-                  title="Attach files"
-                  aria-label="Attach files"
+                  title={t("art.attachFiles", "Attach files")}
+                  aria-label={t("art.attachFiles", "Attach files")}
                   onClick={() => void handleAttachFiles()}
                   disabled={fullscreenSending}
                 >
@@ -1563,7 +1589,7 @@ export function SpreadsheetArtifactViewer({
                 <div className="mention-autocomplete-wrapper">
                   <textarea
                     className="input-field input-textarea"
-                    placeholder="Ask for follow-up changes"
+                    placeholder={t("art.doc.followUpPlaceholder", "Ask for follow-up changes")}
                     value={fullscreenMessage}
                     readOnly={fullscreenSending}
                     rows={1}
@@ -1600,10 +1626,10 @@ export function SpreadsheetArtifactViewer({
                     className={`voice-input-btn ${voiceInput.state}`}
                     title={
                       voiceInput.state === "idle"
-                        ? "Start voice input"
+                        ? t("art.voiceStart", "Start voice input")
                         : voiceInput.state === "recording"
-                          ? "Stop recording"
-                          : "Processing..."
+                          ? t("art.voiceStop", "Stop recording")
+                          : t("art.voiceProcessing", "Processing...")
                     }
                     onClick={() => void voiceInput.toggleRecording()}
                     disabled={voiceInput.state === "processing" || fullscreenSending}
@@ -1641,7 +1667,7 @@ export function SpreadsheetArtifactViewer({
                       (!fullscreenMessage.trim() && fullscreenAttachments.length === 0) ||
                       fullscreenSending
                     }
-                    title="Send message"
+                    title={t("art.sendMessage", "Send message")}
                   >
                     <ArrowUp size={16} aria-hidden="true" />
                   </button>
@@ -1649,9 +1675,11 @@ export function SpreadsheetArtifactViewer({
               </div>
             </div>
             <div className="input-below-actions spreadsheet-viewer-composer-actions">
-              <span className="input-status-workspace">Work in a folder</span>
-              <span className="input-status-mode">Execute</span>
-              <span className="input-status-mode">Auto</span>
+              <span className="input-status-workspace">
+                {t("art.workInFolder", "Work in a folder")}
+              </span>
+              <span className="input-status-mode">{t("art.modeExecute", "Execute")}</span>
+              <span className="input-status-mode">{t("art.modeAuto", "Auto")}</span>
             </div>
           </div>
         </div>

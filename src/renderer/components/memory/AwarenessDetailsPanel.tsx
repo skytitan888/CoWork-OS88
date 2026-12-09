@@ -8,6 +8,7 @@ import type {
 import { hasHostMethods, isBrowserHost } from "../../host/browser-capabilities";
 import { parseAwarenessTtlMinutes } from "./memory-settings-model";
 import { SettingsBadge } from "./SettingsRow";
+import { useI18n } from "../../i18n";
 
 type SourcePolicy = AwarenessConfig["sources"][AwarenessSource];
 
@@ -62,12 +63,13 @@ function TtlField(props: {
 
 const POLICY_COLUMNS: ReadonlyArray<{
   key: "enabled" | "allowPromotion" | "allowPromptInjection" | "allowHeartbeat";
+  labelKey: string;
   label: string;
 }> = [
-  { key: "enabled", label: "Enabled" },
-  { key: "allowPromotion", label: "Promote to beliefs" },
-  { key: "allowPromptInjection", label: "Inject into prompts" },
-  { key: "allowHeartbeat", label: "Use for heartbeat" },
+  { key: "enabled", labelKey: "mem.awareness.enabled", label: "Enabled" },
+  { key: "allowPromotion", labelKey: "mem.awareness.promote", label: "Promote to beliefs" },
+  { key: "allowPromptInjection", labelKey: "mem.awareness.inject", label: "Inject into prompts" },
+  { key: "allowHeartbeat", labelKey: "mem.awareness.heartbeat", label: "Use for heartbeat" },
 ];
 
 /**
@@ -87,6 +89,7 @@ export function AwarenessDetailsPanel({
   onUpdateAwarenessSource: (source: AwarenessSource, updates: Partial<SourcePolicy>) => void;
   onError: (message: string) => void;
 }) {
+  const { t } = useI18n();
   const [beliefs, setBeliefs] = useState<AwarenessBelief[]>([]);
   const [summary, setSummary] = useState<AwarenessSummary | null>(null);
   const alive = useRef(true);
@@ -112,7 +115,8 @@ export function AwarenessDetailsPanel({
       setBeliefs(nextBeliefs);
       setSummary(nextSummary);
     } catch (error) {
-      if (alive.current) report.current(errorText(error, "Failed to load awareness state."));
+      if (alive.current)
+        report.current(errorText(error, "Failed to load awareness state."));
     }
   }, [workspaceId, canReadAwareness]);
 
@@ -126,7 +130,8 @@ export function AwarenessDetailsPanel({
       await window.electronAPI.updateAwarenessBelief(belief.id, patch);
       await refreshAwareness();
     } catch (error) {
-      if (alive.current) report.current(errorText(error, "Failed to update awareness belief."));
+      if (alive.current)
+        report.current(errorText(error, "Failed to update awareness belief."));
     }
   };
 
@@ -135,7 +140,8 @@ export function AwarenessDetailsPanel({
       await window.electronAPI.deleteAwarenessBelief(beliefId);
       await refreshAwareness();
     } catch (error) {
-      if (alive.current) report.current(errorText(error, "Failed to delete awareness belief."));
+      if (alive.current)
+        report.current(errorText(error, "Failed to delete awareness belief."));
     }
   };
 
@@ -144,20 +150,25 @@ export function AwarenessDetailsPanel({
       {awarenessConfig && (
         <>
           <p className="settings-form-hint">
-            Which local signals CoWork may observe, promote into beliefs, add to prompts and use for
-            heartbeats (all workspaces).
+            {t(
+              "mem.awareness.hint",
+              "Which local signals ThWork may observe, promote into beliefs, add to prompts and use for heartbeats (all workspaces).",
+            )}
             {isBrowserHost()
-              ? " These apply to your host; device signals are collected only while its collectors run."
+              ? t(
+                  "mem.awareness.browserNote",
+                  " These apply to your host; device signals are collected only while its collectors run.",
+                )
               : ""}
           </p>
           <div className="awareness-grid">
             <div className="awareness-grid-header">
-              <div>Source</div>
-              <div>Enabled</div>
-              <div>Promote</div>
-              <div>Inject</div>
-              <div>Heartbeat</div>
-              <div>TTL (min)</div>
+              <div>{t("mem.awareness.source", "Source")}</div>
+              <div>{t("mem.awareness.enabled", "Enabled")}</div>
+              <div>{t("mem.awareness.promote", "Promote")}</div>
+              <div>{t("mem.awareness.inject", "Inject")}</div>
+              <div>{t("mem.awareness.heartbeat", "Heartbeat")}</div>
+              <div>{t("mem.awareness.ttl", "TTL (min)")}</div>
             </div>
             {(
               Object.entries(awarenessConfig.sources) as Array<[AwarenessSource, SourcePolicy]>
@@ -165,11 +176,15 @@ export function AwarenessDetailsPanel({
               <div key={source} className="awareness-grid-row">
                 <div className="memory-hub-section-title">{source}</div>
                 {POLICY_COLUMNS.map((column) => (
-                  <label key={column.key} className="settings-toggle" title={column.label}>
+                  <label
+                    key={column.key}
+                    className="settings-toggle"
+                    title={t(column.labelKey, column.label)}
+                  >
                     <input
                       type="checkbox"
                       role="switch"
-                      aria-label={`${source}: ${column.label}`}
+                      aria-label={`${source}: ${t(column.labelKey, column.label)}`}
                       checked={policy[column.key]}
                       onChange={(event) =>
                         onUpdateAwarenessSource(source, { [column.key]: event.target.checked })
@@ -191,12 +206,19 @@ export function AwarenessDetailsPanel({
 
           <div className="memory-settings-card-grid">
             <div className="memory-settings-card">
-              <div className="memory-hub-section-title">What CoWork believes</div>
+              <div className="memory-hub-section-title">
+                {t("mem.awareness.beliefs", "What ThWork believes")}
+              </div>
               <p className="settings-form-hint">
-                Beliefs formed from conversations and local context in this workspace.
+                {t(
+                  "mem.awareness.beliefsHint",
+                  "Beliefs formed from conversations and local context in this workspace.",
+                )}
               </p>
               {beliefs.length === 0 ? (
-                <div className="settings-empty">No beliefs yet for this workspace.</div>
+                <div className="settings-empty">
+                  {t("mem.awareness.noBeliefs", "No beliefs yet for this workspace.")}
+                </div>
               ) : (
                 <div className="memory-hub-column">
                   {beliefs.slice(0, 12).map((belief) => (
@@ -204,15 +226,19 @@ export function AwarenessDetailsPanel({
                       <div className="memory-hub-row-center">
                         <div className="memory-hub-primary-label">{belief.subject}</div>
                         <SettingsBadge
-                          tone={belief.promotionStatus === "confirmed" ? "success" : "neutral"}
+                          tone={
+                            belief.promotionStatus === "confirmed" ? "success" : "neutral"
+                          }
                         >
                           {belief.promotionStatus}
                         </SettingsBadge>
                       </div>
                       <div className="memory-hub-text-block-primary">{belief.value}</div>
                       <div className="memory-hub-caption">
-                        {belief.beliefType} · confidence {formatConfidence(belief.confidence)} ·
-                        source {belief.source}
+                        {belief.beliefType} ·{" "}
+                        {t("mem.awareness.confidence", "confidence")}{" "}
+                        {formatConfidence(belief.confidence)} ·{" "}
+                        {t("mem.awareness.source", "source")} {belief.source}
                       </div>
                       <div className="memory-hub-chip-row">
                         <button
@@ -225,7 +251,7 @@ export function AwarenessDetailsPanel({
                             })
                           }
                         >
-                          Confirm
+                          {t("mem.awareness.confirm", "Confirm")}
                         </button>
                         <button
                           type="button"
@@ -236,14 +262,14 @@ export function AwarenessDetailsPanel({
                             })
                           }
                         >
-                          Lower confidence
+                          {t("mem.awareness.lowerConf", "Lower confidence")}
                         </button>
                         <button
                           type="button"
                           className="settings-button small"
                           onClick={() => void deleteBelief(belief.id)}
                         >
-                          Forget
+                          {t("mem.awareness.forget", "Forget")}
                         </button>
                       </div>
                     </div>
@@ -253,15 +279,23 @@ export function AwarenessDetailsPanel({
             </div>
 
             <div className="memory-settings-card">
-              <div className="memory-hub-section-title">Current awareness</div>
+              <div className="memory-hub-section-title">
+                {t("mem.awareness.currentAwareness", "Current awareness")}
+              </div>
               <p className="settings-form-hint">
-                Focus, high-signal changes and due-soon items right now.
+                {t(
+                  "mem.awareness.currentHint",
+                  "Focus, high-signal changes and due-soon items right now.",
+                )}
               </p>
               <div className="memory-hub-inline-primary">
-                <strong>Current focus:</strong> {summary?.currentFocus || "Unknown"}
+                <strong>{t("mem.awareness.currentFocus", "Current focus:")}</strong>{" "}
+                {summary?.currentFocus || t("mem.awareness.unknown", "Unknown")}
               </div>
               <div className="memory-hub-top-gap">
-                <div className="memory-hub-primary-label">What matters now</div>
+                <div className="memory-hub-primary-label">
+                  {t("mem.awareness.mattersNow", "What matters now")}
+                </div>
                 {(summary?.whatMattersNow || []).slice(0, 5).map((item) => (
                   <div key={item.id} className="memory-hub-text-block">
                     <div className="memory-hub-text-primary">{item.title}</div>
@@ -271,11 +305,15 @@ export function AwarenessDetailsPanel({
                   </div>
                 ))}
                 {(summary?.whatMattersNow || []).length === 0 && (
-                  <p className="settings-form-hint">No current high-signal awareness items.</p>
+                  <p className="settings-form-hint">
+                    {t("mem.awareness.noMatters", "No current high-signal awareness items.")}
+                  </p>
                 )}
               </div>
               <div className="memory-hub-top-gap-md">
-                <div className="memory-hub-primary-label">Due soon</div>
+                <div className="memory-hub-primary-label">
+                  {t("mem.awareness.dueSoon", "Due soon")}
+                </div>
                 {(summary?.dueSoon || []).slice(0, 5).map((item) => (
                   <div key={item.id} className="memory-hub-text-block">
                     <div className="memory-hub-text-primary">{item.title}</div>
@@ -285,7 +323,9 @@ export function AwarenessDetailsPanel({
                   </div>
                 ))}
                 {(summary?.dueSoon || []).length === 0 && (
-                  <p className="settings-form-hint">No due-soon signals right now.</p>
+                  <p className="settings-form-hint">
+                    {t("mem.awareness.noDueSoon", "No due-soon signals right now.")}
+                  </p>
                 )}
               </div>
             </div>

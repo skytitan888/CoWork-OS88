@@ -5,8 +5,10 @@ import {
   MAX_QUEUE_TASK_TIMEOUT_MINUTES,
 } from "../../shared/types";
 import { WatchdogSettingsSection } from "./WatchdogSettingsSection";
+import { useI18n } from "../i18n";
 
 export function QueueSettings() {
+  const { t } = useI18n();
   const [settings, setSettings] = useState<QueueSettingsType | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -65,7 +67,7 @@ export function QueueSettings() {
   };
 
   if (loading) {
-    return <div className="settings-loading">Loading queue settings...</div>;
+    return <div className="settings-loading">{t("settingsx.queue.loading", "Loading queue settings...")}</div>;
   }
 
   if (!settings) {
@@ -83,10 +85,9 @@ export function QueueSettings() {
     <>
       {/* Parallel Execution Section */}
       <div className="settings-section">
-        <h3>Parallel Task Execution</h3>
+        <h3>{t("settingsx.queue.parallel", "Parallel Task Execution")}</h3>
         <p className="settings-description">
-          Control how many tasks can run simultaneously. Higher values allow more parallel work but
-          use more system resources.
+          {t("settingsx.queue.parallelDesc", "Control how many tasks can run simultaneously. Higher values allow more parallel work but use more system resources.")}
         </p>
 
         <div className="settings-slider-group">
@@ -116,10 +117,9 @@ export function QueueSettings() {
       </div>
 
       <div className="settings-section">
-        <h3>Task Session Watchdog</h3>
+        <h3>{t("settingsx.queue.watchdog", "Task Session Watchdog")}</h3>
         <p className="settings-description">
-          This timeout is a last-resort watchdog for genuinely stuck task sessions. It is not a
-          per-step or per-message limit.
+          {t("settingsx.queue.watchdogDesc", "This timeout is a last-resort watchdog for genuinely stuck task sessions. It is not a per-step or per-message limit.")}
         </p>
 
         <div className="settings-slider-group">
@@ -160,10 +160,9 @@ export function QueueSettings() {
 
       {/* Queue Behavior Info Section */}
       <div className="settings-section">
-        <h3>Queue Behavior</h3>
+        <h3>{t("settingsx.queue.behavior", "Queue Behavior")}</h3>
         <p className="settings-description">
-          When you create more tasks than the concurrency limit allows, extra tasks are placed in a
-          queue.
+          {t("settingsx.queue.behaviorDesc", "When you create more tasks than the concurrency limit allows, extra tasks are placed in a queue.")}
         </p>
 
         <ul className="settings-info-list">
@@ -192,10 +191,10 @@ export function QueueSettings() {
       {/* Actions */}
       <div className="settings-actions">
         <button className="button-secondary" onClick={handleReset} disabled={saving}>
-          Reset to Default
+          {t("settingsx.queue.reset", "Reset to Default")}
         </button>
         <button className="button-primary" onClick={handleSave} disabled={saving}>
-          {saving ? "Saving..." : "Save Settings"}
+          {saving ? t("settingsx.queue.saving", "Saving...") : t("settingsx.queue.save", "Save Settings")}
         </button>
       </div>
       {(saveError || saved) && <QueueSettingsSaveFeedback error={saveError} saved={saved} />}
@@ -210,11 +209,12 @@ export function QueueSettingsLoadFailure({
   message: string;
   onRetry: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="settings-section" role="alert">
       <p className="settings-error">Could not load queue settings: {message}</p>
       <button className="button-secondary" onClick={onRetry}>
-        Retry
+        {t("settingsx.queue.retry", "Retry")}
       </button>
     </div>
   );
@@ -227,6 +227,7 @@ export function QueueSettingsSaveFeedback({
   error: string | null;
   saved: boolean;
 }) {
+  const { t } = useI18n();
   if (error)
     return (
       <p role="alert" className="settings-error">
@@ -236,7 +237,7 @@ export function QueueSettingsSaveFeedback({
   if (saved)
     return (
       <p role="status" className="settings-description">
-        Queue settings saved.
+        {t("settingsx.queue.saved", "Queue settings saved.")}
       </p>
     );
   return null;

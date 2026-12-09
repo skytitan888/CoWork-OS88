@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useI18n } from "../../i18n";
 import type { MissionControlData } from "./useMissionControlData";
 
 interface MCIssueDetailProps {
@@ -25,6 +26,8 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
     setSelectedIssueId,
   } = data;
 
+  const { t } = useI18n();
+
   const issue = issues.find((i) => i.id === issueId && i.companyId === data.selectedCompanyId);
   const issueLoading = data.selectedIssueId !== issueId || issueContextStatus === "loading";
 
@@ -34,17 +37,18 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
     }
   }, [data.selectedIssueId, issue, issueId, setSelectedIssueId]);
 
-  if (!issue) return <div className="mc-v2-empty">Issue not found</div>;
+  if (!issue) return <div className="mc-v2-empty">{t("mc.issuedetail.notFound", "Issue not found")}</div>;
 
-  const goalName = issue.goalId ? goals.find((g) => g.id === issue.goalId)?.title : "No goal";
+  const goalName =
+    issue.goalId ? goals.find((g) => g.id === issue.goalId)?.title : t("mc.issuedetail.noGoal", "No goal");
   const projectName = issue.projectId
     ? projects.find((p) => p.id === issue.projectId)?.name
-    : "No project";
+    : t("mc.issuedetail.noProject", "No project");
   const sourceLabel =
     issue.metadata?.source === "mailbox_handoff"
-      ? "Inbox"
+      ? t("mc.issuedetail.srcInbox", "Inbox")
       : issue.metadata?.source === "strategic_planner"
-        ? "Planner"
+        ? t("mc.issuedetail.srcPlanner", "Planner")
         : null;
 
   return (
@@ -56,13 +60,14 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
           <span className={`mc-v2-ops-pill status-${issue.status}`}>{issue.status}</span>
         </div>
         <div className="mc-v2-detail-updated">
-          {goalName || "No goal"} &middot; {projectName || "No project"}
+          {goalName || t("mc.issuedetail.noGoal", "No goal")} &middot;{" "}
+          {projectName || t("mc.issuedetail.noProject", "No project")}
         </div>
       </div>
 
       {issue.description && (
         <div className="mc-v2-detail-section">
-          <h4>Description</h4>
+          <h4>{t("mc.issuedetail.description", "Description")}</h4>
           <p className="mc-v2-detail-brief">{issue.description}</p>
         </div>
       )}
@@ -75,26 +80,30 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
             if (task) setDetailPanel({ kind: "task", taskId: task.id });
           }}
         >
-          Open linked task
+          {t("mc.issuedetail.openLinkedTask", "Open linked task")}
         </button>
       )}
 
       {issueLoading ? (
         <p role="status" className="mc-v2-empty">
-          Loading issue details…
+          {t("mc.issuedetail.loadingDetails", "Loading issue details…")}
         </p>
       ) : issueContextStatus === "error" ? (
         <p role="alert" className="mc-v2-empty">
-          Could not load issue details.
+          {t("mc.issuedetail.loadDetailsError", "Could not load issue details.")}
         </p>
       ) : (
         <>
           <div className="mc-v2-detail-section">
-            <h4>Comments ({issueComments.length})</h4>
+            <h4>
+              {t("mc.issuedetail.comments", "Comments ({count})", {
+                count: issueComments.length,
+              })}
+            </h4>
             <div className="mc-v2-ops-list">
               {issueComments.length === 0 ? (
                 <div className="mc-v2-empty" style={{ padding: "12px 0" }}>
-                  No comments yet
+                  {t("mc.issuedetail.noComments", "No comments yet")}
                 </div>
               ) : (
                 issueComments.slice(-6).map((c) => (
@@ -102,7 +111,8 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
                     <div>
                       <div className="mc-v2-ops-row-title">
                         {c.authorType === "agent"
-                          ? getAgent(c.authorAgentRoleId)?.displayName || "Agent"
+                          ? getAgent(c.authorAgentRoleId)?.displayName ||
+                            t("mc.issuedetail.agentFallback", "Agent")
                           : c.authorType}
                       </div>
                       <div className="mc-v2-ops-row-subtitle">{c.body}</div>
@@ -115,11 +125,15 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
           </div>
 
           <div className="mc-v2-detail-section">
-            <h4>Recent Runs ({issueRuns.length})</h4>
+            <h4>
+              {t("mc.issuedetail.recentRuns", "Recent Runs ({count})", {
+                count: issueRuns.length,
+              })}
+            </h4>
             <div className="mc-v2-ops-list">
               {issueRuns.length === 0 ? (
                 <div className="mc-v2-empty" style={{ padding: "12px 0" }}>
-                  No runs yet
+                  {t("mc.issuedetail.noRuns", "No runs yet")}
                 </div>
               ) : (
                 issueRuns.slice(0, 6).map((run) => (
@@ -132,11 +146,16 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
                   >
                     <div>
                       <div className="mc-v2-ops-row-title">
-                        {run.summary || `Run ${run.id.slice(0, 8)}`}
+                        {run.summary ||
+                          t("mc.issuedetail.runFallback", "Run {id}", {
+                            id: run.id.slice(0, 8),
+                          })}
                       </div>
                       <div className="mc-v2-ops-row-subtitle">
                         {formatRelativeTime(run.updatedAt)}
-                        {run.taskId ? " · task linked" : ""}
+                        {run.taskId
+                          ? t("mc.issuedetail.taskLinkedSuffix", " · task linked")
+                          : ""}
                       </div>
                     </div>
                     <span className={`mc-v2-ops-pill status-${run.status}`}>{run.status}</span>
@@ -148,23 +167,31 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
 
           {selectedIssueRun && (
             <div className="mc-v2-detail-section">
-              <h4>Run Timeline</h4>
+              <h4>{t("mc.issuedetail.runTimeline", "Run Timeline")}</h4>
               <div className="mc-v2-planner-run-metrics">
-                <span>{selectedIssueRun.taskId ? "Task linked" : "No task"}</span>
-                <span>{selectedIssueRun.agentRoleId ? "Agent assigned" : "Unassigned"}</span>
+                <span>
+                  {selectedIssueRun.taskId
+                    ? t("mc.issuedetail.taskLinked", "Task linked")
+                    : t("mc.issuedetail.noTask", "No task")}
+                </span>
+                <span>
+                  {selectedIssueRun.agentRoleId
+                    ? t("mc.issuedetail.agentAssigned", "Agent assigned")
+                    : t("mc.issuedetail.unassigned", "Unassigned")}
+                </span>
               </div>
               <div className="mc-v2-ops-list">
                 {runTimelineStatus === "loading" ? (
                   <div role="status" className="mc-v2-empty" style={{ padding: "12px 0" }}>
-                    Loading run events…
+                    {t("mc.issuedetail.loadingRunEvents", "Loading run events…")}
                   </div>
                 ) : runTimelineStatus === "error" ? (
                   <div role="alert" className="mc-v2-empty" style={{ padding: "12px 0" }}>
-                    Could not load run events.
+                    {t("mc.issuedetail.loadRunEventsError", "Could not load run events.")}
                   </div>
                 ) : runEvents.length === 0 ? (
                   <div className="mc-v2-empty" style={{ padding: "12px 0" }}>
-                    No events
+                    {t("mc.issuedetail.noEvents", "No events")}
                   </div>
                 ) : (
                   runEvents.slice(-8).map((ev) => (
@@ -186,7 +213,9 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
               {selectedIssueRun.error && (
                 <div className="mc-v2-ops-row">
                   <div>
-                    <div className="mc-v2-ops-row-title">Error</div>
+                    <div className="mc-v2-ops-row-title">
+                      {t("mc.issuedetail.error", "Error")}
+                    </div>
                     <div className="mc-v2-ops-row-subtitle">{selectedIssueRun.error}</div>
                   </div>
                 </div>

@@ -24,6 +24,7 @@ import type {
   MailboxRecipientInput,
 } from "../../shared/mailbox";
 import "./mail-compose-frame.css";
+import { useI18n } from "../i18n";
 
 const SAVE_DEBOUNCE_MS = 550;
 const SEND_POLL_INTERVAL_MS = 2_500;
@@ -175,6 +176,7 @@ function identitiesForAccount(
 }
 
 export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailComposeFrameProps) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState<MailboxComposeDraft | null>(null);
   const [clientState, setClientState] = useState<MailboxClientState | null>(null);
   const [editable, setEditable] = useState<EditableDraftState | null>(null);
@@ -351,7 +353,7 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
     return (
       <div className="mail-compose-frame loading">
         <Loader2 size={16} className="mail-compose-spin" aria-hidden="true" />
-        <span>Loading compose draft...</span>
+        <span>{t("mail.compose.loading", "Loading compose draft...")}</span>
       </div>
     );
   }
@@ -360,7 +362,7 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
     return (
       <div className="mail-compose-frame unavailable">
         <Mail size={16} aria-hidden="true" />
-        <span>This compose draft is no longer available.</span>
+        <span>{t("mail.compose.unavailable", "This compose draft is no longer available.")}</span>
       </div>
     );
   }
@@ -389,7 +391,7 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
             type="button"
             className="mail-compose-icon-btn"
             onClick={handleCopyBody}
-            title="Copy body"
+            title={t("mail.compose.copyBody", "Copy body")}
           >
             {copied ? (
               <Check size={15} aria-hidden="true" />
@@ -397,7 +399,7 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
               <Copy size={15} aria-hidden="true" />
             )}
           </button>
-          <button type="button" className="mail-compose-icon-btn" title="Open in mailbox" disabled>
+          <button type="button" className="mail-compose-icon-btn" title={t("mail.compose.openInMailbox", "Open in mailbox")} disabled>
             <ExternalLink size={15} aria-hidden="true" />
           </button>
           <button
@@ -406,7 +408,7 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
             onClick={handleSend}
             disabled={sendDisabled}
             title={
-              !sendCapabilityAvailable ? "This mailbox account cannot send email yet." : undefined
+              !sendCapabilityAvailable ? t("mail.compose.noSendCapability", "This mailbox account cannot send email yet.") : undefined
             }
           >
             {isSending ? (
@@ -529,21 +531,21 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
           {error ? (
             <span className="mail-compose-error">{error}</span>
           ) : isSaving ? (
-            <span>Saving...</span>
+            <span>{t("mail.compose.saving", "Saving...")}</span>
           ) : !hasRecipients ? (
-            <span>Add at least one recipient before sending.</span>
+            <span>{t("mail.compose.addRecipient", "Add at least one recipient before sending.")}</span>
           ) : !sendCapabilityAvailable ? (
-            <span>Connect a send-capable mailbox account to send this draft.</span>
+            <span>{t("mail.compose.connectMailbox", "Connect a send-capable mailbox account to send this draft.")}</span>
           ) : draft.latestError ? (
             <span className="mail-compose-error">{draft.latestError}</span>
           ) : (
-            <span>{locked ? primaryStatus : "Saved locally"}</span>
+            <span>{locked ? primaryStatus : t("mail.compose.savedLocally", "Saved locally")}</span>
           )}
         </div>
         {draft.status === "queued" || draft.status === "scheduled" ? (
           <button type="button" className="mail-compose-discard-btn" onClick={handleUndoSend}>
             <Undo2 size={14} aria-hidden="true" />
-            <span>Undo send</span>
+            <span>{t("mail.compose.undoSend", "Undo send")}</span>
           </button>
         ) : (
           <button
