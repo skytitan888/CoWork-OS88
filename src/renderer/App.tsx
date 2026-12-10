@@ -339,6 +339,9 @@ const PersonalAppsPanel = preloadableLazy(() =>
 const BuildPanel = preloadableLazy(() =>
   import("./components/calm/BuildPanel").then((module) => module.BuildPanel),
 );
+ const PublicApisPanel = preloadableLazy(() =>
+   import("./components/PublicApisPanel").then((module) => module.PublicApisPanel),
+ );
 const GitChangesPanel = preloadableLazy(() =>
   import("./components/GitChangesPanel").then((module) => module.GitChangesPanel),
 );
@@ -896,7 +899,8 @@ type AppView =
   | "library"
   | "git"
   | "build"
-  | "personalApps";
+   | "personalApps"
+   | "publicApis";
 /** Views rendered inside the rail and sidebar panel shell. */
 const SIDEBAR_SHELL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([
   "main",
@@ -911,7 +915,8 @@ const SIDEBAR_SHELL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([
   "library",
   "git",
   "build",
-  "personalApps",
+   "personalApps",
+   "publicApis",
 ]);
 /** Views that show the rail: the shell views, plus Settings without the panel. */
 const RAIL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([...SIDEBAR_SHELL_VIEWS, "settings"]);
@@ -10078,6 +10083,8 @@ export function App() {
                   onPickWorkspace={handlePickBuildFolder}
                   onPinsChanged={refreshPersonalApps}
                 />
+               ) : currentView === "publicApis" ? (
+                 <PublicApisPanel />
               ) : currentView === "build" ? (
                 <BuildPanel
                   onOpenPersonalApps={isBrowserHost ? undefined : openPersonalAppBuilder}

@@ -28,8 +28,9 @@ export type SidebarDestinationId =
   | "devices"
   | "missionControl"
   | "build"
-  | "personalApps"
-  | "addTools";
+   | "personalApps"
+   | "addTools"
+   | "publicApis";
 
 /** The two lists the sidebar panel switches between (Devices swaps in its own panel by view). */
 export type SidebarPanelTab = "sessions" | "bots";
@@ -179,6 +180,14 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
     views: [],
     hostMethods: ["listPluginPacks"],
   },
+   {
+     id: "publicApis",
+     i18nKey: "sidebar.publicApis",
+     label: "Public APIs",
+     icon: Puzzle,
+     placement: "more",
+     views: ["publicApis"],
+   },
 ];
 
 const DESTINATIONS_BY_ID = new Map(

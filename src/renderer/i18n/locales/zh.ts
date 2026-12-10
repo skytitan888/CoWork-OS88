@@ -23,6 +23,7 @@ export const zhLocale: Record<string, string> = {
   "sidebar.build": "构建",
    "sidebar.personalApps": "我的应用",
   "sidebar.addTools": "添加工具",
+  "sidebar.publicApis": "公开 API",
   "sidebar.showAllSessions": "显示全部会话",
   "sidebar.filterSessions": "筛选会话",
   "sidebar.pinned": "置顶",

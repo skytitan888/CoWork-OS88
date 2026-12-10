@@ -64,7 +64,13 @@ describe("getSidebarRailLayout", () => {
   it("shows calm-only destinations only in the Calm theme", () => {
     const desktop = getSidebarRailLayout({ isCalm: false, isBrowserHost: false }, []);
     expect(ids(desktop.rail)).toEqual(["home", "inbox", "agents", "automations"]);
-    expect(ids(desktop.more)).toEqual(["devices", "missionControl", "personalApps", "addTools"]);
+    expect(ids(desktop.more)).toEqual([
+      "devices",
+      "missionControl",
+      "personalApps",
+      "addTools",
+      "publicApis",
+    ]);
 
     const calm = getSidebarRailLayout({ isCalm: true, isBrowserHost: false }, []);
     expect(ids(calm.rail).slice(0, 3)).toEqual(["home", "work", "team"]);

@@ -150,4 +150,18 @@ export const zhFragMisc: Record<string, string> = {
    "notice.gallery.label": "看看大家怎么用 ThWork OS",
    "notice.gallery.title": "看看大家怎么用 ThWork OS",
    "notice.gallery.desc": "浏览真实任务示例，选择一个即可自动填入输入框。",
+ 
+  // ── Public APIs Panel ──
+  "publicApis.title": "公开 API",
+  "publicApis.subtitle": "411 个免费 API — 无需 Key、无需注册、无需登录。直接调用即可。",
+  "publicApis.search": "按名称、描述或 URL 搜索…",
+  "publicApis.allCategories": "全部分类",
+  "publicApis.apisFound": "个 API",
+  "publicApis.call": "尝试调用",
+  "publicApis.calling": "调用中…",
+  "publicApis.openBrowser": "浏览器打开",
+  "publicApis.collapse": "收起",
+  "publicApis.expand": "展开结果",
+  "publicApis.specOnly": "仅文档",
+  "publicApis.live": "实时端点",
 };
