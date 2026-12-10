@@ -1,6 +1,6 @@
 {
   "name": "cowork-os",
-  "version": "0.5.63",
+  "version": "0.5.63-thwork.1",
   "private": false,
   "description": "Rent the model. Own everything else. Free, open-source AI app and multi-provider agent harness for coding, knowledge work, documents, and automation",
   "keywords": [
@@ -37,15 +37,15 @@
     "web-design",
     "web-pages"
   ],
-  "homepage": "https://github.com/CoWork-OS/CoWork-OS#readme",
+  "homepage": "https://github.com/skytitan888/ThWorkOS#readme",
   "bugs": {
-    "url": "https://github.com/CoWork-OS/CoWork-OS/issues"
+    "url": "https://github.com/skytitan888/ThWorkOS/issues"
   },
   "license": "MIT",
-  "author": "CoWork OS Contributors",
+  "author": "ThWork OS Contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CoWork-OS/CoWork-OS.git"
+    "url": "git+https://github.com/skytitan888/ThWorkOS.git"
   },
   "bin": {
     "cowork": "bin/cowork-cli.js",
@@ -347,8 +347,8 @@
     "node": ">=24.0.0"
   },
   "build": {
-    "appId": "com.cowork-os.app",
-    "productName": "CoWork OS",
+    "appId": "com.thwork-os.app",
+    "productName": "ThWork OS",
     "directories": {
       "output": "release"
     },
@@ -441,7 +441,7 @@
       ],
       "protocols": [
         {
-          "name": "CoWork OS Task Link",
+          "name": "ThWork OS Task Link",
           "schemes": [
             "cowork"
           ]
@@ -455,15 +455,15 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "icon": "build/icon.icns",
       "extendInfo": {
-        "NSLocationWhenInUseUsageDescription": "CoWork OS uses your current location once to answer nearby places and walking route requests.",
-        "NSLocationUsageDescription": "CoWork OS uses your current location once to answer nearby places and walking route requests.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "CoWork OS uses your current location once to answer nearby places and walking route requests.",
-        "NSMicrophoneUsageDescription": "CoWork OS uses the microphone when you talk to it or dictate, to write down what you say."
+        "NSLocationWhenInUseUsageDescription": "ThWork OS uses your current location once to answer nearby places and walking route requests.",
+        "NSLocationUsageDescription": "ThWork OS uses your current location once to answer nearby places and walking route requests.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "ThWork OS uses your current location once to answer nearby places and walking route requests.",
+        "NSMicrophoneUsageDescription": "ThWork OS uses the microphone when you talk to it or dictate, to write down what you say."
       },
       "notarize": true
     },
     "dmg": {
-      "title": "CoWork OS ${version} — macOS 13+"
+      "title": "ThWork OS ${version} — macOS 13+"
     },
     "win": {
       "target": [
@@ -471,7 +471,7 @@
       ],
       "protocols": [
         {
-          "name": "CoWork OS Task Link",
+          "name": "ThWork OS Task Link",
           "schemes": [
             "cowork"
           ]
@@ -479,10 +479,19 @@
       ],
       "icon": "build/icon.ico"
     },
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "category": "Utility",
+      "maintainer": "skytitan888",
+      "synopsis": "ThWork OS - AI Agent Desktop App",
+      "description": "ThWork OS: Free, open-source AI app and multi-provider agent harness"
+    },
     "publish": {
       "provider": "github",
-      "owner": "CoWork-OS",
-      "repo": "CoWork-OS",
+      "owner": "skytitan888",
+      "repo": "ThWorkOS",
       "releaseType": "draft"
     },
     "asarUnpack": [

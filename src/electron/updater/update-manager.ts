@@ -443,7 +443,7 @@ export class UpdateManager {
       {
         headers: {
           Accept: "application/vnd.github.v3+json",
-          "User-Agent": "CoWork-OS-Updater",
+          "User-Agent": "ThWorkOS-Updater",
         },
       },
       MANUAL_CHECK_DEADLINE_MS,
