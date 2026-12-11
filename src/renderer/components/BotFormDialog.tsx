@@ -1,5 +1,6 @@
 import type { ExecutionEnvironmentSelection } from "../../shared/execution-environment";
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { useI18n } from "../i18n";
 import { createPortal } from "react-dom";
 import { AlertCircle, LoaderCircle, X } from "lucide-react";
 import { resolveBotMascot } from "../../shared/bot-mascots";
@@ -111,6 +112,7 @@ export function BotFormDialog({
   examples,
   onExamplesChange,
 }: BotFormDialogProps) {
+  const { t } = useI18n();
   const dialogRef = useRef<HTMLFormElement>(null);
   const requestClose = () => {
     if (!busy) onClose();
@@ -303,13 +305,12 @@ export function BotFormDialog({
                         })
                       }
                     >
-                      <option value="legacy">Desktop tools only (current behavior)</option>
-                      <option value="bot-desktop">All work in its Docker / Podman computer</option>
-                      <option value="cua">All work in a Cua Space</option>
+                      <option value="legacy">{t("bots.form.legacy", "Desktop tools only (current behavior)")}</option>
+                      <option value="bot-desktop">{t("bots.form.docker", "All work in its Docker / Podman computer")}</option>
+                      <option value="cua">{t("bots.form.cua", "All work in a Cua Space")}</option>
                     </select>
                     <small className="bot-form-hint">
-                      Commands, files and browser work share one computer. Unsupported host tools
-                      are unavailable.
+                      {t("bots.form.envHint", "Commands, files and browser work share one computer. Unsupported host tools are unavailable.")}
                     </small>
                   </label>
                   {values.executionEnvironment ? (

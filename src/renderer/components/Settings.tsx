@@ -965,7 +965,7 @@ const sidebarItems: SidebarItem[] = [
   },
   {
     tab: "pulse",
-    label: "CoWork Pulse",
+    label: "ThWork Pulse",
     group: "Advanced",
     icon: <HeartPulse {...I} />,
   },
@@ -4880,7 +4880,7 @@ export function Settings({
         {t("settingsx.shell.jevSupportDesc", "Configure Jev for typed decisions in CoWork's collaboration path. Jev can choose an agent team; your configured chat model still runs the agents and writes the response.")}
       </p>
       <div className="jev-settings-overview" aria-label="Jev use cases">
-        <div className="jev-settings-overview-title">Available in CoWork today</div>
+        <div className="jev-settings-overview-title">Available in ThWork today</div>
         <div className="jev-settings-use-cases">
           <div className="jev-settings-use-case">
             <strong>Team composition</strong>

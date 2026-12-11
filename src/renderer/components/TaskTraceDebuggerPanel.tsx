@@ -325,7 +325,7 @@ export function TaskTraceDebuggerPanel({
             value={selectedWorkspaceId}
             onChange={(event) => setSelectedWorkspaceId(event.target.value)}
           >
-            <option value={ALL_WORKSPACES}>All workspaces</option>
+            <option value={ALL_WORKSPACES}>{t("mc.board.allWorkspaces", "All workspaces")}</option>
             {workspaces.map((workspace) => (
               <option key={workspace.id} value={workspace.id}>
                 {workspace.name}

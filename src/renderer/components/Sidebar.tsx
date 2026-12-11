@@ -3329,13 +3329,13 @@ function SidebarComponent({
           className={`sidebar-work-link${row.active ? " active" : ""}`}
           onClick={() => onNavigate?.("work")}
           aria-current={row.active ? "page" : undefined}
-          aria-label={`All work${row.hidden > 0 ? `, ${more}` : ""}${row.needsYou ? ", some need you" : ""}`}
+          aria-label={`${localize("sidebar.allWork", "All work")}${row.hidden > 0 ? `, ${more}` : ""}${row.needsYou ? ", some need you" : ""}`}
         >
           <Layers size={15} aria-hidden="true" />
           <span className="sidebar-work-link-copy">
-            <span className="sidebar-work-link-label">All work</span>
+            <span className="sidebar-work-link-label">{localize("sidebar.allWork", "All work")}</span>
             <span className="sidebar-work-link-summary">
-              {row.hidden > 0 ? more : "Every session, by project"}
+              {row.hidden > 0 ? more : localize("sidebar.everySessionByProject", "Every session, by project")}
             </span>
           </span>
           {row.needsYou && (

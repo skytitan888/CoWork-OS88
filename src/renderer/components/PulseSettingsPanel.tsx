@@ -101,7 +101,7 @@ export function PulseSettingsPanel() {
     }
   };
 
-  if (!settings) return <div className="settings-loading">{t("settingsx.pulse.loading", "Loading CoWork Pulse…")}</div>;
+  if (!settings) return <div className="settings-loading">{t("settingsx.pulse.loading", "Loading ThWork Pulse…")}</div>;
 
   const deletionPending = settings.deletion.state === "pending";
   const preview = settings.preview;
@@ -112,7 +112,7 @@ export function PulseSettingsPanel() {
   return (
     <div className="pulse-settings">
       <div className="settings-section">
-        <h3>CoWork Pulse</h3>
+        <h3>ThWork Pulse</h3>
         <p className="settings-description">
           {t("settingsx.pulse.desc", "Help us understand whether installations reach value and return to useful work. Pulse is off by default and keeps one content-free daily aggregate record per fully consented UTC day; failed or unconfirmed requests may be retried with the same record.")}
         </p>

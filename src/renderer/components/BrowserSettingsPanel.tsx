@@ -228,14 +228,14 @@ export function BrowserSettingsPanel({ workspaceId }: { workspaceId?: string }) 
           onChange={(searchEngine) => update({ searchEngine })}
         />
         <Toggle
-          label="Restore tabs"
-          description="Reopen a task's tabs when you open its browser again."
+          label={t("browser.restoreTabs", "Restore tabs")}
+          description={t("browser.restoreTabsDesc", "Reopen a task's tabs when you open its browser again.")}
           checked={settings.restoreTabs}
           onChange={(restoreTabs) => update({ restoreTabs })}
         />
         <Toggle
-          label="Open links from conversations in the in-app browser"
-          description="Off opens them in your system browser."
+          label={t("browser.openChatLinks", "Open links from conversations in the in-app browser")}
+          description={t("browser.openChatLinksDesc", "Off opens them in your system browser.")}
           checked={settings.openChatLinksInBrowser}
           onChange={(openChatLinksInBrowser) => update({ openChatLinksInBrowser })}
         />

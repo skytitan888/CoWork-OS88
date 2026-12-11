@@ -3203,21 +3203,21 @@ export function InboxAgentPanel(props: InboxAgentPanelProps = {}) {
                   <Inbox size={28} strokeWidth={1.4} />
                   <div className="ibx-empty-title">
                     {status && status.accounts.length === 0
-                      ? "No mailbox connected"
+                      ? t("inbox.noMailbox", "No mailbox connected")
                       : listIsNarrowed
-                        ? "Nothing matches"
+                        ? t("inbox.nothingMatches", "Nothing matches")
                         : emptyTriage.title}
                   </div>
                   <div className="ibx-empty-text">
                     {status && status.accounts.length === 0
-                      ? "Connect AgentMail, Gmail, or the Email channel in Settings → Integrations, then sync."
+                      ? t("inbox.connectHint", "Connect AgentMail, Gmail, or the Email channel in Settings \u2192 Integrations, then sync.")
                       : listIsNarrowed
-                        ? "Try a different filter or search."
+                        ? t("inbox.tryDifferentFilter", "Try a different filter or search.")
                         : listTriageTab && listTriageTab !== "primary"
                           ? emptyTriage.text
                           : activeAccount
-                            ? "No threads yet for this account. Sync to pull in new mail."
-                            : "No threads yet. Sync to pull in new mail."}
+                            ? t("inbox.noThreadsForAccount", "No threads yet for this account. Sync to pull in new mail.")
+                            : t("inbox.noThreads", "No threads yet. Sync to pull in new mail.")}
                   </div>
                   <ActionBtn
                     onClick={() => void syncMailboxWithProgress()}

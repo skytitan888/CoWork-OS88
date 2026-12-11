@@ -19,6 +19,7 @@ import { zhFragOnboarding } from "./zh-frag-onboarding";
 import { zhFragMc } from "./zh-frag-mc";
 import { zhFragBuild } from "./zh-frag-build";
 import { zhFragMisc } from "./zh-frag-misc";
+import { zhFragScreens } from "./zh-frag-screens";
 
 type LocaleMessages = Record<string, string>;
 
@@ -36,6 +37,7 @@ const zhFragments: readonly LocaleMessages[] = [
   zhFragMc,
   zhFragBuild,
   zhFragMisc,
+  zhFragScreens,
 ];
 
 export const zhFragmentsMerged: LocaleMessages = Object.assign({}, ...zhFragments);
