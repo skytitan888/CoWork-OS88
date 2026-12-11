@@ -168,12 +168,12 @@ export function UpdateSettings() {
   return (
     <div className="update-settings">
       <div className="settings-section">
-        <h3>{t("settingsx.update.about", "About CoWork OS")}</h3>
+        <h3>{t("settingsx.update.about", "About ThWork OS")}</h3>
         <p className="settings-description">
-          {t("settingsx.update.aboutDesc", "CoWork OS is the free, open-source AI super app for real work. Its multi-provider agent harness keeps tools, skills, memory, agents, approvals, artifacts, and workflows in one workspace while you use supported accounts, APIs, gateways, cloud credentials, or local models.")}
+          {t("settingsx.update.aboutDesc", "ThWork OS is the free, open-source AI super app for real work. Its multi-provider agent harness keeps tools, skills, memory, agents, approvals, artifacts, and workflows in one workspace while you use supported accounts, APIs, gateways, cloud credentials, or local models.")}
         </p>
         <p className="settings-description">
-          {t("settingsx.update.license", "CoWork OS is MIT-licensed and does not require a CoWork subscription. Model eligibility, limits, and usage charges remain with each provider.")}
+          {t("settingsx.update.license", "ThWork OS is MIT-licensed and does not require a subscription. Model eligibility, limits, and usage charges remain with each provider.")}
         </p>
         <div className="update-actions">
           <a
