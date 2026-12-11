@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/skytitan888/ThWorkOS"><img src="https://img.shields.io/badge/GitHub-ThWorkOS-blue" alt="GitHub"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/version-0.5.63-green" alt="Version">
+  <img src="https://img.shields.io/badge/version-0.5.64-green" alt="Version">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey" alt="Platform">
 </p>
 

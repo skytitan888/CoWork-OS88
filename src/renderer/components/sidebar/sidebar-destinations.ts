@@ -8,6 +8,7 @@ import {
   Inbox,
   Layers,
   Library,
+  ListChecks,
   Monitor,
   Puzzle,
   Users,
@@ -28,9 +29,10 @@ export type SidebarDestinationId =
   | "devices"
   | "missionControl"
   | "build"
-   | "personalApps"
-   | "addTools"
-   | "publicApis";
+  | "projectPlan"
+  | "personalApps"
+  | "addTools"
+  | "publicApis";
 
 /** The two lists the sidebar panel switches between (Devices swaps in its own panel by view). */
 export type SidebarPanelTab = "sessions" | "bots";
@@ -160,6 +162,18 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
     icon: Hammer,
     placement: "more",
     views: ["build"],
+    isVisible: calmOnly,
+  },
+  {
+    // A folder's project: its goal, plan, the work running for it and what it delivered.
+    // Named apart from the sidebar's project folders, which are plain workspaces.
+    id: "projectPlan",
+    i18nKey: "sidebar.projectPlan",
+    label: "Project plan",
+    icon: ListChecks,
+    placement: "more",
+    views: ["project"],
+    hostMethods: ["getWorkspaceProject", "getWorkspaceProjectOverview"],
     isVisible: calmOnly,
   },
   {

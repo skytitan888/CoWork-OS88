@@ -1,6 +1,6 @@
 {
   "name": "cowork-os",
-  "version": "0.5.63-thwork.2",
+  "version": "0.5.64-thwork.1",
   "private": false,
   "description": "Rent the model. Own everything else. Free, open-source AI app and multi-provider agent harness for coding, knowledge work, documents, and automation",
   "keywords": [
@@ -216,7 +216,7 @@
     "@anthropic-ai/sdk": "^1.1.0",
     "@aws-sdk/client-bedrock": "^3.1009.0",
     "@aws-sdk/client-bedrock-runtime": "^3.1009.0",
-    "@aws-sdk/credential-provider-ini": "3.973.32",
+    "@aws-sdk/credential-provider-ini": "3.973.33",
     "@chenglou/pretext": "^1.0.0",
     "@earendil-works/pi-ai": "^1.1.0",
     "@electron/rebuild": "4.2.1",
@@ -297,7 +297,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.11.0",
     "langium": "4.4.2",
-    "oxfmt": "^0.80.0",
+    "oxfmt": "^0.81.0",
     "oxlint": "^1.47.0",
     "twilio": "^6.1.1",
     "typescript": "^5.9.0",
