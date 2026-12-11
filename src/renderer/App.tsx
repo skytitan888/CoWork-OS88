@@ -905,10 +905,6 @@ type AppView =
   | "project"
   | "personalApps"
   | "publicApis";
-PUT 926.=932:
-  "project",
-  "personalApps",
-  "publicApis",
 /** Views rendered inside the rail and sidebar panel shell. */
 const SIDEBAR_SHELL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([
   "main",
