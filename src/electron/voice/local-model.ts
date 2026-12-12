@@ -1,98 +1,168 @@
 /**
- * Local model voice backend (sherpa-onnx / whisper.cpp / Piper).
+ * Local model voice backend (ONNX-based ASR + TTS).
  *
- * This file defines the interface and a stub implementation that will be
- * replaced when the actual sherpa-onnx-node native module is integrated.
+ * Uses `onnxruntime-node` to run sherpa-onnx exported models locally.
+ * Model files are downloaded on first use via the model downloader.
  *
- * The stub throws descriptive errors so the UI can show "model not downloaded yet".
+ * Gracefully degrades when:
+ * - onnxruntime-node is not installed (native binary missing)
+ * - Model files haven't been downloaded yet
+ * - Inference pipeline is not yet fully implemented (placeholder returns)
  */
 
+import * as path from "path";
 import type { VoiceBackend, VoiceCallOptions, TtsResult, SttResult } from "./voice-backend";
+import { OnnxVoiceEngine } from "./onnx-engine";
+import {
+  downloadVoiceModel,
+  isModelDownloaded,
+  VOICE_MODELS,
+  type VoiceModelDef,
+  type DownloadProgress,
+} from "./model-downloader";
 import { createLogger } from "../utils/logger";
 
 const logger = createLogger("LocalModelVoice");
 
-/**
- * Configuration for the local model backend.
- * Model files are downloaded on first use and stored in the user data directory.
- */
+/** Configuration for the local model backend. */
 export interface LocalModelConfig {
   /** Directory where model files are stored (default: userData/models/voice). */
   modelDir?: string;
-  /** ASR model identifier (e.g. "sherpa-onnx-zh-en-2019-12-13"). */
-  asrModel?: string;
-  /** TTS model identifier (e.g. "piper-zh_CN-huayan-medium"). */
-  ttsModel?: string;
+  /** ASR model identifier (e.g. "paraformer-zh-en"). */
+  asrModelId?: string;
+  /** TTS model identifier (e.g. "piper-zh-female"). */
+  ttsModelId?: string;
 }
 
 /**
- * Stub local model backend.
+ * Local model voice backend.
  *
- * When `sherpa-onnx-node` is not installed, this backend reports itself as
- * unavailable and all calls throw a descriptive error.
- *
- * Once the native module is integrated, replace the method bodies with
- * actual inference calls.
+ * When models are downloaded and onnxruntime-node is available,
+ * this backend provides fully offline ASR and TTS.
  */
 export class LocalModelBackend implements VoiceBackend {
   readonly name = "local-model";
   readonly isLocal = true;
   readonly requiresApiKey = false;
 
-  private config: LocalModelConfig;
-  private available = false;
+  private readonly config: LocalModelConfig;
+  private readonly engine: OnnxVoiceEngine;
+  private readonly modelDir: string;
+  private loaded = false;
 
   constructor(config?: LocalModelConfig) {
     this.config = config ?? {};
-    // TODO: When sherpa-onnx-node is installed, load the model here.
-    // For now, the backend is not available.
-    logger.info("LocalModelBackend initialized (stub — sherpa-onnx not yet integrated)");
+    // Default model dir: Electron's userData is set by the app;
+    // here we use a relative path that the caller should override.
+    this.modelDir =
+      this.config.modelDir ?? path.resolve(process.cwd(), "data", "models", "voice");
+    this.engine = new OnnxVoiceEngine(this.modelDir);
+    logger.info("LocalModelBackend initialized", { modelDir: this.modelDir });
   }
 
   isAvailable(): boolean {
-    return this.available;
+    // Available when the runtime is loaded AND at least one model is downloaded
+    return this.loaded;
   }
 
   /**
-   * Check if model files exist and load the runtime.
-   * Called during `initialize()` before the first TTS/STT call.
+   * Load models. Call during `initialize()` or before first TTS/STT.
+   * Downloads models if not yet present.
    */
-  async load(): Promise<void> {
-    // TODO: Implement model loading with sherpa-onnx-node.
-    // 1. Check if model files exist in modelDir
-    // 2. Download if missing (with progress callback)
-    // 3. Load ASR + TTS models into memory
-    // 4. Set this.available = true
-    logger.debug("LocalModelBackend.load() called — no-op in stub");
-    throw new Error(
-      "Local voice model is not installed. " +
-        "sherpa-onnx integration is pending. " +
-        "Use a cloud provider (OpenAI/ElevenLabs) or system voice instead.",
-    );
+  async load(onProgress?: DownloadProgress): Promise<void> {
+    if (this.loaded) return;
+
+    const asrModel = this.resolveModel("asr", this.config.asrModelId);
+    const ttsModel = this.resolveModel("tts", this.config.ttsModelId);
+
+    // Download if needed
+    if (!isModelDownloaded(this.modelDir, asrModel)) {
+      logger.info(`Downloading ASR model: ${asrModel.name}`);
+      await downloadVoiceModel(asrModel, this.modelDir, onProgress);
+    }
+    if (!isModelDownloaded(this.modelDir, ttsModel)) {
+      logger.info(`Downloading TTS model: ${ttsModel.name}`);
+      await downloadVoiceModel(ttsModel, this.modelDir, onProgress);
+    }
+
+    // Load into ONNX runtime
+    const asrOk = await this.engine.loadAsr(asrModel);
+    const ttsOk = await this.engine.loadTts(ttsModel);
+
+    this.loaded = asrOk || ttsOk;
+    if (!this.loaded) {
+      logger.warn("Neither ASR nor TTS model loaded. Backend remains unavailable.");
+    }
   }
 
-  async synthesize(text: string, _options?: VoiceCallOptions): Promise<TtsResult> {
-    if (!this.available) {
-      throw new Error("Local TTS model not loaded. Call load() first or use a cloud provider.");
+  async synthesize(text: string, options?: VoiceCallOptions): Promise<TtsResult> {
+    if (!this.loaded) {
+      await this.load();
     }
-    // TODO: Use sherpa-onnx TTS (Piper/vITS) to synthesize text.
-    throw new Error("Local TTS not yet implemented.");
+    if (!this.loaded) {
+      throw new Error(
+        "Local TTS model not available. " +
+          "Ensure onnxruntime-node is installed and the model is downloaded.",
+      );
+    }
+
+    const audio = await this.engine.synthesize(text);
+    if (audio.length === 0) {
+      throw new Error("Local TTS produced no audio (inference pipeline not yet complete).");
+    }
+
+    return {
+      audio,
+      mimeType: "audio/wav",
+      isLocal: true,
+    };
   }
 
-  async transcribe(audio: Buffer, _options?: VoiceCallOptions): Promise<SttResult> {
-    if (!this.available) {
-      throw new Error("Local ASR model not loaded. Call load() first or use a cloud provider.");
+  async transcribe(audio: Buffer, options?: VoiceCallOptions): Promise<SttResult> {
+    if (!this.loaded) {
+      await this.load();
     }
-    // TODO: Use sherpa-onnx ASR (Whisper/Paraformer) to transcribe audio.
-    throw new Error("Local ASR not yet implemented.");
+    if (!this.loaded) {
+      throw new Error(
+        "Local ASR model not available. " +
+          "Ensure onnxruntime-node is installed and the model is downloaded.",
+      );
+    }
+
+    const transcript = await this.engine.transcribe(audio);
+    return {
+      transcript,
+      isLocal: true,
+    };
   }
 
   stop(): void {
-    // No-op in stub.
+    // ONNX sessions are stateless per-call; nothing to stop.
   }
 
   dispose(): void {
-    this.available = false;
-    // TODO: Free native model memory.
+    this.engine.dispose();
+    this.loaded = false;
+    logger.debug("LocalModelBackend disposed");
+  }
+
+  /** Get the list of available models for the UI. */
+  getAvailableModels(): VoiceModelDef[] {
+    return VOICE_MODELS;
+  }
+
+  /** Check if a specific model is downloaded. */
+  isModelDownloaded(modelId: string): boolean {
+    const model = VOICE_MODELS.find((m) => m.id === modelId);
+    if (!model) return false;
+    return isModelDownloaded(this.modelDir, model);
+  }
+
+  private resolveModel(kind: "asr" | "tts", id?: string): VoiceModelDef {
+    if (id) {
+      const found = VOICE_MODELS.find((m) => m.id === id);
+      if (found) return found;
+    }
+    return VOICE_MODELS.find((m) => m.kind === kind) ?? VOICE_MODELS[0];
   }
 }
