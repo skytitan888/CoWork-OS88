@@ -528,6 +528,14 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             <span className="llm-provider-tab-label">System</span>
             {capabilities?.systemTts.available && <span className="llm-provider-tab-status" />}
           </button>
+          <button
+            className={`llm-provider-tab ${settings.ttsProvider === "local-model" ? "active" : ""}`}
+            onClick={() => handleTTSProviderChange("local-model")}
+            disabled={saving}
+            title={t("settingsx.voice.localModelHint", "Offline ONNX model (download required, ~50-200MB)")}
+          >
+            <span className="llm-provider-tab-label">{t("settingsx.voice.localModel", "Local Model")}</span>
+          </button>
         </div>
         {capabilities && !capabilities.systemTts.available && (
           <p className="settings-hint">{capabilities.systemTts.reason}</p>
@@ -868,6 +876,14 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           >
             <span className="llm-provider-tab-label">System</span>
             {capabilities?.systemStt.available && <span className="llm-provider-tab-status" />}
+          </button>
+          <button
+            className={`llm-provider-tab ${settings.sttProvider === "local-model" ? "active" : ""}`}
+            onClick={() => handleSTTProviderChange("local-model")}
+            disabled={saving}
+            title={t("settingsx.voice.localModelHint", "Offline ONNX model (download required, ~50-200MB)")}
+          >
+            <span className="llm-provider-tab-label">{t("settingsx.voice.localModel", "Local Model")}</span>
           </button>
         </div>
         {capabilities && !capabilities.systemStt.available && (

@@ -479,4 +479,10 @@ export const zhFragScreens: Record<string, string> = {
   "home.greeting.evening.named": "晚上好，{name}",
   "mc.board.allWorkspaces": "全部工作区",
   "auto.studio.detail.legacyRule": "旧版规则",
+  "settingsx.voice.localModel": "本地模型",
+  "settingsx.voice.localModelHint": "离线 ONNX 模型（需下载，约 50-200MB）",
+  "settingsx.voice.localModelDesc": "使用本地 ONNX 模型进行语音识别和合成，无需 API key 或网络。首次使用需下载模型。",
+  "settingsx.voice.modelDownload": "下载模型",
+  "settingsx.voice.modelDownloading": "正在下载…",
+  "settingsx.voice.modelReady": "模型已就绪",
 };
