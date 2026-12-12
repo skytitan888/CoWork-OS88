@@ -85,6 +85,15 @@ npm run package:win:x64
 ## 上游同步
 
 本项目基于 [CoWork-OS](https://github.com/CoWork-OS/CoWork-OS) 开发。上游更新通过 `git fetch upstream && git merge upstream/main` 合并，冲突解决时保留我们的 i18n 中文和 ThWork 品牌改动。
+## 路线图
+
+详细规划见 [docs/thwork-evolution-plan.md](docs/thwork-evolution-plan.md)，项目愿景见 [docs/VISION.md](docs/VISION.md)。
+
+当前 GitHub Milestones：
+- **Q1（2027-01~03）**：文档与信任建设 / 语音本地化 / 构建瘦身 / e2e 测试
+- **Q2（2027-04~06）**：移动端伴侣 / 嵌入式 Agent 运行时
+- **Q3（2027-07~09）**：插件市场 / 性能优化
+- **Q4（2027-10~12）**：企业功能 / 社区与 1.0 发布
 
 ## 许可证
 
