@@ -18,6 +18,7 @@ import {
 } from "../../shared/types";
 import { createLogger } from "../utils/logger";
 import { createSystemVoiceRuntime, type SystemVoiceRuntime } from "./system-voice";
+import { LocalModelBackend } from "./local-model";
 import { vocabularyPrompt } from "../../shared/dictation-vocabulary";
 
 // ElevenLabs API configuration
@@ -38,11 +39,13 @@ export class VoiceService extends EventEmitter {
   private settings: VoiceSettings;
   private state: VoiceState;
   private readonly systemVoiceRuntime: SystemVoiceRuntime;
+  private readonly localModelBackend: LocalModelBackend;
 
   constructor(options: VoiceServiceOptions = {}) {
     super();
     this.settings = { ...DEFAULT_VOICE_SETTINGS, ...options.settings };
     this.systemVoiceRuntime = options.systemVoiceRuntime || createSystemVoiceRuntime();
+    this.localModelBackend = new LocalModelBackend();
     this.state = {
       isActive: false,
       isListening: false,
@@ -116,6 +119,8 @@ export class VoiceService extends EventEmitter {
         return !!openaiApiKey || !!(azureApiKey && azureEndpoint);
       case "local":
         return this.systemVoiceRuntime.getCapabilities().systemStt.available;
+      case "local-model":
+        return this.localModelBackend.isAvailable();
       default:
         return false;
     }
@@ -162,6 +167,12 @@ export class VoiceService extends EventEmitter {
             language: this.settings.language,
             speechRate: this.settings.speechRate,
           });
+          break;
+        case "local-model":
+          audioBuffer = (await this.localModelBackend.synthesize(text, {
+            language: this.settings.language,
+            speechRate: this.settings.speechRate,
+          })).audio;
           break;
         default:
           throw new Error(`Unknown TTS provider: ${this.settings.ttsProvider}`);
@@ -231,6 +242,11 @@ export class VoiceService extends EventEmitter {
           transcript = await this.systemVoiceRuntime.transcribe(audioData, {
             language: this.settings.language,
           });
+          break;
+        case "local-model":
+          transcript = (await this.localModelBackend.transcribe(audioData, {
+            language: this.settings.language,
+          })).transcript;
           break;
         case "elevenlabs":
           // ElevenLabs doesn't have an STT API - redirect to OpenAI if key available
@@ -392,6 +408,7 @@ export class VoiceService extends EventEmitter {
    */
   dispose(): void {
     this.stopSpeaking();
+    this.localModelBackend.dispose();
     this.removeAllListeners();
   }
 
