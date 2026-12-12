@@ -478,4 +478,5 @@ export const zhFragScreens: Record<string, string> = {
   "home.greeting.evening": "晚上好",
   "home.greeting.evening.named": "晚上好，{name}",
   "mc.board.allWorkspaces": "全部工作区",
+  "auto.studio.detail.legacyRule": "旧版规则",
 };
