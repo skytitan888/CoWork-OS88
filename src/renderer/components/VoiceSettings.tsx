@@ -542,6 +542,41 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
         )}
       </div>
 
+      {/* Local Model Configuration */}
+      {(settings.ttsProvider === "local-model" || settings.sttProvider === "local-model") && (
+        <div className="settings-section">
+          <h4>{t("settingsx.voice.localModel", "Local Model")}</h4>
+          <p className="settings-description">
+            {t("settingsx.voice.localModelDesc", "Use a local ONNX model for speech recognition and synthesis. No API key or internet required. Download the model on first use.")}
+          </p>
+          <div className="settings-field">
+            <label>{t("settingsx.voice.modelDownload", "Model download")}</label>
+            <p className="settings-hint">
+              {t("settingsx.voice.localModelHint", "Offline ONNX model (download required, ~50-200MB)")}
+            </p>
+            <button
+              className="settings-action-btn"
+              onClick={async () => {
+                const result = await (window as any).coworkHost?.invoke("voice-model:download", "whisper-tiny");
+                if (!result?.success) {
+                  alert(t("settingsx.voice.modelDownloadFailed", "Download failed") + ": " + (result?.error ?? "unknown"));
+                }
+              }}
+            >
+              {t("settingsx.voice.modelDownloadBtn", "Download Whisper Tiny (75MB)")}
+            </button>
+            <button
+              className="settings-action-btn secondary"
+              onClick={async () => {
+                const result = await (window as any).coworkHost?.invoke("voice-model:delete", "whisper-tiny");
+                if (result?.success) window.location.reload();
+              }}
+            >
+              {t("settingsx.voice.modelDelete", "Delete downloaded model")}
+            </button>
+          </div>
+        </div>
+      )}
       {/* ElevenLabs Configuration */}
       {settings.ttsProvider === "elevenlabs" && (
         <div className="settings-section">

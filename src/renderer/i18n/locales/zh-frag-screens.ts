@@ -482,7 +482,10 @@ export const zhFragScreens: Record<string, string> = {
   "settingsx.voice.localModel": "本地模型",
   "settingsx.voice.localModelHint": "离线 ONNX 模型（需下载，约 50-200MB）",
   "settingsx.voice.localModelDesc": "使用本地 ONNX 模型进行语音识别和合成，无需 API key 或网络。首次使用需下载模型。",
-  "settingsx.voice.modelDownload": "下载模型",
+  "settingsx.voice.modelDownload": "模型下载",
+  "settingsx.voice.modelDownloadFailed": "下载失败",
+  "settingsx.voice.modelDownloadBtn": "下载 Whisper Tiny (75MB)",
+  "settingsx.voice.modelDelete": "删除已下载模型",
   "settingsx.voice.modelDownloading": "正在下载…",
   "settingsx.voice.modelReady": "模型已就绪",
 };

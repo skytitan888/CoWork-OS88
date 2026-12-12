@@ -182,6 +182,7 @@ import { AgentTemplateService } from "../managed/AgentTemplateService";
 import { AgentBuilderService, type AgentBuilderInventory } from "../managed/AgentBuilderService";
 import { ImageGenProfileService } from "../managed/ImageGenProfileService";
 import { setupVoiceActionHandlers } from "./voice-handlers";
+import { setupVoiceModelHandlers } from "./voice-model-handlers";
 import { rendererPerfLogLevel, stringifyRendererPerfPayload } from "./renderer-perf-log";
 import { reuseDesktopViewer } from "./desktop-viewer-window";
 import type { RoutineService } from "../routines/service";
@@ -14995,6 +14996,7 @@ function setupMemoryHandlers(
   });
 
   setupVoiceActionHandlers();
+  setupVoiceModelHandlers();
 
   // Get ElevenLabs voices
   ipcMain.handle(IPC_CHANNELS.VOICE_GET_ELEVENLABS_VOICES, async () => {
