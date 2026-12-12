@@ -1,6 +1,6 @@
 {
   "name": "cowork-os",
-  "version": "0.5.64-thwork.3",
+  "version": "0.5.64-thwork.4",
   "private": false,
   "description": "Rent the model. Own everything else. Free, open-source AI app and multi-provider agent harness for coding, knowledge work, documents, and automation",
   "keywords": [
@@ -236,7 +236,6 @@
     "chokidar": "^6.0.0",
     "discord.js": "^14.25.1",
     "docx": "^9.5.2",
-    "electron": "45.6.1",
     "electron-updater": "^6.8.9",
     "elkjs": "0.12.2",
     "eventsource": "^5.1.1",
@@ -274,7 +273,8 @@
     "undici": "8.14.0",
     "uuid": "^14.0.2",
     "ws": "^8.21.3",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "electron": "45.6.1"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
@@ -494,7 +494,8 @@
       "releaseType": "draft"
     },
     "asarUnpack": [
-      "**/native-session-probe"
+      "**/native-session-probe",
+      "**/onnxruntime-node/**"
     ]
   },
   "productName": "ThWork OS"
