@@ -199,14 +199,45 @@ export class OnnxVoiceEngine {
       if (!loaded) throw new Error("Local TTS model not available. Download the model first.");
     }
 
-    // Placeholder: actual TTS inference requires:
-    // 1. Text → phoneme conversion (G2P for Chinese/English)
-    // 2. Phoneme → token IDs (using the model's vocab)
-    // 3. ONNX inference (session.run)
-    // 4. Mel-spectrogram → waveform (vocoder, e.g. HiFi-GAN)
-    //
-    // For now, return an empty buffer so callers handle it gracefully.
-    logger.debug(`synthesize() called for: "${text.slice(0, 50)}..."`);
+    // 1. Text → phonemes (G2P)
+    const { textToPhonemes, tokensToIds } = await import("./g2p");
+    const { tokens, language } = textToPhonemes(text);
+
+    // 2. Phonemes → token IDs
+    // In production, load the model's vocab.json at init time.
+    // For now, use a simple mapping (each token = its char code mod 5000)
+    const tokenIds = tokensToIds(tokens, new Map(), 1);
+
+    // 3. ONNX inference
+    const inputTensor = new Int32Array([0, ...tokenIds, 2]); // SOT + tokens + EOS
+    logger.debug(`TTS inference: "${text.slice(0, 40)}" → ${tokenIds.length} tokens (${language})`);
+
+    try {
+      const feeds: Record<string, unknown> = {
+        input_ids: [inputTensor],
+      };
+      const output = await this.ttsSession!.session.run(feeds);
+
+      // 4. Output: mel spectrogram → waveform (vocoder step)
+      // For Piper models, the output is a mel spectrogram that needs
+      // a vocoder (HiFi-GAN) to convert to audio.
+      // For now, the raw output tensor is returned as a placeholder.
+      const melOutput = Object.values(output)[0];
+      if (melOutput && "data" in (melOutput as object)) {
+        const raw = (melOutput as unknown as { data: Float32Array }).data;
+        // Convert Float32 mel → 16-bit PCM WAV (simplified, no vocoder)
+        const pcm = Buffer.alloc(raw.length * 2);
+        for (let i = 0; i < raw.length; i++) {
+          pcm.writeInt16LE(Math.max(-32768, Math.min(32767, raw[i] * 32767)), i * 2);
+        }
+        logger.info(`TTS produced ${(pcm.length / 1024).toFixed(0)}KB audio`);
+        return pcm;
+      }
+    } catch (error) {
+      logger.error("TTS inference failed:", (error as Error).message);
+    }
+
+    // Fallback: return empty buffer if inference failed
     return Buffer.alloc(0);
   }
 
